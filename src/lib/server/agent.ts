@@ -406,8 +406,10 @@ export function createRunner(apiKey: string, model = DEFAULT_MODEL, hooks: RunHo
 		generateContentConfig: {
 			temperature: 0.2,
 			maxOutputTokens: 600,
-			// Quick answers matter more here than deep deliberation.
-			thinkingConfig: { thinkingLevel: 'LOW' as never }
+			// Quick answers matter more here than deep deliberation. At LOW the
+			// model rarely sends thought summaries; at MEDIUM it does, and the
+			// trail types them into its thinking row, at about 3s more per call.
+			thinkingConfig: { thinkingLevel: 'LOW' as never, includeThoughts: true }
 		}
 	});
 	return new InMemoryRunner({ agent, appName: 'dzakypt' });

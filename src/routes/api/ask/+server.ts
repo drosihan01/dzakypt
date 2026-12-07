@@ -10,6 +10,7 @@
  *   {"type":"step_done","id":"…","sources":[…]}
  *   {"type":"artifact","artifact":{"kind":"resume"}}
  *   {"type":"searches","left":2}
+ *   {"type":"thought","text":"…"}   (the model's own thinking, summarised)
  *   {"type":"text","text":"…"}
  *   {"type":"done"}
  *   {"type":"error","code":"rate_limited" | "unavailable" | "failed"}
@@ -30,9 +31,12 @@ import {
 } from '#lib/server/agent.js';
 import type { RequestHandler } from './$types';
 
-/** Per visitor: a burst a real conversation never hits, and a daily ceiling. */
-const PER_MINUTE = 8;
-const PER_DAY = 60;
+/**
+ * Per visitor, a burst no one typing reaches: questions about Dzaky are meant
+ * to feel unlimited, so this only ever stops scripts. No daily ceiling. When
+ * it does trip, the browser gives the matching prepared answer instead.
+ */
+const PER_MINUTE = 20;
 /** What one request may carry. A question is a sentence, not an essay. */
 const MAX_QUESTION = 600;
 const MAX_TURN = 1500;
@@ -45,9 +49,8 @@ const hits = new Map<string, number[]>();
 
 function allowLocally(key: string) {
 	const now = Date.now();
-	const recent = (hits.get(key) ?? []).filter((t) => now - t < 86_400_000);
-	const lastMinute = recent.filter((t) => now - t < 60_000).length;
-	if (lastMinute >= PER_MINUTE || recent.length >= PER_DAY) {
+	const recent = (hits.get(key) ?? []).filter((t) => now - t < 60_000);
+	if (recent.length >= PER_MINUTE) {
 		hits.set(key, recent);
 		return false;
 	}
@@ -197,17 +200,24 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 						}
 					}
 
-					const text = parts
-						.filter((p: { text?: string; thought?: boolean }) => typeof p.text === 'string' && !p.thought)
-						.map((p: { text?: string }) => p.text)
-						.join('');
-					if (!text) continue;
+					const written = (thought: boolean) =>
+						parts
+							.filter((p: { text?: string; thought?: boolean }) => typeof p.text === 'string' && !!p.thought === thought)
+							.map((p: { text?: string }) => p.text)
+							.join('');
+					const thought = written(true);
+					const text = written(false);
+					if (!text && !thought) continue;
 
+					const emit = () => {
+						if (thought) send({ type: 'thought', text: thought });
+						if (text) send({ type: 'text', text });
+					};
 					if (event.partial) {
 						streamedThisTurn = true;
-						send({ type: 'text', text });
+						emit();
 					} else if (!streamedThisTurn) {
-						send({ type: 'text', text });
+						emit();
 					} else {
 						// The final copy of a turn that already streamed: skip it, and
 						// reset for any later turn after another tool call.

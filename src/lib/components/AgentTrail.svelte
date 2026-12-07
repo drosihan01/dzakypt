@@ -7,7 +7,10 @@
 	const steps = $derived(message.steps ?? []);
 	const live = $derived(message.phase === 'thinking');
 	const seconds = $derived(Math.max(1, Math.round((message.thinkingMs ?? 0) / 1000)));
-	const showThinking = $derived(Boolean(message.reasoning) || live);
+	/* A live answer often thinks without text to show. Its row still stays, as
+	   "Thinking…" then "Thought for N seconds", so the trail keeps one shape
+	   instead of losing its first node when the first step arrives. */
+	const showThinking = $derived(Boolean(message.reasoning) || live || message.thinkingMs !== undefined);
 
 	/* Once the whole reply has landed, the trail is history: it rolls up into a
 	   single line that expands back to the full stepper. */
@@ -84,19 +87,20 @@
 			<li class="node" class:running={live}>
 				{@render gutter(GLYPH.think, live)}
 				<div class="body">
-					<details>
-						<summary>
-							<span class="label" class:phasing={live}>
-								{#if live}Thinking…{:else}Thought for {seconds} second{seconds === 1
-										? ''
-										: 's'}{/if}
-							</span>
-							{@render chevron()}
-						</summary>
-						<div class="reasoning">{message.reasoning}</div>
-					</details>
-					{#if message.reasoning && live}
-						<p class="peek">{peek(message.reasoning)}</p>
+					{#if message.reasoning}
+						<details>
+							<summary>
+								{@render thinkingLabel()}
+								{@render chevron()}
+							</summary>
+							<div class="reasoning">{message.reasoning}</div>
+						</details>
+						{#if live}
+							<p class="peek">{peek(message.reasoning)}</p>
+						{/if}
+					{:else}
+						<!-- Nothing behind it to open, so no chevron promising otherwise. -->
+						<div class="plain">{@render thinkingLabel()}</div>
 					{/if}
 				</div>
 			</li>
@@ -145,6 +149,12 @@
 		<!-- The glyph alone would carry state by shape and colour only (1.4.1). -->
 		<span class="sr-only">— {WORD[step.state]}</span>
 		{#if step.detail}<span class="detail">{step.detail}</span>{/if}
+	</span>
+{/snippet}
+
+{#snippet thinkingLabel()}
+	<span class="label" class:phasing={live}>
+		{#if live}Thinking…{:else}Thought for {seconds} second{seconds === 1 ? '' : 's'}{/if}
 	</span>
 {/snippet}
 

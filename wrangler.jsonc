@@ -16,12 +16,13 @@
 		"enabled": true
 	},
 	// Per-visitor limit on /api/ask, keyed by IP: every call spends Gemini
-	// quota. The endpoint keeps a looser per-isolate limiter behind this.
+	// quota. Set above anything a person typing reaches, so it only stops
+	// scripts. The endpoint keeps a per-isolate limiter of the same size behind it.
 	"ratelimits": [
 		{
 			"name": "ASK_LIMIT",
 			"namespace_id": "1001",
-			"simple": { "limit": 8, "period": 60 }
+			"simple": { "limit": 20, "period": 60 }
 		}
 	]
 }

@@ -3,6 +3,10 @@ import type { Artifact, Conversation, Message, Source, StepIcon, ToolCall } from
 
 const STREAM_MS = 22;
 const THINK_MS = 30;
+/** A live step spins at least this long, so it reads as a step and not a flicker. */
+const STEP_MIN_MS = 700;
+/** The beat between one live step ticking off and whatever comes next. */
+const STEP_GAP_MS = 150;
 const STORE_KEY = 'dzakypt:conversations';
 /** Earlier turns sent along with a live question, for follow-ups like "and then?". */
 const LIVE_HISTORY = 8;
@@ -37,6 +41,7 @@ type LiveEvent =
 	| { type: 'step_done'; id: string; sources?: Source[] }
 	| { type: 'artifact'; artifact: Artifact }
 	| { type: 'searches'; left: number }
+	| { type: 'thought'; text: string }
 	| { type: 'text'; text: string }
 	| { type: 'done' }
 	| { type: 'error'; code: 'rate_limited' | 'unavailable' | 'failed' };
@@ -294,19 +299,52 @@ class ChatStore {
 				return;
 			}
 
+			// Paced like the prepared answers, whatever speed the network delivers
+			// at: each step spins for a beat before it ticks off, the next thing
+			// waits for it, and the words type in at the same rate. Events queue
+			// in arrival order; the reader keeps reading while the queue plays.
+			const calm = prefersReducedMotion();
+			const wait = (ms: number) =>
+				calm || ms <= 0 ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve, ms));
+			const live = () => !message.done && !handedOff;
+			const stepStarted = new Map<string, number>();
+			let queue = Promise.resolve();
+
+			const play = async (event: LiveEvent) => {
+				if (!live()) return;
+				if (event.type === 'step_done') {
+					await wait(STEP_MIN_MS - (Date.now() - (stepStarted.get(event.id) ?? 0)));
+					if (!live()) return;
+				}
+				if (event.type === 'text' || event.type === 'thought') {
+					const pace = event.type === 'text' ? STREAM_MS : THINK_MS / 2;
+					for (const word of event.text.match(/\s*\S+\s*/g) ?? [event.text]) {
+						if (!live()) return;
+						this.#applyLive(message, { type: event.type, text: word }, settleThinking, fail, contact);
+						await wait(pace);
+					}
+					return;
+				}
+				this.#applyLive(message, event, settleThinking, fail, contact);
+				if (event.type === 'step') stepStarted.set(event.id, Date.now());
+				if (event.type === 'step_done') await wait(STEP_GAP_MS);
+			};
+
 			const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
 			let buffer = '';
 			for (;;) {
 				const { value, done } = await reader.read();
-				if (done || message.done || handedOff) break;
+				if (done || !live()) break;
 				buffer += value;
 				const lines = buffer.split('\n');
 				buffer = lines.pop() ?? '';
 				for (const line of lines) {
 					if (!line.trim()) continue;
-					this.#applyLive(message, JSON.parse(line) as LiveEvent, settleThinking, fail, contact);
+					const event = JSON.parse(line) as LiveEvent;
+					queue = queue.then(() => play(event));
 				}
 			}
+			await queue;
 			fail(FALLBACK.reply);
 		} catch {
 			// Stopped by the visitor (stop() settled the message) or handed off.
@@ -352,6 +390,11 @@ class ChatStore {
 				break;
 			case 'searches':
 				saveSearchesLeft(event.left);
+				break;
+			case 'thought':
+				// Only before the first step: the thinking row sits above the
+				// steps, so later thinking would land out of order.
+				if (message.phase === 'thinking') message.reasoning = (message.reasoning ?? '') + event.text;
 				break;
 			case 'text':
 				settleThinking();
