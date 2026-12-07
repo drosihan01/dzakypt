@@ -71,7 +71,8 @@
 		run.onend = () => {
 			listening = false;
 			speech = null;
-			box?.focus();
+			// Not on a phone: dictating was the way around the keyboard there.
+			if (!touch()) box?.focus();
 		};
 
 		speech = run;
@@ -82,13 +83,25 @@
 	const streaming = $derived(chat.status === 'streaming');
 	const canSend = $derived(draft.trim().length > 0 && !streaming);
 
+	/**
+	 * On a touchscreen, focus in the box means the OS keyboard is up, covering
+	 * half the reply someone is waiting to read. With a physical keyboard,
+	 * staying in the box is what lets the next question follow straight on.
+	 */
+	const touch = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+	function settleFocus() {
+		if (touch()) box?.blur();
+		else box?.focus();
+	}
+
 	function submit(event?: SubmitEvent) {
 		event?.preventDefault();
 		if (!canSend) return;
 		speech?.stop();
 		chat.send(draft);
 		draft = '';
-		box?.focus();
+		settleFocus();
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -193,6 +206,14 @@
 	   text wraps, pill ends would bow away from it, so the box tightens —
 	   except at the bottom right, where the button sits: that corner keeps the
 	   full radius and stays concentric with it. Order: TL TR BR BL. */
+	/* Slimmer on a phone: 4px around the buttons makes a 54px pill, about the
+	   height of the composers in the platform's own chat apps. */
+	@media (max-width: 52rem) {
+		.field {
+			padding: 0.25rem 0.25rem 0.25rem var(--radius-composer);
+		}
+	}
+
 	.field.grown {
 		border-radius: var(--radius-lg) var(--radius-lg) var(--radius-composer) var(--radius-lg);
 	}

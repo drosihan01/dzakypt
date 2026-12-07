@@ -17,8 +17,22 @@ import type { Artifact, StepIcon, ToolCall } from './types.js';
 export const PROFILE = {
 	name: 'Dzaky Rosihan',
 	role: 'Senior Product Designer',
-	/** The empty state's opening line — a one-sentence bio, not a page title. */
-	greeting: "Hey, I'm Dzaky, a senior product designer at Kmart. Ask me anything."
+	/** The empty state's heading: who this is. */
+	greeting: 'Dzaky is a senior product designer'
+};
+
+/**
+ * Booking a call: a Google Calendar appointment schedule, which handles the
+ * availability, the visitor's time zone, the Meet link and both invites.
+ *
+ * Paste the schedule's share link into `url` (Calendar → the schedule →
+ * Share → booking page link). Until it is set, everything about booking stays
+ * hidden: no card, no topic, no sidebar link, and the agent never offers it.
+ */
+export const BOOKING = {
+	url: 'https://calendar.app.google/dvsDxZZh672LHEVV9',
+	/** How long a call runs, as set on the schedule. Shown on the card. */
+	duration: '30 min'
 };
 
 /** Listed under the composer on the empty state. Four or five read well. */
@@ -51,6 +65,7 @@ export const PANEL_LINKS: { label: string; prompt: string }[] = [
 	{ label: 'Case studies', prompt: 'Show me the case studies' },
 	{ label: 'Resume', prompt: 'Show me his resume' },
 	{ label: 'Contact', prompt: 'How can I contact him?' },
+	...(BOOKING.url ? [{ label: 'Book a call', prompt: 'Book a call with him' }] : []),
 	{ label: 'About', prompt: 'Who is Dzaky?' }
 ];
 
@@ -63,9 +78,9 @@ export const PROMPT_BATCHES: string[][] = [
 	],
 	[
 		'Tell me about the Kmart work',
-		'Is he available right now?',
+		'Can he work in the US?',
 		"What's in his toolkit?",
-		'Where has he worked?'
+		'Is he available right now?'
 	],
 	[
 		'What happened at Frog?',
@@ -82,16 +97,17 @@ export const PROMPT_BATCHES: string[][] = [
    with the dates in their own column and the roles in reverse order. Add a
    role here and it appears; nothing else needs touching.
 
-   Every bullet below is drawn from facts already in this file. Where a real
-   resume would carry a number that is not recorded anywhere yet, there is a
-   [bracket] rather than an invention.
+   Every bullet below is drawn from facts already in this file, and written
+   results first: what changed, how much, and how. No placeholders here: a
+   number that is not recorded yet is left out rather than bracketed, since
+   this page is what recruiters read.
    --------------------------------------------------------------------------- */
 
 export interface ResumeEntry {
 	title: string;
 	org: string;
-	/** Shown in the dates column, right-aligned against the role. */
-	period: string;
+	/** Shown in the dates column. Optional: an entry without one leaves it blank. */
+	period?: string;
 	/** One line under the title, before the bullets. Optional. */
 	summary?: string;
 	points?: string[];
@@ -101,6 +117,8 @@ export interface Resume {
 	name: string;
 	headline: string;
 	location: string;
+	/** Work rights for overseas roles, shown beside the location. Optional. */
+	workRights?: string;
 	email: string;
 	links: { label: string; href: string }[];
 	/** The opening paragraph. Two sentences at most — nobody reads a third. */
@@ -116,86 +134,83 @@ export const RESUME: Resume = {
 	name: PROFILE.name,
 	headline: PROFILE.role,
 	location: 'Melbourne, Australia',
+	// US recruiters screen for sponsorship first; many have not heard of the
+	// E-3, and an unexplained overseas address reads as "needs an H-1B".
+	workRights: 'E-3 visa eligible, open to US relocation',
 	email: 'dzakyayrosihan@gmail.com',
+	// Portfolio first: design recruiters open it before they read the page.
 	links: [
-		{ label: 'linkedin.com/in/dzakyarosihan', href: 'https://www.linkedin.com/in/dzakyarosihan' },
-		{ label: 'dzakyr.framer.media', href: 'https://dzakyr.framer.media' }
+		{ label: 'dzakypt.com', href: 'https://dzakypt.com' },
+		{ label: 'linkedin.com/in/dzakyarosihan', href: 'https://www.linkedin.com/in/dzakyarosihan' }
 	],
-	summary: `Five-plus years turning technically complex, ambiguous systems into something people can actually use — AI, enterprise platforms, consumer products and connected hardware. End to end: discovery and product strategy at the front, interaction and interface design through the middle, then working code prototypes and close work with engineering until it ships.`,
+	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from discovery to shipped product across AI, enterprise, consumer and connected hardware. Leads design of a voice-first AI assistant live in 300+ Kmart stores, prototypes in code and partners with engineering through launch.`,
 	experience: [
 		{
 			title: 'Senior Product Designer',
 			org: 'Kmart Australia',
-			period: 'Mar 2025 — present',
-			summary: 'Voice-first AI assistant for store teams, 0 to 1.',
+			period: 'Mar 2025 – Present',
 			points: [
-				'Live across 300+ stores and around 30,000 team members, against a $40M projected ROI.',
-				'Owned the interaction model, conversation design, the knowledge base behind it and the front end, with a backend engineer and a PM.',
-				'Designed and tested on the shop floor: 50+ hours live with staff, 45+ team members across the build.',
-				'Built the knowledge base from scratch — 120+ legacy PDFs and decks through a purpose-written parser into atomic, retrievable pieces.',
-				'Intent-recognition accuracy up 18%, ramp-up time for new staff down 35%, task completion up 25%.'
+				'Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
+				'Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor design and testing with 45+ team members.',
+				'Built the knowledge base from scratch, turning 120+ legacy PDFs and decks into atomic, retrievable content through a purpose-built parser.',
+				'Owned the interaction model, conversation design and front-end build, partnering with a backend engineer and a PM.',
+				'Designed for the real floor: a two-channel VoIP setup that runs alongside radio comms, and text input as an accessible alternative to voice.',
+				'Drove adoption in the most demanding role: Service Desk became one of the heaviest user groups, validating the case for tenure-independent knowledge.'
 			]
 		},
 		{
 			title: 'Product Designer',
-			org: 'Ember AI',
-			period: 'Jun 2026 — present',
-			summary: 'AI-assisted legal workflow for a global law firm.',
+			org: 'Ember AI (contract)',
+			period: 'Jun 2026 – Present',
+			summary: 'AI-assisted legal workflow for Gibson Dunn.',
 			points: [
-				'End-to-end design of a legal application, shipped as working prototypes in code rather than handed over as screens.',
-				'Turned an unstructured drafting process into one guided workflow.',
-				'[The number the firm measures — time on a matter, objections cleared, whatever they actually track.]'
+				'Own the design end to end, unifying document classification, multi-level objection review and drafting into one guided flow.',
+				'Ship functional prototypes in code as the specification, compressing client review cycles and removing the design-to-build handoff.',
+				'Replaced slide decks with async walkthroughs for nuanced design decisions with the client.'
 			]
 		},
 		{
 			title: 'Product Designer',
 			org: 'Frog',
-			period: 'Mar 2023 — Mar 2025',
-			summary: 'Asahi, Suzuki, Star Casino, Western Power, Stockland.',
+			period: 'Mar 2023 – Mar 2025',
+			summary: 'Clients: Asahi, Suzuki, Star Casino, Western Power, Stockland.',
 			points: [
-				'Connected hardware, mobility and consumer platforms at 1M to 10M scale.',
-				'Suzuki: a mobility platform with 1M+ downloads.',
-				'Star Casino: onboarding for 10M+ users.',
-				'Western Power: outage reporting for 2.6M residents.',
-				'Aquinox: a connected hardware product — [the mechanism behind the 45% and the 20%].'
+				'Led the end-to-end experience for Aquinox, a connected hardware and software product for Asahi: 45% faster selection, 20% less product waste and 2x perceived value in concept testing.',
+				'Designed consumer and utility platforms at scale: Suzuki mobility (1M+ downloads), a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
+				"Designed Stockland's shopping-centre websites."
 			]
 		},
 		{
 			title: 'Web Designer',
 			org: 'Madrasah Westall',
-			period: 'Mar 2021 — Mar 2023',
+			period: 'Mar 2021 – Mar 2023',
 			points: [
-				"Built the school's website and enquiry platform.",
-				'10% of total enrolments came through it.'
+				"Designed and built the school's website and enquiry platform, which drove 10% of total enrolments."
 			]
 		}
 	],
 	education: [
 		{
 			title: 'Bachelor of Design (User Experience Design)',
-			org: 'University of Melbourne',
-			period: '[years]'
+			org: 'University of Melbourne'
 		}
 	],
+	// Three rows, each term once. Anything the bullets above already prove
+	// (0-to-1, workflows, stakeholder work) is not repeated here.
 	skills: [
-		{
-			label: 'Product',
-			items:
-				'Product strategy, discovery-to-launch ownership, customer research, usability testing, KPI definition, executive storytelling'
-		},
 		{
 			label: 'Design',
 			items:
-				'Complex systems and workflow design, interaction and visual design, design systems, high-fidelity prototyping, motion, accessibility to WCAG 2.1. Figma day to day'
-		},
-		{
-			label: 'Code',
-			items: 'JavaScript, React, Next.js, HTML and CSS, Git, SQL, Supabase, REST APIs'
+				'Product strategy, interaction design, design systems, user research, usability testing, prototyping, accessibility (WCAG 2.1)'
 		},
 		{
 			label: 'AI',
 			items:
-				'Prompt and context engineering, agent orchestration over MCP, conversational and voice UX, custom MCP connectors'
+				'Conversational and voice UX, prompt and context engineering, MCP agents and connectors'
+		},
+		{
+			label: 'Tools',
+			items: 'Figma, React, Next.js, JavaScript, HTML/CSS, SQL, Supabase, Git'
 		}
 	]
 	// pdf: '/dzaky-rosihan.pdf'
@@ -212,6 +227,17 @@ export const PERSONAL = {
 	/** The id out of the artist URL, not the whole URL. */
 	spotifyArtistId: '1qGmW0UG2nnnGo5JFrfUGW',
 	spotifyUrl: 'https://open.spotify.com/artist/1qGmW0UG2nnnGo5JFrfUGW',
+	/**
+	 * The single being pushed right now. Before `out` it is a pre-save; from
+	 * then on the same link lists the streaming services, and everything that
+	 * mentions it switches to "listen" by itself. Set to null once it's old news.
+	 */
+	newRelease: {
+		title: 'ALL THE TIME',
+		href: 'https://distrokid.com/hyperfollow/lugialazerr/all-the-time-3',
+		/** Midnight in Melbourne on release day. */
+		out: '2026-12-19T00:00:00+11:00'
+	} as { title: string; href: string; out: string } | null,
 	links: [
 		{
 			label: 'summit.party',
@@ -220,6 +246,30 @@ export const PERSONAL = {
 		}
 	]
 };
+
+/** Whether the new single is out yet. Checked when asked, not at load. */
+export function releaseIsOut(now = Date.now()): boolean {
+	return PERSONAL.newRelease !== null && now >= Date.parse(PERSONAL.newRelease.out);
+}
+
+/** Release day as it reads in a sentence: "19 December". */
+export function releaseDay(): string {
+	if (!PERSONAL.newRelease) return '';
+	return new Date(PERSONAL.newRelease.out).toLocaleDateString('en-AU', {
+		day: 'numeric',
+		month: 'long',
+		timeZone: 'Australia/Melbourne'
+	});
+}
+
+/** The bio's line about the single: a pre-save until release day, then a listen. */
+function releaseLine(): string {
+	const release = PERSONAL.newRelease;
+	if (!release) return '';
+	return releaseIsOut()
+		? ` New single **${release.title}** is out now: [listen](${release.href}).`
+		: ` New single **${release.title}** is out ${releaseDay()}: [pre-save it](${release.href}).`;
+}
 
 export interface Image {
 	/** Put files in `static/work/` and reference them as `/work/aquinox-01.png`. */
@@ -235,28 +285,63 @@ export interface CaseStudy {
 	name: string;
 	/** Extra ways someone might refer to it: client, domain, nickname. */
 	keywords: string[];
-	/** One line, used in the overview list. */
+	/** The TL;DR: what it is and what it did, in one line. Leads the page and
+	    the overview list, since a reviewer may read nothing else. */
 	summary: string;
+	/** The company the work was for or at, as a recruiter would scan for it.
+	    Short: it leads the card in the index. */
+	org: string;
+	/** One line under the title on the index card: what it is, no numbers
+	    (the card shows those as figures beside it). */
+	tagline: string;
+	/** Job title on the project. */
 	role: string;
-	period: string;
+	/** Who else was on it, when that says something about scope. */
+	team?: string;
+	/** The company, or the client and who it was for. */
+	client?: string;
+	/** Optional while a study is a draft and the dates aren't confirmed. */
+	period?: string;
+	/** Headline results, shown as tiles under the summary. Two to four. Left
+	    out entirely when there are no measured numbers yet. */
+	impact?: { value: string; label: string }[];
+	/** Why it mattered, to the people using it and to the business. Markdown. */
 	problem: string;
-	approach: string;
-	outcome: string;
+	/** What Dzaky personally owned, as distinct from the team. An empty list
+	    leaves the section out, for a draft that hasn't got there yet. */
+	owned: string[];
+	/** The few calls that shaped the work, each with what it cost. Markdown.
+	    Empty leaves the section out. */
+	decisions: { title: string; body: string; shot?: Image }[];
+	/** What changed. Markdown. Left out until there is something to say. */
+	outcome?: string;
+	/** Said by stakeholders and users, with their role. */
+	quotes?: { text: string; by: string }[];
+	/** A closing line, such as what can't be shown publicly. */
+	note?: string;
 	/** Sits at the top of the panel. */
 	cover?: Image;
 	/** Shown after "What I did". */
 	shots?: Image[];
+	/**
+	 * Still being written up. The card gets an "In progress" chip, the study
+	 * opens with a note saying so, and the agent offers a call for the full
+	 * story. Delete the line once the write-up is done.
+	 */
+	draft?: boolean;
 }
 
 export const CASE_STUDIES: CaseStudy[] = [
 	// ---------------------------------------------------------------------
-	// Every number, date, role and client here is real. The frontline-agents
-	// study is written out in full from Dzaky's own case study; the other two
-	// are built from resume bullets and stay deliberately thin where only he
-	// can fill them in — each [bracket] is a question, not filler.
+	// Every number, date, role and client here is real, drawn from Dzaky's own
+	// case study and resume. Structured the way design hiring managers at big
+	// tech skim: the result first, then what he owned, the few decisions that
+	// mattered and their tradeoffs, then the outcome. Where a fact isn't known
+	// it is left out, not bracketed — this is what recruiters read.
 	// ---------------------------------------------------------------------
 	{
 		slug: 'frontline-agents',
+		draft: true,
 		name: 'Agents for Retail Frontliners',
 		keywords: [
 			// Not a description of the work — it is how the first quick prompt
@@ -278,110 +363,198 @@ export const CASE_STUDIES: CaseStudy[] = [
 			'conversational'
 		],
 		summary:
-			'A voice-first AI assistant for store teams, built on the floor with staff and now live across 300+ stores and 30,000 team members.',
-		role: 'Design engineer — product strategy, UX research, interaction design and front-end, with a backend engineer and a PM',
+			'A voice-first AI assistant that gives store teams instant, sourced answers mid-task. Live across 300+ stores and 30,000 team members.',
+		org: 'Kmart',
+		tagline: 'Voice-first AI that gives store teams sourced answers mid-task.',
+		role: 'Design engineer',
+		team: 'With a backend engineer and a PM',
+		client: 'Kmart Australia',
 		period: 'Jul – Dec 2025',
-		problem: `A half-century-old company with no retrievable knowledge base. New hires and veterans alike were expected to simply know the answer — a policy detail, a one-off edge case, what to do when something went wrong. When someone didn't know, there was nowhere built for them to go, so they asked around, guessed, or told the customer the wrong thing.
+		impact: [
+			{ value: '300+', label: 'Stores live' },
+			{ value: '$40M', label: 'Projected ROI' },
+			{ value: '−35%', label: 'New-staff ramp-up time' },
+			{ value: '+25%', label: 'Task completion' }
+		],
+		problem: `A half-century-old company with no retrievable knowledge base. New hires and veterans alike were expected to simply know the answer: a policy detail, an edge case, what to do when something went wrong. When they didn't, they asked around, guessed, or told the customer the wrong thing.
 
-That cost showed up in five places at once. Compliance: inconsistent answers become inconsistent standards. Safety: an incorrect crisis response leads to incidents. Revenue: poor resolution, lost trust, churn. Productivity: time spent hunting for an answer instead of serving a customer. And psychological safety — staff expected to simply know, with nowhere to turn.
+That cost showed up in five places at once:
 
-Across 200+ stores this had been quietly breaking down for years, unnoticed because nobody was measuring it.
+- **Compliance:** inconsistent answers become inconsistent standards.
+- **Safety:** an incorrect crisis response leads to incidents.
+- **Revenue:** poor resolution, lost trust, churn.
+- **Productivity:** time spent hunting for an answer instead of serving a customer.
+- **Psychological safety:** staff expected to know, with nowhere to turn.
 
-The position we took: knowledge shouldn't depend on tenure or memory. It should be instantly retrievable, whether you're a ten-year veteran or on your first shift.`,
-		approach: `Voice first. Staff are usually mid-task when they need an answer — hands on a box cutter, decanting stock, standing at a register with a customer in front of them. Stopping to type isn't just slow; in a lot of those moments it isn't safe or compliant either. Voice was the only interface that let someone get an answer without putting down what they were holding.
+Across 200+ stores it had been quietly breaking down for years, unnoticed because nobody was measuring it. The position we took: knowledge shouldn't depend on tenure or memory.`,
+		outcome: `Live across 300+ stores and around 30,000 team members, against a $40M projected ROI. Intent-recognition accuracy rose 18%, ramp-up time for new staff fell 35% and task completion rose 25%.
 
-Getting it into their hands was a hardware problem as much as a software one. We built a custom two-channel VoIP setup and upgraded the team's headsets so the assistant could run alongside normal radio comms, without anyone switching devices or channels mid-task. And for staff who couldn't or would rather not speak a query aloud — a loud floor, a hearing difference, or simple preference — text input went in as an alternative. Voice is the fast path, not the only path.
+The result that mattered most was who used it. Service Desk, the role with the least slack and some of the longest tenure in the building, became one of the heaviest user groups, mostly on return policy. If experienced staff in the hardest role still reached for it constantly, the premise held.`,
+		quotes: [
+			{
+				text: 'No retailer has ever done this before, this is innovation.',
+				by: 'Managing Director'
+			},
+			{ text: 'Honestly the impact and what it unlocks is the gold.', by: 'COO' },
+			{ text: "It's honestly the best thing you guys've put out.", by: 'Team member' }
+		],
+		note: 'The engagement is commercially sensitive, so this is a high-level overview. Happy to walk through the detail directly.',
+		owned: [
+			'Product strategy and the voice-first interaction model',
+			"Conversation design, including how it behaves when it doesn't know",
+			'Research on the shop floor: 50+ hours live with staff, 45+ team members tested',
+			'The knowledge base: 120+ legacy documents parsed into atomic, retrievable pieces',
+			'The front end'
+		],
+		decisions: [
+			{
+				title: 'Voice first, with text as the fallback',
+				body: `Staff need answers mid-task: hands on a box cutter, decanting stock, serving a customer at the register. Stopping to type is slow, and in a lot of those moments it isn't safe or compliant either. Voice was the only interface that let someone ask without putting down what they were holding.
 
-Built on the floor, not behind a desk: fifty-plus hours designing, testing and refining live with staff, and 45+ team members tested with across the build.
+**Tradeoff:** voice made it a hardware problem too. We built a two-channel VoIP setup and upgraded headsets so the assistant runs alongside radio comms, with no switching devices mid-task. Text input went in for loud floors, hearing differences or simple preference. Voice is the fast path, not the only path.`,
+				shot: {
+					src: '/work/frontline-01.svg',
+					alt: 'Store radio on channel one and the assistant on channel two, both feeding a single headset, with a typed-input fallback beside it.',
+					caption:
+						'Two channels into one headset, so nobody switches hardware mid-task — and a typed path for anyone who cannot or would rather not speak.'
+				}
+			},
+			{
+				title: 'Speed before everything',
+				body: `Testing showed slowness alone was enough to kill trust, even when the answer underneath was correct. Help only counts if it arrives as fast as the moment does.
 
-The knowledge base was built from scratch, because there was no source of truth to plug into. We talked to as many people as we could and pulled together everything that existed — policy, protocols, training modules, product, signage, laws, manuals, contracts, personnel, even organisational history. 120+ documents in the end, most of them long legacy PDFs and PowerPoints never built to be searched, so we wrote a parser to break them into atomic, retrievable pieces. Then a testing suite, to train the model on how it should respond rather than only on what it should know — the answer that comes back has to match what a real person asking a real question actually needs.
+**Tradeoff:** a dedicated engineer, brought on solely to solve for latency. No amount of accuracy matters if it lands too late to use.`
+			},
+			{
+				title: 'When unsure, default to safety',
+				body: `Calibration means knowing what to do when the system doesn't know. Someone facing a safety incident should not be negotiating with an AI that can't help them.
 
-Three moments in testing set the standard for the rest of it.
-
-Speed gives. Help only counts if it arrives as fast as the moment does. Slowness alone was enough to kill trust, even when the answer underneath was correct. We brought on a dedicated engineer solely to solve for latency, because no amount of accuracy matters if it lands too late to use.
-
-Accuracy saves. Calibration also means knowing what to do when the system doesn't know. Someone facing a safety incident should not be negotiating with an AI that can't help them, so we designed the unknown case to fall back to an internet search and tell them to call triple zero. Not the ideal answer — the right call was the Decant Manager — but under genuine uncertainty, the safest one. That became the rule: when unsure, default to safety.
-
-Reach returns. High-cognition roles carry the heaviest mental load, and that load shows up in performance. Service Desk, one of the most demanding roles in the building, became one of the heaviest users, mostly on return policy. Offloading recall freed capacity for the actual job — and if experienced staff in the hardest role still reached for it constantly, the premise held: knowledge genuinely can't depend on tenure.`,
-		outcome: `Live across 300+ stores and around 30,000 team members, against a $40M projected ROI.
-
-Intent-recognition accuracy up 18%. Ramp-up time for new staff down 35%. Task completion up 25%.
-
-The result I care about more is who used it. Service Desk — the role with the least slack and some of the longest tenure in the building — became one of the heaviest users. That was the proof the premise was right.
-
-"No retailer has ever done this before, this is innovation." — Managing Director
-
-"It's honestly the best thing you guys've put out." — Team member
-
-"Honestly the impact and what it unlocks is the gold." — COO
-
-This is a high-level overview. The engagement is commercially sensitive, so not all of it can be public — happy to walk through the detail directly.`,
+**Tradeoff:** the unknown case falls back to an internet search and an instruction to call triple zero. The ideal answer was the Decant Manager, but under genuine uncertainty the safest answer wins.`,
+				shot: {
+					src: '/work/frontline-03.svg',
+					alt: 'A safety query passing through a confidence gate that falls below threshold, routing to an internet search and an instruction to call triple zero.',
+					caption: 'The unknown-answer path. When unsure, default to safety.'
+				}
+			},
+			{
+				title: 'Teach it how to answer, not just what to know',
+				body: `There was no source of truth to plug into, so we built one: policy, protocols, training modules, product, signage, laws, manuals and contracts. 120+ documents, mostly long legacy PDFs and decks never built to be searched, broken into atomic, retrievable pieces by a purpose-written parser. A testing suite then trained how it responds, so the answer that comes back matches what a real person asking a real question needs.`,
+				shot: {
+					src: '/work/frontline-02.svg',
+					alt: 'A four-stage pipeline: 120-plus legacy PDFs and decks, into a parser that splits, tags and embeds them, into a grid of atomic chunks, into ranked retrieval.',
+					caption: 'Legacy documents nobody could search, broken into pieces that could be.'
+				}
+			}
+		],
 		cover: {
 			src: '/work/frontline-cover.svg',
 			alt: 'The assistant mid-query: a live waveform beside the spoken question, an answer returned in under a second with its policy source cited, and the knowledge categories it drew on underneath.',
 			caption: 'A question asked hands-free, answered with its source attached.'
-		},
-		shots: [
-			{
-				src: '/work/frontline-01.svg',
-				alt: 'Store radio on channel one and the assistant on channel two, both feeding a single headset, with a typed-input fallback beside it.',
-				caption:
-					'Two channels into one headset, so nobody switches hardware mid-task — and a typed path for anyone who cannot or would rather not speak.'
-			},
-			{
-				src: '/work/frontline-02.svg',
-				alt: 'A four-stage pipeline: 120-plus legacy PDFs and decks, into a parser that splits, tags and embeds them, into a grid of atomic chunks, into ranked retrieval.',
-				caption: 'Legacy documents nobody could search, broken into pieces that could be.'
-			},
-			{
-				src: '/work/frontline-03.svg',
-				alt: 'A safety query passing through a confidence gate that falls below threshold, routing to an internet search and an instruction to call triple zero.',
-				caption: 'The unknown-answer path. When unsure, default to safety.'
-			}
-		]
+		}
 	},
 	{
 		slug: 'motion-to-dismiss',
+		draft: true,
 		name: 'Motion to Dismiss',
 		// No bare 'ember' (it is inside "remember", "November") and no bare 'motion'
 		// ("motion design" is a skills question). `name` already contributes
 		// 'motion to dismiss' as a strong keyword.
-		keywords: ['ember ai', 'legal', 'law firm', 'litigation', 'dismiss', 'documents'],
+		keywords: ['ember ai', 'gibson dunn', 'gibson', 'legal', 'law firm', 'litigation', 'dismiss', 'documents'],
 		summary:
-			'Document classification, multi-level objection review and drafting, folded into one guided workflow for a global law firm.',
-		role: 'Product designer — end to end, prototyping in code',
-		period: '2026 — ongoing',
-		problem: `A Motion to Dismiss is assembled rather than written. You classify what is in the document set, work objections at several levels, and draft against whatever survives. Each of those is a different kind of attention, and when they live in separate tools the state of a matter ends up held in someone's head and in a folder structure.
+			'Document classification, multi-level objection review and drafting, folded into one guided workflow for Gibson Dunn.',
+		org: 'Ember AI',
+		tagline: 'Classification, objection review and drafting as one guided legal workflow.',
+		role: 'Product designer',
+		client: 'Gibson Dunn, through Ember AI',
+		period: '2026 – ongoing',
+		problem: `A Motion to Dismiss is assembled rather than written. You classify what's in the document set, work objections at several levels, then draft against whatever survives. Each is a different kind of attention, and when they live in separate tools, the state of a matter ends up held in someone's head and in a folder structure.`,
+		outcome: `Client review cycles compressed, and far less is lost between design and build: the prototype is the specification, so there's no second translation step. The work is ongoing.`,
+		owned: [
+			'End-to-end design across classification, objection review and drafting',
+			'Functional prototypes in code, used as the specification',
+			'Design decisions with the client, run as async walkthroughs'
+		],
+		decisions: [
+			{
+				title: 'One workflow, not three tools',
+				body: `Classification, objection review and drafting are designed as one guided workflow rather than three products. Each stage hands the next enough context that nobody has to re-establish where they are.`
+			},
+			{
+				title: 'Prototype in code, not in Figma',
+				body: `It's a content-heavy application, so most of the real design problem is density and hierarchy under actual documents. A four-hundred-page matter behaves nothing like a Figma frame, and the interaction decisions that matter only surface at real volume.
 
-[What that actually cost the firm — the specific failure that made this worth building.]`,
-		approach: `I own the design of this end to end.
+**Payoff:** the prototype is the specification, so nothing is lost translating design into build.`
+			},
+			{
+				title: 'Walkthroughs, not decks',
+				body: `Nuanced decisions go to the client as async walkthroughs instead of slide decks, so they review the real behaviour rather than a picture of it.`
+			}
+		]
+	},
+	{
+		// Early draft: the problem and his role, from his own description. Dates,
+		// team, what he owned, decisions and outcome to come.
+		slug: 'evm-studio',
+		draft: true,
+		name: 'EVM Studio',
+		keywords: [
+			'evm',
+			'visual merchandising',
+			'merchandising',
+			'planogram',
+			'spaceman',
+			'apparel',
+			'clothing',
+			'garment',
+			'store layout',
+			'miro'
+		],
+		summary:
+			'One workspace where merchandising, design and visual merchandising plan a range together, connected to real stock and real store dimensions.',
+		org: 'Kmart',
+		tagline: 'Range planning, garment design and store layouts in one connected workspace.',
+		role: 'Product lead, working across product management and design',
+		problem: `A range passes through four teams, and none of them work in the same place. Merchandising plans in Spaceman. Design works in its own garment software. Visual merchandising lays out displays in Illustrator and Publisher. Supply chain sits outside all of it. And the store teams who actually build the displays get a PDF at the end.
 
-The core move was to stop treating classification, objection review and drafting as three products and design them as one guided workflow, each stage handing the next enough context that nobody has to re-establish where they are.
+So nobody shares one up-to-date version, and every store gets the same plan whether or not it fits its space or its stock.
 
-It is a content-heavy application, so most of the real design problem is density and hierarchy under actual documents rather than layout in the abstract. That is why I ship functional prototypes directly in code: a four-hundred-page matter behaves nothing like a Figma frame, and the interaction decisions that matter here only surface at real volume.
-
-Nuanced decisions go to the client as async walkthroughs instead of decks. [What that changed about the conversation.]`,
-		outcome: `Client review cycles compressed, and far less lost between design and build — the prototype is the specification, so there is no second translation step.
-
-[Numbers once the firm has them: time on a matter, objections cleared per hour, whatever they actually measure.]`
+EVM Studio puts the plans and designs in one shared workspace, connected to stock and to each store's real dimensions. Each store gets a plan tailored to it, and everyone can see how it will look in the store before anything ships.`,
+		owned: [],
+		decisions: []
 	},
 	{
 		slug: 'aquinox',
+		draft: true,
 		name: 'Aquinox',
 		keywords: ['aquinox', 'asahi', 'connected', 'hardware', 'device'],
 		summary:
 			'A connected hardware and software experience for Asahi — 45% faster selection, 20% less product waste, double the perceived value in concept testing.',
-		role: 'Product designer at Frog — led the experience end to end, hardware and software',
-		period: '2023–2025',
-		problem: `Aquinox is a connected product: hardware on one side, software on the other, and a decision in the middle that only makes sense when you consider both. Designing either half on its own produces something that works in a demo and fails on a bench.
-
-[What was going wrong for the person using it — the reason the project existed at all.]`,
-		approach: `I led the experience across both halves, which meant the interface could not be fitted around the hardware's constraints after the fact. The selection flow and the physical product had to be settled together, and the arguments about where a decision belonged — in the device or in the app — were the real work.
-
-Selection was the centre of it: getting someone to the right choice quickly, with enough information to be confident and not so much that they stall. [The mechanism behind the 45% and the 20% — what you actually changed.]`,
-		outcome: `Selection speed up 45%. Product waste down 20%, and the two are the same finding: most of the waste came from the wrong choice rather than from overuse. Perceived value doubled in concept testing.
-
-[What you would do differently.]`
+		org: 'Frog, for Asahi',
+		tagline: 'A connected product, with hardware and software designed as one.',
+		role: 'Product designer',
+		client: 'Asahi, at Frog',
+		period: '2023 – 2025',
+		impact: [
+			{ value: '+45%', label: 'Selection speed' },
+			{ value: '−20%', label: 'Product waste' },
+			{ value: '2×', label: 'Perceived value' }
+		],
+		problem: `Aquinox is a connected product: hardware on one side, software on the other, and a decision in the middle that only makes sense when you consider both. Design either half on its own and you get something that works in a demo and fails on a bench.`,
+		outcome: `Selection speed up 45% and product waste down 20%, and the two are the same finding: most of the waste came from the wrong choice rather than from overuse. Perceived value doubled in concept testing.`,
+		owned: [
+			'The end-to-end experience, hardware and software',
+			'The selection flow, settled together with the physical product'
+		],
+		decisions: [
+			{
+				title: 'Design both halves together',
+				body: `The interface couldn't be fitted around the hardware's constraints after the fact. The selection flow and the physical product were settled together, and the arguments about where each decision belonged, in the device or in the app, were the real work.`
+			},
+			{
+				title: 'Make the right choice fast',
+				body: `Selection was the centre of it: getting someone to the right choice quickly, with enough information to be confident and not so much that they stall.`
+			}
+		]
 	}
 ];
 
@@ -431,7 +604,36 @@ function caseStudyTopic(study: CaseStudy): Topic {
 			},
 			{ label: 'Laying it out', icon: 'write', ms: 450 }
 		],
-		reply: `Here's ${study.name} — the problem, what I did, and what changed.`
+		reply: study.decisions.length
+			? `Here's ${study.name}: the result, what I owned, the decisions that shaped it, and what changed.`
+			: `Here's ${study.name}. It's early: the problem and my role are written up, and the rest is on the way.`
+	};
+}
+
+/** Asking to talk goes straight to the calendar rather than the contact list. */
+function bookingTopic(): Topic {
+	return {
+		id: 'booking',
+		artifact: { kind: 'booking' },
+		followUps: ['Show me an interesting case study', 'Show me his resume'],
+		keywords: ['call', 'meeting', 'chat with', 'talk to', 'interview', 'calendar', 'schedule'],
+		// Phrases, not bare words. "book" keeps its leading space (the matcher pads
+		// the text) because it sits inside "Facebook" and "notebook"; bare "meet"
+		// would catch "meeting the brief".
+		strongKeywords: [
+			' book a',
+			' booking',
+			'set up a call',
+			'schedule a call',
+			'google meet',
+			'a quick call',
+			'jump on a call',
+			'hop on a call',
+			'catch up'
+		],
+		reasoning: `They want to talk. The calendar is quicker than an email thread, so put it in front of them.`,
+		steps: [{ label: 'Opening his calendar', icon: 'read', ms: 500 }],
+		reply: `Grab a time that suits you. It's a ${BOOKING.duration} Google Meet, and the calendar shows times in your own time zone.`
 	};
 }
 
@@ -464,15 +666,18 @@ export const TOPICS: Topic[] = [
 			}
 		],
 		artifact: { kind: 'about' },
-		reply: `I'm Dzaky Rosihan.
+		// A getter, so the single's line flips on release day without a deploy.
+		get reply() {
+			return `I'm Dzaky Rosihan.
 
 - Based in **Melbourne, Australia**.
-- Amateur musician — it goes out under the name **LUGIALAZERR**.
+- Amateur musician — it goes out under the name **LUGIALAZERR**.${releaseLine()}
 - Training casually for an **Ironman**, which is mostly an exercise in finding out how early I can get up.
 - Building daily games at [summit.party](https://summit.party), for no better reason than that they're fun to make.
 - Product designer by day: five-plus years turning technically complex, ambiguous systems into something people can actually use.
 
-Ask about the work and I'll go into it.`
+Ask about the work and I'll go into it.`;
+		}
 	},
 	{
 		id: 'projects',
@@ -492,7 +697,7 @@ Ask about the work and I'll go into it.`
 		// The Frog clients that did not get their own card still need somewhere
 		// to land, and 'frog' itself means the agency, not one project.
 		strongKeywords: ['suzuki', 'star casino', 'western power', 'stockland', 'frog'],
-		reasoning: `An overview question. Hand over the cards and let them pick — dumping three full case studies here would not get read.`,
+		reasoning: `An overview question. Hand over the cards and let them pick — dumping every full case study here would not get read.`,
 		steps: [
 			{
 				label: 'Pulling up the case studies',
@@ -509,9 +714,9 @@ Ask about the work and I'll go into it.`
 		artifact: { kind: 'cases' },
 		// The cards carry the names, the one-liners and the dates, so this is the
 		// part they cannot: the work that never got a card of its own.
-		reply: `Three worth a look — pick one and I'll walk you through it.
+		reply: `${CASE_STUDIES.length === 4 ? 'Four' : CASE_STUDIES.length === 3 ? 'Three' : CASE_STUDIES.length} worth a look — pick one and I'll walk you through it.
 
-Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, onboarding for 10M+ users; Western Power, outage reporting for 2.6M residents; and Stockland's shopping-centre sites. Ask about any of those by name.`
+Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, a self-serve sign-up platform built for 50,000+ guests a year; Western Power, outage reporting for 2.6M residents; and Stockland's shopping-centre sites. Ask about any of those by name.`
 	},
 	{
 		id: 'skills',
@@ -620,7 +825,7 @@ I work end to end. Discovery and product strategy at the front, interaction and 
 
 I prototype in code, not in Figma. A content-heavy screen behaves nothing like a frame at real volume, and the decisions that matter only surface once the data is real. Engineering gets the thing, not a description of it.
 
-And I have done it on problems that resist it. A voice AI assistant live across 300+ Kmart stores. An AI-assisted legal workflow for a global law firm at Ember AI. Two years at Frog on Asahi, Suzuki, Star and Western Power — 1M+ downloads, 10M+ users, outage reporting for 2.6M residents.
+And I have done it on problems that resist it. A voice AI assistant live across 300+ Kmart stores. An AI-assisted legal workflow for Gibson Dunn at Ember AI. Two years at Frog on Asahi, Suzuki, Star and Western Power: a mobility app with 1M+ downloads, self-serve sign-up for 50,000+ guests a year, outage reporting for 2.6M residents.
 
 Ask about any of those and I will walk you through what was actually hard about it.`
 	},
@@ -633,11 +838,47 @@ Ask about any of those and I will walk you through what was actually hard about 
 		strongKeywords: ['contact', 'available', 'hiring', 'freelance', 'get in touch'],
 		reasoning: `Make this one short. Every extra sentence is a reason not to send the email.`,
 		steps: [{ label: 'Fetching contact details', icon: 'read', ms: 500 }],
+		// The booking card carries the call; the list is for everything else.
+		...(BOOKING.url ? { artifact: { kind: 'booking' as const } } : {}),
 		reply: `- **Email** — [dzakyayrosihan@gmail.com](mailto:dzakyayrosihan@gmail.com)
 - **LinkedIn** — [linkedin.com/in/dzakyarosihan](https://www.linkedin.com/in/dzakyarosihan)
-- **Portfolio** — [dzakyr.framer.media](https://dzakyr.framer.media)
+- **Portfolio** — [dzakypt.com](https://dzakypt.com)
 
-Melbourne, Australia. Currently [open to work / booked until month].`
+Based in Melbourne, and open to the right role, here or in the US.`
+	},
+	...(BOOKING.url ? [bookingTopic()] : []),
+	{
+		id: 'visa',
+		followUps: ['Show me his resume', 'How can I contact him?'],
+		keywords: ['sponsor', 'usa', 'america', 'abroad', 'overseas', 'move'],
+		// Phrases rather than a bare "us", which is inside "use", "usual" and
+		// every "tell us". Two of these land on a plain "work in the US?", enough
+		// to beat the contact topic's "available".
+		strongKeywords: [
+			'visa',
+			'e-3',
+			'e3',
+			'h-1b',
+			'h1b',
+			'relocat',
+			'work rights',
+			'green card',
+			'in the us',
+			'to the us',
+			'work in the us',
+			'united states'
+		],
+		reasoning: `A US hiring question. Lead with yes, then why the E-3 is easy on the employer, since that is what they are really asking.`,
+		steps: [{ label: 'Checking work rights', icon: 'read', ms: 500 }],
+		reply: `Yes. He's an Australian citizen, so he's eligible for the **E-3**, a US work visa only Australians can get, and he's open to relocating.
+
+For an employer it's much lighter than an H-1B:
+
+- **No lottery.** The yearly cap is rarely close to full, so there's no draw to wait on.
+- **No petition.** The employer files one Labor Condition Application; he applies at a US consulate, usually within weeks.
+- **Two years at a time,** renewable with no limit.
+
+Happy to walk your recruiting or immigration team through it: [dzakyayrosihan@gmail.com](mailto:dzakyayrosihan@gmail.com).`
 	},
 	...CASE_STUDIES.map(caseStudyTopic)
 ];
@@ -670,9 +911,52 @@ export const FALLBACK: Topic = {
 Which of those would be useful?`
 };
 
+/**
+ * Routing. Anything typed goes to the live agent, which can open the same
+ * panels the prepared answers do. The prepared answers stay for the ways in
+ * that were written for them, the prompt chips, sidebar links and suggested
+ * follow-ups: those are tapped, not typed, and answering them from the script
+ * is instant, exact and free. They are also the fallback whenever the live
+ * agent can't answer.
+ */
+const PREPARED = new Set(
+	[
+		...PROMPT_BATCHES.flat(),
+		...PANEL_LINKS.map((link) => link.prompt),
+		...TOPICS.flatMap((topic) => topic.followUps ?? []),
+		...(FALLBACK.followUps ?? []),
+		// What a card in the case-study index sends when it's clicked.
+		...CASE_STUDIES.map((study) => caseStudyPrompt(study))
+	].map((prompt) => bare(prompt))
+);
+
+/** The question a case-study card asks when it is clicked. */
+export function caseStudyPrompt(study: CaseStudy) {
+	return `Tell me about ${study.name}`;
+}
+
+/** A prompt as it would be typed: no case, quotes or closing punctuation. */
+function bare(text: string) {
+	return plain(text).replace(/[\s?.!]+$/, '').trim();
+}
+
+export function wantsLive(text: string): boolean {
+	return !PREPARED.has(bare(text));
+}
+
+/**
+ * Lowercased, with typographic quotes made straight. Phones and pasted text
+ * type "I’m" with a curly apostrophe, and the prompts and keywords are
+ * written with a straight one.
+ */
+function plain(text: string) {
+	return text.toLowerCase().replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"');
+}
+
 /** Highest-scoring topic answers; a named case study outweighs a generic ask. */
 export function matchTopic(text: string): Topic {
-	const haystack = text.toLowerCase();
+	// Padded, so a keyword with a leading space matches only at a word start.
+	const haystack = ` ${plain(text)} `;
 	let best: Topic = FALLBACK;
 	let bestScore = 0;
 

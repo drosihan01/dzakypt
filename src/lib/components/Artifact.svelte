@@ -1,7 +1,9 @@
 <script lang="ts">
 	import AboutPanels from './AboutPanels.svelte';
+	import BookingCard from './BookingCard.svelte';
 	import CaseCard from './CaseCard.svelte';
 	import CaseIndex from './CaseIndex.svelte';
+	import PaywallCard from './PaywallCard.svelte';
 	import ResumeSheet from './ResumeSheet.svelte';
 	import { CASE_STUDIES } from '#lib/content.js';
 	import type { Artifact } from '#lib/types.js';
@@ -23,12 +25,16 @@
 -->
 {#if artifact.kind === 'about'}
 	<AboutPanels />
+{:else if artifact.kind === 'booking'}
+	<BookingCard />
 {:else if artifact.kind === 'case'}
 	{#if study}
 		<CaseCard {study} />
 	{/if}
 {:else if artifact.kind === 'cases'}
 	<CaseIndex />
+{:else if artifact.kind === 'paywall'}
+	<PaywallCard />
 {:else if artifact.kind === 'resume'}
 	<ResumeSheet />
 {/if}

@@ -1,9 +1,50 @@
-import { matchTopic, type Topic } from './content.js';
-import type { Conversation, Message } from './types.js';
+import { FALLBACK, RESUME, matchTopic, wantsLive, type Topic } from './content.js';
+import type { Artifact, Conversation, Message, Source, StepIcon, ToolCall } from './types.js';
 
 const STREAM_MS = 22;
 const THINK_MS = 30;
+/** A live step spins at least this long, so it reads as a step and not a flicker. */
+const STEP_MIN_MS = 700;
+/** The beat between one live step ticking off and whatever comes next. */
+const STEP_GAP_MS = 150;
 const STORE_KEY = 'dzakypt:conversations';
+/** Earlier turns sent along with a live question, for follow-ups like "and then?". */
+const LIVE_HISTORY = 8;
+/** General questions a visitor gets a day; the server holds the same number. */
+const SEARCHES_PER_DAY = 4;
+const SEARCHES_KEY = 'dzakypt:searches';
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** How many general web searches this visitor has left today. */
+function searchesLeft(): number {
+	try {
+		const saved = JSON.parse(localStorage.getItem(SEARCHES_KEY) ?? 'null') as { day?: string; left?: number } | null;
+		if (saved?.day === today() && typeof saved.left === 'number') return saved.left;
+	} catch {
+		/* unreadable or blocked storage: a fresh day */
+	}
+	return SEARCHES_PER_DAY;
+}
+
+function saveSearchesLeft(left: number) {
+	try {
+		localStorage.setItem(SEARCHES_KEY, JSON.stringify({ day: today(), left }));
+	} catch {
+		/* private mode: the server's count still applies */
+	}
+}
+
+/** One line of the /api/ask stream. */
+type LiveEvent =
+	| { type: 'step'; id: string; label: string; icon?: StepIcon; tool?: ToolCall }
+	| { type: 'step_done'; id: string; sources?: Source[] }
+	| { type: 'artifact'; artifact: Artifact }
+	| { type: 'searches'; left: number }
+	| { type: 'thought'; text: string }
+	| { type: 'text'; text: string }
+	| { type: 'done' }
+	| { type: 'error'; code: 'rate_limited' | 'unavailable' | 'failed' };
 
 function uid() {
 	return Math.random().toString(36).slice(2, 10);
@@ -49,6 +90,8 @@ class ChatStore {
 	opened = $state(0);
 
 	#timer: ReturnType<typeof setTimeout> | null = null;
+	/** The live request in flight, so Stop can cancel it. */
+	#abort: AbortController | null = null;
 	#restored = false;
 
 	get active(): Conversation | null {
@@ -80,7 +123,10 @@ class ChatStore {
 					// back as an empty turn that can never finish. Drop it.
 					messages: c.messages.filter((m) => m.done && (m.content || m.role === 'user'))
 				}));
-			this.activeId = this.conversations[0]?.id ?? null;
+			// Every visit starts on the home screen, with the greeting and the
+			// suggestions; earlier chats wait in the sidebar. Reopening the last one
+			// made a fresh tab look like it was stuck on an old question.
+			this.activeId = null;
 		} catch {
 			/* corrupt or blocked storage — start fresh */
 		}
@@ -129,7 +175,13 @@ class ChatStore {
 		conversation.messages.push({ id: uid(), role: 'user', content, done: true });
 		conversation.updatedAt = Date.now();
 		this.asked += 1;
-		this.#run(conversation, matchTopic(content));
+
+		// The hybrid: a tapped chip or sidebar link keeps its prepared answer
+		// (instant, exact, free); anything typed goes to the live agent, with the
+		// prepared answer it matches as the fallback.
+		const topic = matchTopic(content);
+		if (wantsLive(content)) this.#runLive(conversation, content, topic);
+		else this.#run(conversation, topic);
 	}
 
 	/**
@@ -159,6 +211,8 @@ class ChatStore {
 	stop() {
 		if (this.status !== 'streaming') return;
 		this.#clearTimer();
+		this.#abort?.abort();
+		this.#abort = null;
 
 		const last = this.active?.messages.at(-1);
 		if (last && !last.done) {
@@ -173,6 +227,198 @@ class ChatStore {
 		this.activity = '';
 		this.announcement = 'Response stopped.';
 		this.#persist();
+	}
+
+	// --- the live run ----------------------------------------------------------
+
+	/**
+	 * Ask the agent. The trail shows what it really does: each tool call it
+	 * makes arrives as a step, and the answer streams in as it is written.
+	 * Anything going wrong lands on a useful reply, never a dead end.
+	 */
+	async #runLive(conversation: Conversation, question: string, topic: Topic) {
+		const history = conversation.messages
+			.slice(0, -1)
+			.filter((m) => m.done && m.content)
+			.slice(-LIVE_HISTORY)
+			.map((m) => ({ role: m.role, content: m.content }));
+
+		conversation.messages.push({
+			id: uid(),
+			role: 'assistant',
+			content: '',
+			reasoning: '',
+			steps: [],
+			phase: 'thinking',
+			done: false,
+			followUps: FALLBACK.followUps
+		});
+		const message = conversation.messages[conversation.messages.length - 1];
+		this.status = 'streaming';
+		this.announcement = '';
+		this.activity = 'Thinking';
+
+		const abort = new AbortController();
+		this.#abort = abort;
+		const started = Date.now();
+		const steps = message.steps!;
+
+		const settleThinking = () => {
+			if (message.thinkingMs === undefined) message.thinkingMs = Date.now() - started;
+		};
+		let handedOff = false;
+		const fail = (text: string) => {
+			if (message.done || handedOff) return;
+			// Nothing written yet and a prepared answer fits: give that instead,
+			// so a busy or unreachable agent costs the visitor nothing.
+			if (!message.content && topic !== FALLBACK) {
+				const index = conversation.messages.findIndex((m) => m.id === message.id);
+				if (index !== -1) conversation.messages.splice(index, 1);
+				handedOff = true;
+				this.#abort?.abort();
+				this.#abort = null;
+				this.#run(conversation, topic);
+				return;
+			}
+			settleThinking();
+			for (const step of steps) if (step.state === 'running') step.state = 'done';
+			this.#finish(message, message.content || text);
+		};
+		const contact = `[${RESUME.email}](mailto:${RESUME.email})`;
+
+		try {
+			const res = await fetch('/api/ask', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ question, history, searchesLeft: searchesLeft() }),
+				signal: abort.signal
+			});
+			if (res.status === 429) {
+				fail(`I'm getting a lot of questions right now. Try again in a minute, or email me at ${contact}.`);
+				return;
+			}
+			if (!res.ok || !res.body) {
+				fail(FALLBACK.reply);
+				return;
+			}
+
+			// Paced like the prepared answers, whatever speed the network delivers
+			// at: each step spins for a beat before it ticks off, the next thing
+			// waits for it, and the words type in at the same rate. Events queue
+			// in arrival order; the reader keeps reading while the queue plays.
+			const calm = prefersReducedMotion();
+			const wait = (ms: number) =>
+				calm || ms <= 0 ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve, ms));
+			const live = () => !message.done && !handedOff;
+			const stepStarted = new Map<string, number>();
+			let queue = Promise.resolve();
+
+			const play = async (event: LiveEvent) => {
+				if (!live()) return;
+				if (event.type === 'step_done') {
+					await wait(STEP_MIN_MS - (Date.now() - (stepStarted.get(event.id) ?? 0)));
+					if (!live()) return;
+				}
+				if (event.type === 'text' || event.type === 'thought') {
+					const pace = event.type === 'text' ? STREAM_MS : THINK_MS / 2;
+					for (const word of event.text.match(/\s*\S+\s*/g) ?? [event.text]) {
+						if (!live()) return;
+						this.#applyLive(message, { type: event.type, text: word }, settleThinking, fail, contact);
+						await wait(pace);
+					}
+					return;
+				}
+				this.#applyLive(message, event, settleThinking, fail, contact);
+				if (event.type === 'step') stepStarted.set(event.id, Date.now());
+				if (event.type === 'step_done') await wait(STEP_GAP_MS);
+			};
+
+			const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+			let buffer = '';
+			for (;;) {
+				const { value, done } = await reader.read();
+				if (done || !live()) break;
+				buffer += value;
+				const lines = buffer.split('\n');
+				buffer = lines.pop() ?? '';
+				for (const line of lines) {
+					if (!line.trim()) continue;
+					const event = JSON.parse(line) as LiveEvent;
+					queue = queue.then(() => play(event));
+				}
+			}
+			await queue;
+			fail(FALLBACK.reply);
+		} catch {
+			// Stopped by the visitor (stop() settled the message) or handed off.
+			if (abort.signal.aborted) return;
+			fail(FALLBACK.reply);
+		} finally {
+			if (this.#abort === abort) this.#abort = null;
+		}
+	}
+
+	#applyLive(
+		message: Message,
+		event: LiveEvent,
+		settleThinking: () => void,
+		fail: (text: string) => void,
+		contact: string
+	) {
+		const steps = message.steps!;
+		switch (event.type) {
+			case 'step':
+				settleThinking();
+				message.phase = 'working';
+				steps.push({ id: event.id, label: event.label, icon: event.icon, tool: event.tool, state: 'running' });
+				this.activity = event.label;
+				break;
+			case 'step_done': {
+				const step = steps.find((s) => s.id === event.id);
+				if (step) {
+					step.state = 'done';
+					if (event.sources?.length) step.detail = `${event.sources.length} source${event.sources.length === 1 ? '' : 's'}`;
+				}
+				if (event.sources?.length) {
+					const known = new Set((message.sources ?? []).map((s) => s.title));
+					message.sources = [
+						...(message.sources ?? []),
+						...event.sources.filter((s) => !known.has(s.title))
+					];
+				}
+				break;
+			}
+			case 'artifact':
+				message.artifact = event.artifact;
+				break;
+			case 'searches':
+				saveSearchesLeft(event.left);
+				break;
+			case 'thought':
+				// Only before the first step: the thinking row sits above the
+				// steps, so later thinking would land out of order.
+				if (message.phase === 'thinking') message.reasoning = (message.reasoning ?? '') + event.text;
+				break;
+			case 'text':
+				settleThinking();
+				if (message.phase !== 'writing') {
+					message.phase = 'writing';
+					this.activity = 'Writing the reply';
+				}
+				message.content += event.text;
+				break;
+			case 'done':
+				if (message.content.trim()) this.#finish(message, message.content);
+				else fail(FALLBACK.reply);
+				break;
+			case 'error':
+				fail(
+					event.code === 'rate_limited'
+						? `I'm getting a lot of questions right now. Try again in a minute, or email me at ${contact}.`
+						: FALLBACK.reply
+				);
+				break;
+		}
 	}
 
 	// --- the scripted run ---------------------------------------------------
@@ -287,6 +533,8 @@ class ChatStore {
 
 	#reset() {
 		this.#clearTimer();
+		this.#abort?.abort();
+		this.#abort = null;
 		this.status = 'idle';
 		this.activity = '';
 	}

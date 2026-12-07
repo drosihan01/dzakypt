@@ -3,6 +3,7 @@
 	import { chat } from '#lib/chat.svelte.js';
 	import Artifact from './Artifact.svelte';
 	import Markdown from './Markdown.svelte';
+	import SourceBadges from './SourceBadges.svelte';
 	import type { Message } from '#lib/types.js';
 
 	let { message }: { message: Message } = $props();
@@ -52,6 +53,10 @@
 					<div class="prose">
 						<Markdown text={message.content} caret={writing} />
 					</div>
+				{/if}
+
+				{#if message.sources?.length && message.done}
+					<SourceBadges sources={message.sources} />
 				{/if}
 
 				{#if message.artifact && message.done}

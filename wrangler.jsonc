@@ -3,7 +3,26 @@
 	"name": "dzakypt",
 	"compatibility_date": "2026-11-26",
 	"compatibility_flags": ["nodejs_compat"],
+	// Served on the portfolio domain. Cloudflare creates the DNS records and the
+	// certificate itself; the domain must be a zone on this account.
+	// Kept on alongside the domain: a second address that works even where a
+	// DNS cache is still catching up, and handy for checking a deploy.
+	"workers_dev": true,
+	"routes": [
+		{ "pattern": "dzakypt.com", "custom_domain": true },
+		{ "pattern": "www.dzakypt.com", "custom_domain": true }
+	],
 	"observability": {
 		"enabled": true
-	}
+	},
+	// Per-visitor limit on /api/ask, keyed by IP: every call spends Gemini
+	// quota. Set above anything a person typing reaches, so it only stops
+	// scripts. The endpoint keeps a per-isolate limiter of the same size behind it.
+	"ratelimits": [
+		{
+			"name": "ASK_LIMIT",
+			"namespace_id": "1001",
+			"simple": { "limit": 20, "period": 60 }
+		}
+	]
 }

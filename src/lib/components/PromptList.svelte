@@ -140,5 +140,16 @@
 		li:nth-child(n + 4) {
 			display: none;
 		}
+
+		/* On a phone the list sits under the centred greeting, so it centres
+		   with it, with even padding so each row centres on the column. */
+		.prompts {
+			text-align: center;
+		}
+
+		button {
+			padding: 0 0.75rem;
+			text-align: center;
+		}
 	}
 </style>

@@ -164,6 +164,7 @@
 	<!-- Bottom right of the panel, which puts it on screen exactly when the
 	     panel is: collapsed or closed, there is nothing left to find. -->
 	<div class="foot">
+		<small class="copy">© {new Date().getFullYear()} Dzaky Rosihan</small>
 		<ThemeToggle />
 	</div>
 </nav>
@@ -344,10 +345,20 @@
 	   line inside it for one icon is more chrome than the icon is worth. */
 	.foot {
 		display: flex;
-		justify-content: flex-end;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
 		flex: none;
 		padding: 0.25rem 0.5rem 0.5rem;
 		padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+	}
+
+	/* Lined up with the chat titles above it. */
+	.copy {
+		padding-left: 0.5rem;
+		font-size: 0.75rem;
+		color: var(--text-muted);
+		white-space: nowrap;
 	}
 
 	/* Slide the whole column out of the flex row, so its contents keep their

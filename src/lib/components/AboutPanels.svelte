@@ -1,5 +1,8 @@
 <script lang="ts">
-	import { PERSONAL } from '#lib/content.js';
+	import { PERSONAL, releaseIsOut } from '#lib/content.js';
+
+	/** Pre-save until release day, then the same link lists the streaming services. */
+	const out = releaseIsOut();
 </script>
 
 <div class="panels">
@@ -20,11 +23,21 @@
 			allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
 		></iframe>
 
-		<p class="aside">
-			<a href={PERSONAL.spotifyUrl} target="_blank" rel="noreferrer noopener"
+		<div class="aside">
+			<!-- The single being pushed gets the card's one filled button: it is the
+			     thing he wants people to do here. -->
+			{#if PERSONAL.newRelease}
+				<a class="presave" href={PERSONAL.newRelease.href} target="_blank" rel="noreferrer noopener">
+					<span class="tag">New single</span>
+					{out ? 'Listen to' : 'Pre-save'} “{PERSONAL.newRelease.title}”
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" /></svg>
+					<span class="sr-only"> (opens in a new tab)</span>
+				</a>
+			{/if}
+			<a class="spotify" href={PERSONAL.spotifyUrl} target="_blank" rel="noreferrer noopener"
 				>Open in Spotify<span class="sr-only"> (opens in a new tab)</span></a
 			>
-		</p>
+		</div>
 	</section>
 
 	{#each PERSONAL.links as link (link.href)}
@@ -110,18 +123,76 @@
 	}
 
 	.aside {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
 		margin: 0.625rem 0 0;
 		font-size: 0.875rem;
 	}
 
-	.aside a {
+	.spotify {
 		color: var(--text-muted);
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
 
-	.aside a:hover {
+	.spotify:hover {
 		color: var(--text);
+	}
+
+	.presave {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: var(--tap);
+		padding: 0 1rem 0 0.375rem;
+		border-radius: 999px;
+		background: var(--accent);
+		color: var(--accent-text);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: background 120ms ease;
+	}
+
+	.presave:hover {
+		background: var(--accent-hover);
+	}
+
+	.presave:focus-visible,
+	.spotify:focus-visible {
+		outline: 2px solid var(--text);
+		outline-offset: 2px;
+	}
+
+	/* A chip inside the button, inverted from it, so "new" reads before the title. */
+	.tag {
+		padding: 0.25rem 0.5rem;
+		border-radius: 999px;
+		background: var(--accent-text);
+		color: var(--accent);
+		font-size: 0.6875rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.presave svg {
+		width: 1rem;
+		height: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* On a phone the button takes its own row, where a thumb finds it. */
+	@media (max-width: 30rem) {
+		.presave {
+			flex: 1 1 100%;
+			justify-content: center;
+		}
 	}
 
 	.out {

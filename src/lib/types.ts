@@ -38,13 +38,26 @@ export interface Step {
  * Add a kind here, add a branch in `Artifact.svelte`, and set it on a topic.
  */
 export type Artifact =
-	{ kind: 'about' } | { kind: 'case'; slug: string } | { kind: 'cases' } | { kind: 'resume' };
+		| { kind: 'about' }
+	| { kind: 'booking' }
+	| { kind: 'case'; slug: string }
+	| { kind: 'cases' }
+	/** The joke paywall, after a visitor's free general questions run out. */
+	| { kind: 'paywall' }
+	| { kind: 'resume' };
 
 /**
  * What the assistant is doing right now. `thinking` and `working` both render
  * progress UI; `writing` streams the answer; `done` is the settled state.
  */
 export type Phase = 'thinking' | 'working' | 'writing' | 'done';
+
+/** A web page a live answer drew on, shown as a badge under the reply. */
+export interface Source {
+	/** The site's domain, as the search grounding reports it. */
+	title: string;
+	uri: string;
+}
 
 export interface Message {
 	id: string;
@@ -70,6 +83,8 @@ export interface Message {
 	rating?: 'up' | 'down';
 	/** What to offer asking next. Copied off the topic when the reply starts. */
 	followUps?: string[];
+	/** Web pages a live answer looked at, from the company lookup. */
+	sources?: Source[];
 }
 
 export interface Conversation {
