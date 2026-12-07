@@ -123,7 +123,10 @@ class ChatStore {
 					// back as an empty turn that can never finish. Drop it.
 					messages: c.messages.filter((m) => m.done && (m.content || m.role === 'user'))
 				}));
-			this.activeId = this.conversations[0]?.id ?? null;
+			// Every visit starts on the home screen, with the greeting and the
+			// suggestions; earlier chats wait in the sidebar. Reopening the last one
+			// made a fresh tab look like it was stuck on an old question.
+			this.activeId = null;
 		} catch {
 			/* corrupt or blocked storage — start fresh */
 		}
