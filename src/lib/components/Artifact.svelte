@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AboutPanels from './AboutPanels.svelte';
+	import BookingCard from './BookingCard.svelte';
 	import CaseCard from './CaseCard.svelte';
 	import CaseIndex from './CaseIndex.svelte';
 	import ResumeSheet from './ResumeSheet.svelte';
@@ -23,6 +24,8 @@
 -->
 {#if artifact.kind === 'about'}
 	<AboutPanels />
+{:else if artifact.kind === 'booking'}
+	<BookingCard />
 {:else if artifact.kind === 'case'}
 	{#if study}
 		<CaseCard {study} />

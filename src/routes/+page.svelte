@@ -7,12 +7,79 @@
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
 	import { PROFILE } from '#lib/content.js';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { fade } from 'svelte/transition';
 
 	const RAIL_KEY = 'dzakypt:rail';
 
 	let drawer = $state(false);
 	let collapsed = $state(false);
 	let scroller = $state<HTMLDivElement | null>(null);
+	let topbar = $state<HTMLElement | null>(null);
+	let dock = $state<HTMLDivElement | null>(null);
+
+	/* Once a conversation is going, the transcript runs the full height of the
+	   pane and the top bar and composer float over it, each fading into the
+	   page. Their heights pad the scroller so the first and last lines can
+	   still scroll clear of them. The composer grows as you type, so both are
+	   watched rather than read once. */
+	let topH = $state(0);
+	let dockH = $state(0);
+
+	$effect(() => {
+		if (!topbar || !dock) return;
+		const t = topbar;
+		const d = dock;
+		const ro = new ResizeObserver(() => {
+			topH = t.offsetHeight;
+			dockH = d.offsetHeight;
+			measureTail();
+		});
+		ro.observe(t);
+		ro.observe(d);
+		return () => ro.disconnect();
+	});
+
+	/* The jump-to-latest button. Shows once the end of the conversation is more
+	   than a short scroll away, and goes when it is back in reach. Checked on
+	   scroll and whenever the transcript changes shape, since a streaming reply
+	   pushes the end away without anyone scrolling. */
+	let away = $state(false);
+	const JUMP_SHOW = 160;
+
+	function checkBottom() {
+		if (!scroller || chat.isEmpty) {
+			away = false;
+			return;
+		}
+		const left = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+		away = left > JUMP_SHOW;
+	}
+
+	$effect(() => {
+		const el = scroller;
+		if (!el) return;
+		el.addEventListener('scroll', checkBottom, { passive: true });
+		return () => el.removeEventListener('scroll', checkBottom);
+	});
+
+	function jumpToLatest() {
+		if (!scroller) return;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		scroller.scrollTo({ top: scroller.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+	}
+
+	/** What the bars cover right now, read live so a resize mid-frame counts. */
+	function covered() {
+		return {
+			top: chat.isEmpty ? 0 : (topbar?.offsetHeight ?? 0),
+			bottom: chat.isEmpty ? 0 : (dock?.offsetHeight ?? 0)
+		};
+	}
+
+	/* On a phone the suggestions sit with the greeting in the middle of the
+	   screen; wider, they hang under the composer. Same breakpoint as the CSS. */
+	const narrow = new MediaQuery('max-width: 52rem');
 
 	$effect(() => {
 		chat.restore();
@@ -76,7 +143,10 @@
 		const style = getComputedStyle(log);
 		const below = (parseFloat(style.rowGap) || 0) + (parseFloat(style.paddingBottom) || 0);
 		const exchange = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
-		tail = Math.max(0, scroller.clientHeight - exchange - below - PIN);
+		// The scroller now runs under both bars, so only the part between them
+		// counts as screen, and the composer's height is already padding below.
+		const { top, bottom } = covered();
+		tail = Math.max(0, scroller.clientHeight - top - bottom - exchange - below - PIN);
 	}
 
 	$effect(() => {
@@ -87,7 +157,10 @@
 		void last?.reasoning;
 		void last?.steps?.length;
 		void last?.done;
-		requestAnimationFrame(measureTail);
+		requestAnimationFrame(() => {
+			measureTail();
+			requestAnimationFrame(checkBottom);
+		});
 	});
 
 	$effect(() => {
@@ -157,7 +230,9 @@
 				scroller.scrollTop;
 
 			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			scroller.scrollTo({ top: top - PIN, behavior: reduce ? 'auto' : 'smooth' });
+			// Pinned under the top bar, not under the scroller's own edge, which is
+			// now hidden behind it.
+			scroller.scrollTo({ top: top - covered().top - PIN, behavior: reduce ? 'auto' : 'smooth' });
 		});
 
 		return () => cancelAnimationFrame(frame);
@@ -173,8 +248,12 @@
 <div class="shell">
 	<Sidebar open={drawer} {collapsed} onclose={() => (drawer = false)} oncollapse={toggleRail} />
 
-	<div class="pane">
-		<header class="topbar">
+	<div
+		class="pane"
+		class:overlay={!chat.isEmpty}
+		style="--top: {topH}px; --dock: {dockH}px"
+	>
+		<header class="topbar" bind:this={topbar}>
 			<button
 				type="button"
 				class="icon-btn menu"
@@ -217,6 +296,9 @@
 					{#if chat.isEmpty}
 						<section class="welcome" aria-labelledby="welcome-heading">
 							<h2 id="welcome-heading">{PROFILE.greeting}</h2>
+							{#if narrow.current}
+								<PromptList />
+							{/if}
 						</section>
 					{:else}
 						<!--
@@ -241,17 +323,28 @@
 				</div>
 			</div>
 
-			<div class="dock">
+			<div class="dock" bind:this={dock}>
 				<div class="column">
+					{#if away}
+						<!-- Floats above the composer, centred on the column. -->
+						<button
+							type="button"
+							class="jump"
+							onclick={jumpToLatest}
+							transition:fade={{ duration: 150 }}
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M12 5v14m0 0-6-6m6 6 6-6" />
+							</svg>
+							<span class="sr-only">Jump to latest message</span>
+						</button>
+					{/if}
+
 					<Composer />
 
-					<!-- Wrapped so the narrow layout can put it above the composer.
-					     Svelte's scoped CSS cannot reach into a child component, and
-					     `order` has to be set on the sibling that moves. -->
-					{#if chat.isEmpty}
-						<div class="suggest">
-							<PromptList />
-						</div>
+					<!-- Narrow screens show the suggestions under the greeting instead. -->
+					{#if chat.isEmpty && !narrow.current}
+						<PromptList />
 					{/if}
 				</div>
 			</div>
@@ -281,10 +374,94 @@
 	}
 
 	.pane {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		flex: 1;
 		min-width: 0;
+	}
+
+	/* Full height with a fade. In a conversation the top bar and the composer
+	   leave the flow and float over the transcript, each with a gradient into
+	   the page colour, so text scrolls away under them rather than being cut
+	   off at a hard edge. Only the controls take clicks: the faded margins let
+	   them through to the text and the scrollbar underneath. */
+	.pane.overlay .topbar,
+	.pane.overlay .dock {
+		position: absolute;
+		left: 0;
+		right: 0;
+		z-index: 2;
+		pointer-events: none;
+	}
+
+	.pane.overlay .topbar {
+		top: 0;
+		padding-bottom: 1.25rem;
+		background: linear-gradient(to bottom, var(--bg) calc(100% - 1.25rem), transparent);
+	}
+
+	.pane.overlay .dock {
+		bottom: 0;
+		padding-top: 3rem;
+		background: linear-gradient(to bottom, transparent, var(--bg) 2.75rem);
+	}
+
+	.pane.overlay .topbar > *,
+	.pane.overlay .dock .column {
+		pointer-events: auto;
+	}
+
+	/* Sits just above the composer and outside the flow, so showing it never
+	   moves the field. 36px drawn, with the hit area padded out to 44px. */
+	.dock .column {
+		position: relative;
+	}
+
+	.jump {
+		position: absolute;
+		bottom: calc(100% + 0.75rem);
+		left: 50%;
+		translate: -50% 0;
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		background: var(--bg);
+		border: 1px solid var(--border-strong);
+		border-radius: 50%;
+		box-shadow: var(--shadow);
+		color: var(--text);
+		cursor: pointer;
+		transition: background-color 120ms ease;
+	}
+
+	.jump::before {
+		content: '';
+		position: absolute;
+		inset: -0.25rem;
+	}
+
+	.jump:hover {
+		background: var(--surface);
+	}
+
+	.jump svg {
+		width: 1.125rem;
+		height: 1.125rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* The bars' own heights, so the first line starts below the top bar and the
+	   last can scroll up clear of the composer. scroll-padding does the same
+	   for anything the browser scrolls into view, like a focused link. */
+	.pane.overlay .scroll {
+		padding-block: var(--top) var(--dock);
+		scroll-padding-block: var(--top) var(--dock);
 	}
 
 	.topbar {
@@ -392,12 +569,8 @@
 
 	/* The one piece of real display type in the app, so it gets the serif.
 
-	   Left, not centred, and large enough to wrap. Centring only paid off while
-	   the line was short enough to break cleanly after "Kmart." — at this size
-	   it is two lines whatever happens, and two centred ragged lines read as a
-	   pull quote rather than as someone talking to you. Left-aligned, the break
-	   lands wherever it lands and the paragraph still starts on the same edge as
-	   the composer's text below it.
+	   Centred over the composer. Short enough now to sit on one line, so it
+	   can afford to be big.
 
 	   Tracking is left alone; Ovo is drawn with its own spacing and the -0.02em
 	   that suited the old sans pinches it. `pretty` keeps the last line off an
@@ -405,7 +578,8 @@
 	   compound noun. */
 	.welcome h2 {
 		max-width: 46rem;
-		margin-block: 0;
+		margin: 0 auto;
+		text-align: center;
 		/* Starts on the same vertical as the composer's placeholder: the field
 		   insets its text by its own corner radius, so the greeting does too,
 		   plus the field's 1px border. The same inset on the right — the edge is
@@ -414,10 +588,13 @@
 		   side, and it shortens the measure, which a 44px serif wants anyway. */
 		padding-inline: calc(var(--radius-composer) + 1px);
 		font-family: var(--font-display);
-		font-size: clamp(1.5rem, 1rem + 1.9vw, 2.25rem);
+		/* The whole line is a name and a title now, so it runs smaller than
+		   the old two-word invitation to stay on one line on a laptop. */
+		font-size: clamp(2rem, 1.25rem + 1.6vw, 2.5rem);
 		font-weight: 400;
-		line-height: 1.2;
-		text-wrap: pretty;
+		line-height: 1.15;
+		/* On a phone it takes two lines; balanced, they come out even. */
+		text-wrap: balance;
 	}
 
 	/* The composer needs room under it to stop reading as stuck to the bottom
@@ -434,50 +611,61 @@
 			display: inline-grid;
 		}
 
-		/* On a phone the composer belongs on the floor. Optically centring the
-		   group works when there is screen to spare; on a handset the thumb is
-		   at the bottom edge and the keyboard comes up from there, so the
-		   greeting sits directly above a docked composer instead. */
+		/* On a phone the composer belongs on the floor, where the thumb is and
+		   the keyboard comes up from. The greeting and its suggestions sit in the
+		   middle of the space above it. */
 		.stage.blank {
 			justify-content: flex-end;
 			padding-bottom: 0;
 		}
 
-		/* flex-end inside the scroller keeps the greeting resting on the
-		   composer rather than pinned to the top of the empty space, and the
-		   scroller takes its overflow back in case the greeting outgrows it. */
+		/* The scroller takes its overflow back in case the greeting outgrows it.
+		   `safe` falls back to the top rather than clipping the first line. */
 		.stage.blank .scroll {
 			display: flex;
 			flex-direction: column;
-			justify-content: flex-end;
+			justify-content: safe center;
 			flex: 1;
 			overflow-y: auto;
 		}
 
-		/* Tighter than the desktop 1.5rem — the composer should read as docked —
-		   but still off the floor. The side inset stays: a pill touching both
-		   edges reads as broken, not as full-bleed. */
+		/* The menu icon lands 16px from the edge, the platform's own inset. */
+		.topbar {
+			padding-inline: 0.25rem;
+		}
+
+		/* 20px reading margin for the greeting and the transcript. */
+		.column {
+			padding-inline: 1.25rem;
+		}
+
+		.welcome {
+			padding-bottom: 0;
+		}
+
+		/* Full width of the column rather than the composer's inset: on a
+		   phone this is the whole screen's headline. */
+		.welcome h2 {
+			padding-inline: 0;
+			font-size: 2rem;
+		}
+
+		.welcome :global(.prompts) {
+			margin-top: 1.25rem;
+		}
+
+		/* Docked: a 12px gutter each side and 8px off the floor, or the home
+		   indicator's inset where there is one. The composer's pill is slimmer
+		   here, so its radius is recomputed to stay a true semicircle:
+		   half of the 44px button plus 4px padding each side, plus the border. */
 		.dock {
-			padding-bottom: max(1rem, env(safe-area-inset-bottom));
+			--radius-composer: calc(1.625rem + 1px);
+			padding-block: 0.5rem;
+			padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 		}
 
-		/* The suggestions move above the composer. Below it they sit between the
-		   field and the bottom of the screen, which is exactly where the keyboard
-		   opens — on a short screen they are either covered or they push the
-		   composer up off the thumb. Above it they stay put and the composer keeps
-		   the floor. */
 		.dock .column {
-			display: flex;
-			flex-direction: column;
-		}
-
-		.suggest {
-			order: -1;
-		}
-
-		/* The list's own top margin is spacing for sitting under the composer. */
-		.suggest :global(.prompts) {
-			margin: 0 0 0.5rem;
+			padding-inline: 0.75rem;
 		}
 	}
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Message, Step, StepIcon, StepState } from '#lib/types.js';
+	import Signet from './Signet.svelte';
 
 	let { message }: { message: Message } = $props();
 
@@ -30,7 +31,8 @@
 	   14–15 units, so no glyph rides high or outweighs its neighbours inside
 	   the circle. Re-measure with getBBox() if you add one. */
 	const GLYPH: Record<StepIcon, string> = {
-		think: 'M12 5.5l1.7 4.8 4.8 1.7-4.8 1.7L12 18.5l-1.7-4.8L5.5 12l4.8-1.7z',
+		/* Not a path: thinking wears Dzaky's signet, drawn by its own component. */
+		think: 'signet',
 		search: 'M16 10.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0M14.5 14.5 19 19',
 		read: 'M13.5 4.5H7.5A1.5 1.5 0 0 0 6 6v12a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V9zM13.5 4.5v4.5H18M9 13h6M9 16h3.5',
 		graph:
@@ -54,7 +56,7 @@
 		<!--
 			Settled, the rollup header IS the thinking row — same glyph, same
 			circle, same column. Rendering a separate thinking node underneath it
-			would print the star and the duration twice.
+			would print the signet and the duration twice.
 		-->
 		<details class="rollup">
 			<summary class="node">
@@ -128,7 +130,11 @@
 	<!-- The rail and glyph are decorative; every state is also named in text. -->
 	<span class="gutter" aria-hidden="true">
 		<span class="mark" class:current>
-			<svg viewBox="0 0 24 24" focusable="false"><path {d} /></svg>
+			{#if d === GLYPH.think}
+				<Signet class="signet" />
+			{:else}
+				<svg viewBox="0 0 24 24" focusable="false"><path {d} /></svg>
+			{/if}
 		</span>
 	</span>
 {/snippet}
@@ -359,6 +365,14 @@
 		stroke-width: 1.6;
 		stroke-linecap: round;
 		stroke-linejoin: round;
+	}
+
+	/* Solid, so it reads heavier than the line glyphs at the same size: a
+	   touch smaller keeps the column even. */
+	.mark :global(.signet) {
+		display: block;
+		width: 0.6875rem;
+		height: 0.6875rem;
 	}
 
 	.body {

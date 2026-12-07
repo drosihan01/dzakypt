@@ -1,5 +1,49 @@
 <script lang="ts">
 	import { RESUME } from '#lib/content.js';
+
+	let copied = $state(false);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	/* Plain text in the order the sheet reads, so it pastes cleanly into an
+	   email, an application form or a doc. Links go in as full URLs, since the
+	   labels lose their targets once they are text. */
+	function asText(): string {
+		const r = RESUME;
+		const lines: string[] = [
+			r.name,
+			r.headline,
+			[r.location, r.workRights, r.email, ...r.links.map((l) => l.href)].filter(Boolean).join(' · '),
+			'',
+			r.summary,
+			'',
+			'EXPERIENCE'
+		];
+		for (const job of r.experience) {
+			lines.push('', `${job.title} · ${job.org}`);
+			if (job.period) lines.push(job.period);
+			if (job.summary) lines.push(job.summary);
+			for (const point of job.points ?? []) lines.push(`- ${point}`);
+		}
+		lines.push('', 'EDUCATION');
+		for (const course of r.education) {
+			lines.push('', `${course.title} · ${course.org}`);
+			if (course.period) lines.push(course.period);
+		}
+		lines.push('', 'SKILLS');
+		for (const group of r.skills) lines.push(`${group.label}: ${group.items}`);
+		return lines.join('\n');
+	}
+
+	async function copy() {
+		try {
+			await navigator.clipboard.writeText(asText());
+			copied = true;
+			clearTimeout(timer);
+			timer = setTimeout(() => (copied = false), 2000);
+		} catch {
+			/* clipboard denied — the text stays selectable on the page */
+		}
+	}
 </script>
 
 <!--
@@ -10,10 +54,30 @@
 -->
 <article class="sheet" aria-labelledby="resume-name">
 	<header class="masthead">
-		<h3 id="resume-name">{RESUME.name}</h3>
-		<p class="headline">{RESUME.headline}</p>
+		<div class="title">
+			<div>
+				<h3 id="resume-name">{RESUME.name}</h3>
+				<p class="headline">{RESUME.headline}</p>
+			</div>
+
+			<button type="button" class="copy" onclick={copy}>
+				{#if copied}
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="m5 13 4 4 10-10" />
+					</svg>
+				{:else}
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<rect x="9" y="9" width="11" height="11" rx="2" />
+						<path d="M5 15V5h10" />
+					</svg>
+				{/if}
+				<span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+				<span class="sr-only"> resume as text</span>
+			</button>
+		</div>
 		<p class="contact">
 			<span>{RESUME.location}</span>
+			{#if RESUME.workRights}<span>{RESUME.workRights}</span>{/if}
 			<a href="mailto:{RESUME.email}">{RESUME.email}</a>
 			{#each RESUME.links as link (link.href)}
 				<a href={link.href} target="_blank" rel="noreferrer noopener"
@@ -27,7 +91,7 @@
 
 	<section aria-labelledby="resume-experience">
 		<h4 id="resume-experience">Experience</h4>
-		{#each RESUME.experience as job (job.org + job.period)}
+		{#each RESUME.experience as job (job.org + job.title)}
 			<div class="entry">
 				<!-- The period leads in the markup so it reads first to a screen
 				     reader working down the list, and sits in its own column on
@@ -51,10 +115,13 @@
 	<section aria-labelledby="resume-education">
 		<h4 id="resume-education">Education</h4>
 		{#each RESUME.education as course (course.title)}
+			<!-- The school takes the left column here, where the dates sit for
+			     jobs, and the degree reads on the right. -->
 			<div class="entry">
-				<p class="period">{course.period}</p>
+				<p class="period">{course.org}</p>
 				<div class="detail">
-					<p class="role"><strong>{course.title}</strong> · {course.org}</p>
+					<p class="role"><strong>{course.title}</strong></p>
+					{#if course.period}<p class="note">{course.period}</p>{/if}
 				</div>
 			</div>
 		{/each}
@@ -90,9 +157,9 @@
 	   them without reading. */
 	.sheet {
 		margin-top: 0.875rem;
-		padding: 2rem 2.25rem 2.25rem;
+		padding: 1.5rem;
 		border: 1px solid var(--border);
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius);
 		background: var(--bg);
 		box-shadow: var(--shadow);
 		font-size: 0.9375rem;
@@ -102,6 +169,53 @@
 	.masthead {
 		padding-bottom: 1rem;
 		border-bottom: 1px solid var(--border);
+	}
+
+	/* Name on the left, the copy action on the right, top-aligned so the
+	   button stays level with the name when the headline wraps. */
+	.title {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	/* Quiet, like the reply actions under a message: it is a utility, not the
+	   point of the sheet. The negative margin pulls the 44px hit area up and
+	   right into the padding so the label sits on the name's cap height. */
+	.copy {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		flex: none;
+		min-height: var(--tap);
+		margin: -0.5rem -0.75rem 0 0;
+		padding: 0 0.75rem;
+		background: none;
+		border: 0;
+		border-radius: var(--radius);
+		color: var(--text-muted);
+		font: inherit;
+		font-size: 0.875rem;
+		cursor: pointer;
+		transition:
+			background-color 120ms ease,
+			color 120ms ease;
+	}
+
+	.copy:hover {
+		background: var(--surface);
+		color: var(--text);
+	}
+
+	.copy svg {
+		width: 1.125rem;
+		height: 1.125rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	h3 {
@@ -263,7 +377,7 @@
 	   three lines to buy an aligned edge nobody is scanning. Stack instead. */
 	@media (max-width: 38rem) {
 		.sheet {
-			padding: 1.25rem;
+			padding: 1rem;
 		}
 
 		.entry,

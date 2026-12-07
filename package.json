@@ -36,5 +36,9 @@
 		"esbuild@0.28.2": true,
 		"workerd@1.20261123.1": true,
 		"fsevents@2.3.3": true
+	},
+	"dependencies": {
+		"@google/adk": "^2.5.0",
+		"zod": "^4.6.7"
 	}
 }

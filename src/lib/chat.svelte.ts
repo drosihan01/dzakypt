@@ -1,9 +1,19 @@
-import { matchTopic, type Topic } from './content.js';
-import type { Conversation, Message } from './types.js';
+import { FALLBACK, RESUME, matchTopic, wantsLive, type Topic } from './content.js';
+import type { Conversation, Message, Source, StepIcon, ToolCall } from './types.js';
 
 const STREAM_MS = 22;
 const THINK_MS = 30;
 const STORE_KEY = 'dzakypt:conversations';
+/** Earlier turns sent along with a live question, for follow-ups like "and then?". */
+const LIVE_HISTORY = 8;
+
+/** One line of the /api/ask stream. */
+type LiveEvent =
+	| { type: 'step'; id: string; label: string; icon?: StepIcon; tool?: ToolCall }
+	| { type: 'step_done'; id: string; sources?: Source[] }
+	| { type: 'text'; text: string }
+	| { type: 'done' }
+	| { type: 'error'; code: 'rate_limited' | 'unavailable' | 'failed' };
 
 function uid() {
 	return Math.random().toString(36).slice(2, 10);
@@ -49,6 +59,8 @@ class ChatStore {
 	opened = $state(0);
 
 	#timer: ReturnType<typeof setTimeout> | null = null;
+	/** The live request in flight, so Stop can cancel it. */
+	#abort: AbortController | null = null;
 	#restored = false;
 
 	get active(): Conversation | null {
@@ -129,7 +141,13 @@ class ChatStore {
 		conversation.messages.push({ id: uid(), role: 'user', content, done: true });
 		conversation.updatedAt = Date.now();
 		this.asked += 1;
-		this.#run(conversation, matchTopic(content));
+
+		// The hybrid: a prepared topic keeps its scripted answer and artefact
+		// (instant, exact, free). What none of them covers, or what needs fitting
+		// to the person asking, goes to the live agent.
+		const topic = matchTopic(content);
+		if (wantsLive(content, topic)) this.#runLive(conversation, content);
+		else this.#run(conversation, topic);
 	}
 
 	/**
@@ -159,6 +177,8 @@ class ChatStore {
 	stop() {
 		if (this.status !== 'streaming') return;
 		this.#clearTimer();
+		this.#abort?.abort();
+		this.#abort = null;
 
 		const last = this.active?.messages.at(-1);
 		if (last && !last.done) {
@@ -173,6 +193,142 @@ class ChatStore {
 		this.activity = '';
 		this.announcement = 'Response stopped.';
 		this.#persist();
+	}
+
+	// --- the live run ----------------------------------------------------------
+
+	/**
+	 * Ask the agent. The trail shows what it really does: each tool call it
+	 * makes arrives as a step, and the answer streams in as it is written.
+	 * Anything going wrong lands on a useful reply, never a dead end.
+	 */
+	async #runLive(conversation: Conversation, question: string) {
+		const history = conversation.messages
+			.slice(0, -1)
+			.filter((m) => m.done && m.content)
+			.slice(-LIVE_HISTORY)
+			.map((m) => ({ role: m.role, content: m.content }));
+
+		conversation.messages.push({
+			id: uid(),
+			role: 'assistant',
+			content: '',
+			reasoning: "That isn't one of my prepared answers, so I'm looking it up properly.",
+			steps: [],
+			phase: 'thinking',
+			done: false,
+			followUps: FALLBACK.followUps
+		});
+		const message = conversation.messages[conversation.messages.length - 1];
+		this.status = 'streaming';
+		this.announcement = '';
+		this.activity = 'Thinking';
+
+		const abort = new AbortController();
+		this.#abort = abort;
+		const started = Date.now();
+		const steps = message.steps!;
+
+		const settleThinking = () => {
+			if (message.thinkingMs === undefined) message.thinkingMs = Date.now() - started;
+		};
+		const fail = (text: string) => {
+			if (message.done) return;
+			settleThinking();
+			for (const step of steps) if (step.state === 'running') step.state = 'done';
+			this.#finish(message, message.content || text);
+		};
+		const contact = `[${RESUME.email}](mailto:${RESUME.email})`;
+
+		try {
+			const res = await fetch('/api/ask', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ question, history }),
+				signal: abort.signal
+			});
+			if (res.status === 429) {
+				fail(`I'm getting a lot of questions right now. Try again in a minute, or email me at ${contact}.`);
+				return;
+			}
+			if (!res.ok || !res.body) {
+				fail(FALLBACK.reply);
+				return;
+			}
+
+			const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+			let buffer = '';
+			for (;;) {
+				const { value, done } = await reader.read();
+				if (done || message.done) break;
+				buffer += value;
+				const lines = buffer.split('\n');
+				buffer = lines.pop() ?? '';
+				for (const line of lines) {
+					if (!line.trim()) continue;
+					this.#applyLive(message, JSON.parse(line) as LiveEvent, settleThinking, fail, contact);
+				}
+			}
+			if (!message.done) fail(FALLBACK.reply);
+		} catch {
+			// Stopped by the visitor: stop() has already settled the message.
+			if (abort.signal.aborted) return;
+			fail(FALLBACK.reply);
+		} finally {
+			if (this.#abort === abort) this.#abort = null;
+		}
+	}
+
+	#applyLive(
+		message: Message,
+		event: LiveEvent,
+		settleThinking: () => void,
+		fail: (text: string) => void,
+		contact: string
+	) {
+		const steps = message.steps!;
+		switch (event.type) {
+			case 'step':
+				settleThinking();
+				message.phase = 'working';
+				steps.push({ id: event.id, label: event.label, icon: event.icon, tool: event.tool, state: 'running' });
+				this.activity = event.label;
+				break;
+			case 'step_done': {
+				const step = steps.find((s) => s.id === event.id);
+				if (step) {
+					step.state = 'done';
+					if (event.sources?.length) step.detail = `${event.sources.length} source${event.sources.length === 1 ? '' : 's'}`;
+				}
+				if (event.sources?.length) {
+					const known = new Set((message.sources ?? []).map((s) => s.title));
+					message.sources = [
+						...(message.sources ?? []),
+						...event.sources.filter((s) => !known.has(s.title))
+					];
+				}
+				break;
+			}
+			case 'text':
+				settleThinking();
+				if (message.phase !== 'writing') {
+					message.phase = 'writing';
+					this.activity = 'Writing the reply';
+				}
+				message.content += event.text;
+				break;
+			case 'done':
+				if (message.content.trim()) this.#finish(message, message.content);
+				else fail(FALLBACK.reply);
+				break;
+			case 'error':
+				fail(
+					event.code === 'rate_limited'
+						? `I'm getting a lot of questions right now. Try again in a minute, or email me at ${contact}.`
+						: FALLBACK.reply
+				);
+				break;
+		}
 	}
 
 	// --- the scripted run ---------------------------------------------------
@@ -287,6 +443,8 @@ class ChatStore {
 
 	#reset() {
 		this.#clearTimer();
+		this.#abort?.abort();
+		this.#abort = null;
 		this.status = 'idle';
 		this.activity = '';
 	}

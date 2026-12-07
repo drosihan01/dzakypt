@@ -193,6 +193,14 @@
 	   text wraps, pill ends would bow away from it, so the box tightens —
 	   except at the bottom right, where the button sits: that corner keeps the
 	   full radius and stays concentric with it. Order: TL TR BR BL. */
+	/* Slimmer on a phone: 4px around the buttons makes a 54px pill, about the
+	   height of the composers in the platform's own chat apps. */
+	@media (max-width: 52rem) {
+		.field {
+			padding: 0.25rem 0.25rem 0.25rem var(--radius-composer);
+		}
+	}
+
 	.field.grown {
 		border-radius: var(--radius-lg) var(--radius-lg) var(--radius-composer) var(--radius-lg);
 	}
