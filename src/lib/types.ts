@@ -42,6 +42,8 @@ export type Artifact =
 	| { kind: 'booking' }
 	| { kind: 'case'; slug: string }
 	| { kind: 'cases' }
+	/** The joke paywall, after a visitor's free general questions run out. */
+	| { kind: 'paywall' }
 	| { kind: 'resume' };
 
 /**

@@ -11,7 +11,7 @@ const STORE_KEY = 'dzakypt:conversations';
 /** Earlier turns sent along with a live question, for follow-ups like "and then?". */
 const LIVE_HISTORY = 8;
 /** General questions a visitor gets a day; the server holds the same number. */
-const SEARCHES_PER_DAY = 3;
+const SEARCHES_PER_DAY = 4;
 const SEARCHES_KEY = 'dzakypt:searches';
 
 const today = () => new Date().toISOString().slice(0, 10);

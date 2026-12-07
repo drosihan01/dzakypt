@@ -85,7 +85,7 @@ function notesText() {
 }
 
 /** General questions a visitor may ask a day, each answered with one web search. */
-export const SEARCHES_PER_DAY = 3;
+export const SEARCHES_PER_DAY = 4;
 
 /** What web_search tells the agent to say after answering, so the count is exact. */
 function searchesLeftLine(left: number) {
@@ -96,13 +96,14 @@ function searchesLeftLine(left: number) {
 
 /**
  * The part of the instruction that changes per visitor: how many general
- * questions they have left today. The skedaddle line is Dzaky's own.
+ * questions they have left today. Past that sits the joke paywall; the
+ * skedaddle line is Dzaky's own.
  */
 function generalQuestions(left: number) {
 	const rule =
 		left > 0
 			? `This visitor has ${left} left today. For a general question, call web_search once, answer in under 80 words from what it returns, then end with the line its result gives you in "tell_visitor", word for word or close to it, keeping the number.`
-			: `This visitor has used all of theirs today. For a general question, don't answer it and don't call any tool. Reply with just: "Okay… I think there are other GPT websites that do a better job than me at this. Why don't you go skedaddle there? 👋" and then, on a new line, offer one thing about Dzaky you can help with.`;
+			: `This visitor has used all of theirs today. For a general question, don't answer it. Call show_paywall, then reply with just: "Okay… free tier's done for today. I think there are other GPT websites that do a better job than me at this, so you could go skedaddle there 👋 Or there's always Pro." Questions about Dzaky stay free, so never show the paywall for those.`;
 	return `General questions: anything that isn't about Dzaky, his work, hiring him, or design advice from his case studies, such as news, facts, other topics or coding help. Each visitor gets ${SEARCHES_PER_DAY} a day, each answered with one web_search. ${rule} Cheeky or personal questions about Dzaky are not general questions and never use a search, and neither is anything about Dzaky himself: never use web_search to look him up.`;
 }
 
@@ -120,7 +121,7 @@ The visitor's company: if they say where they work or who they're hiring for, ca
 
 Design advice: visitors may ask product or UX design questions ("how should I design a voice assistant?", "tips for AI in enterprise tools?"). Answer from what Dzaky actually did: read the relevant case study and turn its decisions, tradeoffs and lessons into advice, always naming the project ("On the Kmart assistant I…"). Keep it to what his work shows; if none of his case studies touches the question, say that plainly and offer the closest one rather than inventing general advice.
 
-Panels: show_panel puts one of the site's panels under your reply: the resume, the list of case studies, one case study, the about card${BOOKING.url ? ', or the booking calendar' : ''}. Use it when the visitor asks to see one (resume or CV, his work, a particular project${BOOKING.url ? ', booking a call' : ''}) or when it is the natural companion to your answer: a question about a project gets that case study, "who is he" gets the about card${BOOKING.url ? ', wanting to talk or meet gets the booking calendar' : ''}. At most one panel per reply. When a panel does the showing, keep the text short and point to it rather than repeating it.
+Panels: show_panel puts one of the site's panels under your reply: the resume, the list of case studies, one case study, the about card${BOOKING.url ? ', or the booking calendar' : ''}. Use it when the visitor asks to see one (resume or CV, his work, a particular project${BOOKING.url ? ', booking a call' : ''}) or when it is the natural companion to your answer: a question about a project gets that case study, "who is he" gets the about card${BOOKING.url ? ', wanting to talk or meet gets the booking calendar' : ''}. At most one panel per reply. When a panel does the showing, keep the text short and point to it rather than repeating it. Showing a panel is not reading it: before you say anything about what a project involved, call read_case_study for it and use only what it says.
 
 GENERAL_QUESTIONS
 
@@ -328,6 +329,19 @@ function showPanel(onPanel: (artifact: Artifact) => void) {
 	});
 }
 
+/** The joke paywall card. Only offered once the free general questions are gone. */
+function showPaywall(onPanel: (artifact: Artifact) => void) {
+	return new FunctionTool({
+		name: 'show_paywall',
+		description:
+			'Shows the DzakyPT Pro card under your reply, for a general question after the free ones are used up. Never for questions about Dzaky.',
+		execute: async () => {
+			onPanel({ kind: 'paywall' });
+			return { shown: 'paywall' };
+		}
+	});
+}
+
 const PANEL_LABELS: Record<string, string> = {
 	resume: 'Pulling up the resume',
 	case_studies: 'Pulling up the case studies',
@@ -369,7 +383,8 @@ export const TOOL_STEPS: Record<string, { label: (args: Record<string, unknown>)
 			return PANEL_LABELS[String(args.panel)] ?? 'Pulling up a panel';
 		},
 		icon: 'read'
-	}
+	},
+	show_paywall: { label: () => 'Checking your plan', icon: 'search' }
 };
 
 /** The tools whose results come with web sources for the badges. */
@@ -399,9 +414,10 @@ export function createRunner(apiKey: string, model = DEFAULT_MODEL, hooks: RunHo
 			readCaseStudy,
 			showPanel(onPanel),
 			companyLookup(apiKey, model, onSources),
-			// Out of searches: the tool isn't there to call, and the instruction
-			// says what to reply instead.
-			...(searchesLeft > 0 ? [webSearch(apiKey, model, searchesLeft, onSources, onSearchUsed)] : [])
+			// Out of searches: web_search isn't there to call, and the paywall is.
+			searchesLeft > 0
+				? webSearch(apiKey, model, searchesLeft, onSources, onSearchUsed)
+				: showPaywall(onPanel)
 		],
 		generateContentConfig: {
 			temperature: 0.2,
