@@ -189,7 +189,13 @@ const readCaseStudy = new FunctionTool({
 	}),
 	execute: async ({ slug }) => {
 		const study = CASE_STUDIES.find((s) => s.slug === slug);
-		return study ? { caseStudy: caseStudyText(study) } : { error: `No case study "${slug}".` };
+		if (!study) return { error: `No case study "${slug}".` };
+		return study.draft
+			? {
+					caseStudy: caseStudyText(study),
+					status: `The write-up is still in progress. Answer from what is here, then say the full case study is coming${BOOKING.url ? ' and offer a call for the walkthrough' : ''}.`
+				}
+			: { caseStudy: caseStudyText(study) };
 	}
 });
 

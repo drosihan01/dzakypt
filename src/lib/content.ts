@@ -320,6 +320,12 @@ export interface CaseStudy {
 	cover?: Image;
 	/** Shown after "What I did". */
 	shots?: Image[];
+	/**
+	 * Still being written up. The card gets an "In progress" chip, the study
+	 * opens with a note saying so, and the agent offers a call for the full
+	 * story. Delete the line once the write-up is done.
+	 */
+	draft?: boolean;
 }
 
 export const CASE_STUDIES: CaseStudy[] = [
@@ -332,6 +338,7 @@ export const CASE_STUDIES: CaseStudy[] = [
 	// ---------------------------------------------------------------------
 	{
 		slug: 'frontline-agents',
+		draft: true,
 		name: 'Agents for Retail Frontliners',
 		keywords: [
 			// Not a description of the work — it is how the first quick prompt
@@ -444,6 +451,7 @@ The result that mattered most was who used it. Service Desk, the role with the l
 	},
 	{
 		slug: 'motion-to-dismiss',
+		draft: true,
 		name: 'Motion to Dismiss',
 		// No bare 'ember' (it is inside "remember", "November") and no bare 'motion'
 		// ("motion design" is a skills question). `name` already contributes
@@ -482,6 +490,7 @@ The result that mattered most was who used it. Service Desk, the role with the l
 	},
 	{
 		slug: 'aquinox',
+		draft: true,
 		name: 'Aquinox',
 		keywords: ['aquinox', 'asahi', 'connected', 'hardware', 'device'],
 		summary:
@@ -879,9 +888,16 @@ const PREPARED = new Set(
 		...PROMPT_BATCHES.flat(),
 		...PANEL_LINKS.map((link) => link.prompt),
 		...TOPICS.flatMap((topic) => topic.followUps ?? []),
-		...(FALLBACK.followUps ?? [])
+		...(FALLBACK.followUps ?? []),
+		// What a card in the case-study index sends when it's clicked.
+		...CASE_STUDIES.map((study) => caseStudyPrompt(study))
 	].map((prompt) => bare(prompt))
 );
+
+/** The question a case-study card asks when it is clicked. */
+export function caseStudyPrompt(study: CaseStudy) {
+	return `Tell me about ${study.name}`;
+}
 
 /** A prompt as it would be typed: no case, quotes or closing punctuation. */
 function bare(text: string) {

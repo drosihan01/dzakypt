@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Markdown from './Markdown.svelte';
-	import type { CaseStudy } from '#lib/content.js';
+	import { BOOKING, type CaseStudy } from '#lib/content.js';
 
 	let {
 		study,
@@ -25,6 +25,19 @@
 	section can be read on its own.
 -->
 <div class="doc" class:wide id={anchor('overview')}>
+	{#if study.draft}
+		<p class="draft" role="note">
+			<span class="draft-tag">In progress</span>
+			This write-up is still being finished. The facts are real; the full story and the work
+			itself are on the way.
+			{#if BOOKING.url}
+				For the walkthrough now, <a href={BOOKING.url} target="_blank" rel="noreferrer noopener"
+					>book a call<span class="sr-only"> (opens in a new tab)</span></a
+				>.
+			{/if}
+		</p>
+	{/if}
+
 	<p class="lede">{study.summary}</p>
 
 	{#if study.impact?.length}
@@ -134,7 +147,30 @@
 <style>
 	/* Prose past ~44rem gets hard to track line to line, so only the figures
 	   take the extra width in the full-screen view. */
-	.doc.wide :is(.lede, .impact, .facts, section, .dev-note) {
+	/* Quiet, but first: it sets expectations before the reader commits. */
+	.draft {
+		margin: 0 0 1.25rem;
+		padding: 0.75rem 1rem;
+		border: 1px dashed var(--border-strong);
+		border-radius: var(--radius);
+		background: var(--rail);
+		font-size: 0.875rem;
+		line-height: 1.5;
+		color: var(--text-muted);
+	}
+
+	.draft a {
+		color: var(--text);
+		text-underline-offset: 0.2em;
+	}
+
+	.draft-tag {
+		margin-right: 0.375rem;
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	.doc.wide :is(.draft, .lede, .impact, .facts, section, .dev-note) {
 		max-width: 44rem;
 	}
 

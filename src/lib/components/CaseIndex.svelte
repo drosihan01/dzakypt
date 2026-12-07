@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { chat } from '#lib/chat.svelte.js';
-	import { CASE_STUDIES } from '#lib/content.js';
+	import { CASE_STUDIES, caseStudyPrompt } from '#lib/content.js';
 	import Signet from './Signet.svelte';
 
 	/** "Stores live" reads as "300+ stores live" once it follows its figure.
@@ -28,9 +28,12 @@
 <ul class="index" aria-label="Case studies">
 	{#each CASE_STUDIES as study (study.slug)}
 		<li>
-			<button type="button" onclick={() => chat.send(`Tell me about ${study.name}`)}>
+			<button type="button" onclick={() => chat.send(caseStudyPrompt(study))}>
 				<span class="detail">
-					<span class="meta">{study.org} · {study.period}</span>
+					<span class="meta">
+						{study.org} · {study.period}
+						{#if study.draft}<span class="draft">In progress</span>{/if}
+					</span>
 					<span class="name">{study.name}</span>
 					<span class="tagline">{study.tagline}</span>
 					{#if study.impact?.length}
@@ -105,6 +108,19 @@
 		margin-bottom: 0.25rem;
 		font-size: 0.8125rem;
 		color: var(--text-muted);
+	}
+
+	/* Outlined rather than filled: a status, not a call to action. */
+	.draft {
+		display: inline-block;
+		margin-left: 0.375rem;
+		padding: 0 0.5rem;
+		border: 1px solid var(--border-strong);
+		border-radius: 999px;
+		font-size: 0.75rem;
+		line-height: 1.25rem;
+		color: var(--text-muted);
+		white-space: nowrap;
 	}
 
 	.name {
