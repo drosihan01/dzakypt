@@ -1,0 +1,399 @@
+<script lang="ts">
+	import ThemeToggle from './ThemeToggle.svelte';
+	import { chat } from '#lib/chat.svelte.js';
+	import { PANEL_LINKS } from '#lib/content.js';
+	import { trapfocus } from '#lib/trapfocus.js';
+
+	let {
+		open = false,
+		collapsed = false,
+		onclose,
+		oncollapse
+	}: {
+		/** Drawer open — narrow screens only. */
+		open?: boolean;
+		/** Pushed off-canvas on wide screens. */
+		collapsed?: boolean;
+		onclose: () => void;
+		oncollapse: () => void;
+	} = $props();
+
+	// The rail is a modal drawer only on narrow screens; on desktop it is just
+	// a column, so the focus trap must not engage there.
+	let narrow = $state(false);
+
+	$effect(() => {
+		const mq = window.matchMedia('(max-width: 52rem)');
+		const sync = () => (narrow = mq.matches);
+		sync();
+		mq.addEventListener('change', sync);
+		return () => mq.removeEventListener('change', sync);
+	});
+
+	const modal = $derived(narrow && open);
+
+	function pick(id: string) {
+		chat.open(id);
+		if (narrow) onclose();
+	}
+
+	function start() {
+		chat.newChat();
+		if (narrow) onclose();
+	}
+
+	/* A topic lands in the conversation you are already in rather than starting
+	   a fresh one — it is a question, and asking it mid-thread is the point. */
+	function ask(prompt: string) {
+		chat.send(prompt);
+		if (narrow) onclose();
+	}
+</script>
+
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && modal) onclose();
+	}}
+/>
+
+{#if modal}
+	<!-- Click-away layer. Keyboard users close with Escape or the Close button. -->
+	<div class="scrim" onclick={onclose} role="presentation" aria-hidden="true" data-testid="scrim"
+	></div>
+{/if}
+
+<nav
+	id="chat-rail"
+	class="rail"
+	class:open
+	class:collapsed
+	class:modal
+	aria-label="Chats"
+	aria-modal={modal ? 'true' : undefined}
+	role={modal ? 'dialog' : undefined}
+	use:trapfocus={modal}
+	inert={narrow ? !open : collapsed}
+>
+	<div class="head">
+		<!-- The wordmark is the primary way to start over, so it is a real button
+		     and says so: a logo that silently resets your place is a trap. -->
+		<button type="button" class="brand" onclick={start}>
+			DzakyPT<span class="sr-only"> — start a new chat</span>
+		</button>
+
+		<div class="actions">
+			<button type="button" class="icon-btn" onclick={start}>
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path
+						d="M19 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H11"
+					/>
+					<path d="M17.1 4.4a1.9 1.9 0 0 1 2.7 2.7l-7 7-3.4.7.7-3.4z" />
+				</svg>
+				<span class="sr-only">New chat</span>
+			</button>
+
+			{#if narrow}
+				<button type="button" class="icon-btn" onclick={onclose}>
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="m6 6 12 12M18 6 6 18" />
+					</svg>
+					<span class="sr-only">Close chats menu</span>
+				</button>
+			{:else}
+				<button
+					type="button"
+					class="icon-btn"
+					aria-expanded={!collapsed}
+					aria-controls="chat-rail"
+					onclick={oncollapse}
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+						<path d="M10 4.5v15" />
+					</svg>
+					<span class="sr-only">Collapse sidebar</span>
+				</button>
+			{/if}
+		</div>
+	</div>
+
+	<hr class="rule" />
+
+	<!-- Styled as the chat rows below are, because they behave the same way: a
+	     row you click to put something in the transcript. -->
+	<ul class="topics" aria-label="Topics">
+		{#each PANEL_LINKS as link (link.label)}
+			<li>
+				<button type="button" class="item" onclick={() => ask(link.prompt)}>
+					{link.label}
+				</button>
+			</li>
+		{/each}
+	</ul>
+
+	<hr class="rule" />
+
+	<div class="list">
+		{#if chat.conversations.length > 0}
+			<ul aria-label="Recent chats">
+				{#each chat.conversations as conversation (conversation.id)}
+					{@const current = conversation.id === chat.activeId}
+					<li class:current>
+						<button
+							type="button"
+							class="item"
+							aria-current={current ? 'true' : undefined}
+							onclick={() => pick(conversation.id)}
+						>
+							{conversation.title}
+						</button>
+						<button type="button" class="del" onclick={() => chat.remove(conversation.id)}>
+							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M5 7h14M10 7V5h4v2M8 7l.8 12h6.4L16 7" />
+							</svg>
+							<span class="sr-only">Delete {conversation.title}</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="blank">Your chats will appear here.</p>
+		{/if}
+	</div>
+
+	<!-- Bottom right of the panel, which puts it on screen exactly when the
+	     panel is: collapsed or closed, there is nothing left to find. -->
+	<div class="foot">
+		<ThemeToggle />
+	</div>
+</nav>
+
+<style>
+	.scrim {
+		position: fixed;
+		inset: 0;
+		z-index: 40;
+		background: rgb(0 0 0 / 0.45);
+	}
+
+	/* A floating panel rather than a wall: inset on every side, with its own
+	   border and shadow, so the page reads as continuing underneath it. The
+	   flex row stretches it vertically, which is why there is no height here —
+	   `height: 100%` would ignore the margins and overflow by their total. */
+	.rail {
+		display: flex;
+		flex-direction: column;
+		flex: none;
+		width: var(--rail-w);
+		margin: var(--rail-gap) 0 var(--rail-gap) var(--rail-gap);
+		background: var(--rail);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow);
+	}
+
+	/* 1rem on the left is where the chat titles start — the list's 0.5rem plus
+	   each item's 0.5rem — so the wordmark and the names below it share an edge
+	   rather than missing it by a few pixels. The right inset is smaller because
+	   the icon buttons carry their own. */
+	.head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding: 0.875rem 0.5rem 0.875rem 1rem;
+		min-height: 4rem;
+	}
+
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 0.125rem;
+	}
+
+	/* Full bleed: the panel's own rounded edge is the frame, and insetting the
+	   rule as well would draw a second, narrower one inside it. */
+	.rule {
+		margin: 0 0 0.5rem;
+		border: 0;
+		border-top: 1px solid var(--border);
+	}
+
+	/* A wordmark rather than a label, so it takes the display serif too. */
+	.brand {
+		min-width: 0;
+		padding: 0.25rem 0;
+		background: none;
+		border: 0;
+		border-radius: var(--radius);
+		color: inherit;
+		font-family: var(--font-display);
+		font-size: 1.125rem;
+		font-weight: 400;
+		line-height: 1.4;
+		cursor: pointer;
+		transition: opacity 120ms ease;
+	}
+
+	.brand:hover {
+		opacity: 0.65;
+	}
+
+	/* Fixed height, unlike the chat list below it: the topics are a short,
+	   known set and should never be the thing that scrolls. Everything the
+	   panel has to give away goes to the history. */
+	.topics {
+		flex: none;
+		padding: 0 0.5rem 0.5rem;
+	}
+
+	.list {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		/* Bottom padding keeps the last chat off the panel's rounded corner. */
+		padding: 0 0.5rem 0.5rem;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		align-items: center;
+		border-radius: var(--radius);
+	}
+
+	li:hover,
+	li:focus-within {
+		background: var(--surface);
+	}
+
+	li.current {
+		background: var(--surface-2);
+	}
+
+	.item {
+		flex: 1;
+		min-width: 0;
+		min-height: 2.25rem;
+		padding: 0 0.5rem;
+		background: none;
+		border: 0;
+		border-radius: var(--radius);
+		font-size: 0.875rem;
+		text-align: left;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		cursor: pointer;
+	}
+
+	.del {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2rem;
+		height: 2.25rem;
+		margin-right: 0.125rem;
+		background: none;
+		border: 0;
+		border-radius: var(--radius);
+		color: var(--text-muted);
+		cursor: pointer;
+		opacity: 0;
+	}
+
+	/* Never hidden from the keyboard, and always shown where hover doesn't exist. */
+	li:hover .del,
+	.del:focus-visible {
+		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.del {
+			opacity: 1;
+		}
+	}
+
+	.del:hover {
+		color: var(--text);
+		background: var(--surface-2);
+	}
+
+	.del svg {
+		width: 1rem;
+		height: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.blank {
+		margin: 0.5rem;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	/* No rule above it: the panel already has an edge of its own, and a second
+	   line inside it for one icon is more chrome than the icon is worth. */
+	.foot {
+		display: flex;
+		justify-content: flex-end;
+		flex: none;
+		padding: 0.25rem 0.5rem 0.5rem;
+		padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+	}
+
+	/* Slide the whole column out of the flex row, so its contents keep their
+	   width instead of squashing while it animates. */
+	@media (min-width: 52.0625rem) {
+		.rail {
+			transition:
+				margin-left 180ms ease,
+				box-shadow 180ms ease;
+		}
+
+		/* Exactly its own width. This margin replaces the gap rather than adding
+		   to it, so the panel's outer width in the flex row comes to zero: its
+		   right edge lands on x=0 and the pane still starts there. Pull any
+		   further and the whole pane is dragged off-screen with it. The shadow
+		   has to go instead — 24px of blur would smear back into view on its
+		   own, with nothing visible casting it. */
+		.rail.collapsed {
+			margin-left: calc(-1 * var(--rail-w));
+			box-shadow: none;
+		}
+	}
+
+	/* Off-canvas drawer on narrow screens. */
+	@media (max-width: 52rem) {
+		.rail {
+			position: fixed;
+			inset: var(--rail-gap) auto var(--rail-gap) 0;
+			z-index: 50;
+			width: min(18rem, 86vw);
+			margin: 0 0 0 var(--rail-gap);
+			/* 110%, not 100%: the extra clears the gap and the shadow's blur. */
+			transform: translateX(-110%);
+			transition:
+				transform 180ms ease,
+				box-shadow 180ms ease;
+			box-shadow: none;
+		}
+
+		/* The shadow only exists while the drawer is on screen. Left on the base
+		   rule it still blurs 24px past the panel's right edge, which is inside
+		   the viewport even when the panel itself is translated out of it — a
+		   dark smear down the left of the page with nothing casting it. */
+		.rail.open {
+			transform: translateX(0);
+			box-shadow: var(--shadow);
+		}
+	}
+</style>

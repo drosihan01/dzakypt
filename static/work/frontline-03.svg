@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img">
+  <rect width="1200" height="480" fill="#f4f5f7"/>
+  <text x="32" y="40" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="16" fill="#6b7280" letter-spacing="0.08em">UNKNOWN-ANSWER PATH</text>
+  <line x1="32" y1="58" x2="1168" y2="58" stroke="#dcdee4"/>
+  <rect x="32" y="92" width="300" height="150" rx="14" fill="#ffffff" stroke="#dcdee4"/>
+  <text x="60" y="132" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="12" font-weight="600" fill="#aeb3bd" text-anchor="start">QUERY</text>
+  <text x="60" y="166" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="20" font-weight="600" fill="#2c2f36" text-anchor="start">Safety incident</text>
+  <rect x="60" y="186" width="200" height="10" rx="5" fill="#dcdee4"/>
+  <rect x="60" y="206" width="150" height="10" rx="5" fill="#dcdee4"/>
+  <path d="M332 167 H404" stroke="#aeb3bd" stroke-width="2"/>
+  <rect x="404" y="92" width="300" height="150" rx="14" fill="#ffffff" stroke="#dcdee4"/>
+  <text x="432" y="132" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="12" font-weight="600" fill="#aeb3bd" text-anchor="start">CONFIDENCE GATE</text>
+  <rect x="432" y="150" width="244" height="30" rx="15" fill="#eef0f4" stroke="#dcdee4"/>
+  <rect x="432" y="150" width="88" height="30" rx="15" fill="#aeb3bd"/>
+  <text x="432" y="210" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#2c2f36" text-anchor="start">Below threshold</text>
+  <path d="M704 167 H776" stroke="#aeb3bd" stroke-width="2"/>
+  <rect x="776" y="92" width="392" height="150" rx="14" fill="#fdf3f3" stroke="#f0c4c4"/>
+  <text x="804" y="132" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="12" font-weight="600" fill="#d32f2f" text-anchor="start">SAFE DEFAULT</text>
+  <text x="804" y="170" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="18" font-weight="600" fill="#2c2f36" text-anchor="start">Fall back to search.</text>
+  <text x="804" y="198" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="18" font-weight="600" fill="#2c2f36" text-anchor="start">Tell them to call triple zero.</text>
+  <circle cx="1130" cy="167" r="20" fill="#d32f2f"/>
+  <path d="M1130 156 v13 M1130 176 v1.5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="32" y="282" width="1136" height="150" rx="14" fill="#fbfbfc" stroke="#dcdee4"/>
+  <text x="60" y="324" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="20" font-weight="600" fill="#2c2f36" text-anchor="start">Not the ideal answer. Under genuine uncertainty, the safest one.</text>
+  <text x="60" y="358" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="15" font-weight="400" fill="#6b7280" text-anchor="start">The right call was the Decant Manager. We would rather be unhelpfully safe</text>
+  <text x="60" y="382" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="15" font-weight="400" fill="#6b7280" text-anchor="start">than confidently wrong on the one query where it costs someone.</text>
+  <rect x="820" y="304" width="320" height="106" rx="10" fill="#ffffff" stroke="#dcdee4"/>
+  <text x="844" y="336" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="12" font-weight="600" fill="#aeb3bd" text-anchor="start">THE RULE</text>
+  <text x="844" y="372" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="16" font-weight="600" fill="#2c2f36" text-anchor="start">When unsure, default to safety.</text>
+
+</svg>

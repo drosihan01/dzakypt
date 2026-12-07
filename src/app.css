@@ -1,0 +1,243 @@
+/* ---------------------------------------------------------------------------
+   DzakyPT — design tokens
+   Contrast ratios are noted where they matter for WCAG 2.2 AA:
+   1.4.3 text >= 4.5:1, 1.4.11 UI boundaries/icons >= 3:1.
+   --------------------------------------------------------------------------- */
+
+:root {
+	color-scheme: light dark;
+
+	--bg: #ffffff;
+	--rail: #f7f7f8; /* sidebar */
+	--surface: #f2f2f4; /* user bubble, hover fills */
+	--surface-2: #e8e8ec;
+	--text: #16181d; /* 16.9:1 on --bg, 14.8:1 on --surface */
+	--text-muted: #5c6270; /* 5.9:1 on --bg */
+	--border: #e5e5e9; /* decorative dividers */
+	--border-strong: #8a8d95; /* 3.3:1 on --bg — control boundaries */
+	--accent: #16181d;
+	--accent-text: #ffffff; /* 16.9:1 on --accent */
+	--accent-hover: #35393f;
+	/* The only hue in the palette, spent on stop — the one control that
+	   interrupts something already in motion. */
+	--danger: #d32f2f; /* 5.0:1 on --bg */
+	--danger-hover: #b02525;
+	--danger-text: #ffffff; /* 5.0:1 on --danger, 6.7:1 on --danger-hover */
+	--focus: #1a56db; /* 6.1:1 on --bg */
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+
+	--radius: 10px;
+	--radius-lg: 18px;
+	/* Half the composer's resting height (44px button + 2 x 8px padding + 2 x 1px
+	   border), so the ends are true semicircles that wrap the round send button
+	   concentrically. Keep these in step if the button or padding changes. */
+	--radius-composer: 31px;
+	--measure: 48rem;
+	--rail-w: 16rem;
+	/* The inset around the floating chat panel, on all four sides. */
+	--rail-gap: 0.625rem;
+	/* Google Sans everywhere the interface speaks: Google's own brand face, open
+	   source under the OFL since November 2025, and quiet enough to carry four
+	   thousand pixels of case study without drawing attention to itself. */
+	--font: 'Google Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	/* Ovo on display headings only — the greeting, the wordmark and the
+	   case-study titles. It ships a single 400 upright, so every rule that uses
+	   it sets `font-weight: 400`: ask for bold and the browser smears a
+	   synthetic one over the real drawing. Size carries the hierarchy instead.
+	   Small UI labels stay in the sans; a serif at 13px is decoration. */
+	--font-display: 'Ovo', ui-serif, Georgia, 'Times New Roman', serif;
+	--font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+	--tap: 2.75rem; /* 44px */
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--bg: #181a1d;
+		--rail: #121316;
+		--surface: #26282d;
+		--surface-2: #32353b;
+		--text: #eceef2; /* 15.0:1 on --bg */
+		--text-muted: #a2a7b2; /* 7.2:1 on --bg */
+		--border: #2d3036;
+		--border-strong: #646973; /* 3.2:1 on --bg */
+		--accent: #eceef2;
+		--accent-text: #181a1d; /* 15.0:1 on --accent */
+		--accent-hover: #ffffff;
+		--danger: #e5484d; /* 4.4:1 on --bg */
+		--danger-hover: #f2555a;
+		--danger-text: #ffffff; /* 3.9:1 on --danger, 3.4:1 on --danger-hover */
+		--focus: #8ab4ff; /* 8.4:1 on --bg */
+		--shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+	}
+}
+
+:root[data-theme='dark'] {
+	--bg: #181a1d;
+	--rail: #121316;
+	--surface: #26282d;
+	--surface-2: #32353b;
+	--text: #eceef2;
+	--text-muted: #a2a7b2;
+	--border: #2d3036;
+	--border-strong: #646973;
+	--accent: #eceef2;
+	--accent-text: #181a1d;
+	--accent-hover: #ffffff;
+	--danger: #e5484d;
+	--danger-hover: #f2555a;
+	--danger-text: #ffffff;
+	--focus: #8ab4ff;
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+/* Honour a forced-contrast request by firming up every boundary. */
+@media (prefers-contrast: more) {
+	:root {
+		--border: var(--border-strong);
+		--text-muted: var(--text);
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font);
+	font-size: 1rem;
+	line-height: 1.65;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* One visible focus style everywhere, meeting 2.4.11 + 1.4.11. */
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+
+:where(button, select, textarea, input) {
+	font: inherit;
+	color: inherit;
+}
+
+::placeholder {
+	color: var(--text-muted);
+	opacity: 1;
+}
+
+::selection {
+	background: var(--focus);
+	color: #fff;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.skip-link {
+	position: absolute;
+	top: 0.5rem;
+	left: 0.5rem;
+	z-index: 60;
+	padding: 0.625rem 1rem;
+	background: var(--accent);
+	color: var(--accent-text);
+	border-radius: var(--radius);
+	text-decoration: none;
+	font-weight: 600;
+	transform: translateY(-250%);
+}
+
+.skip-link:focus {
+	transform: translateY(0);
+}
+
+/* Shared icon-button shape used by the rail, header and message actions. */
+.icon-btn {
+	display: inline-grid;
+	place-items: center;
+	width: var(--tap);
+	height: var(--tap);
+	background: none;
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	color: var(--text-muted);
+	cursor: pointer;
+	transition:
+		background-color 120ms ease,
+		color 120ms ease;
+}
+
+.icon-btn:hover {
+	background: var(--surface);
+	color: var(--text);
+}
+
+.icon-btn svg {
+	width: 1.125rem;
+	height: 1.125rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Sweep of lighter text across whichever agent label is live right now. */
+.phasing {
+	background: linear-gradient(90deg, var(--text-muted) 0%, var(--text) 45%, var(--text-muted) 90%);
+	background-size: 220% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: phase-sweep 1.6s linear infinite;
+}
+
+@keyframes phase-sweep {
+	from {
+		background-position: 120% 0;
+	}
+	to {
+		background-position: -80% 0;
+	}
+}
+
+/* With motion reduced the gradient would freeze mid-sweep and could leave the
+   text below 4.5:1, so fall back to a plain colour. */
+@media (prefers-reduced-motion: reduce) {
+	.phasing {
+		background: none;
+		-webkit-background-clip: border-box;
+		background-clip: border-box;
+		color: var(--text);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

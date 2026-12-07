@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="DzakyPT — a simple, accessible AI chat composer." />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
+		<script>
+			// Apply the saved theme before first paint so there is no flash.
+			try {
+				var t = localStorage.getItem('dzakypt:theme');
+				if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+			} catch (e) {
+				/* storage blocked — fall back to prefers-color-scheme */
+			}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<!-- Google Sans for everything, Ovo for display headings, in one request.
+		     Google Sans is variable, so its whole weight range is a single file;
+		     Ovo ships one 400 upright and nothing else. No italics — nothing in
+		     the UI sets them, and a face you never use is a download you never
+		     need. display=swap so text paints in the fallback rather than
+		     waiting on the network. -->
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Ovo&family=Google+Sans:wght@400..700&display=swap"
+		/>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

@@ -1,0 +1,314 @@
+import { matchTopic, type Topic } from './content.js';
+import type { Conversation, Message } from './types.js';
+
+const STREAM_MS = 22;
+const THINK_MS = 30;
+const STORE_KEY = 'dzakypt:conversations';
+
+function uid() {
+	return Math.random().toString(36).slice(2, 10);
+}
+
+function titleFrom(text: string) {
+	const clean = text.replace(/\s+/g, ' ').trim();
+	return clean.length > 42 ? `${clean.slice(0, 42).trimEnd()}…` : clean || 'New chat';
+}
+
+function prefersReducedMotion() {
+	return (
+		typeof window !== 'undefined' &&
+		window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+	);
+}
+
+class ChatStore {
+	conversations = $state<Conversation[]>([]);
+	activeId = $state<string | null>(null);
+	status = $state<'idle' | 'streaming'>('idle');
+
+	/**
+	 * Current agent activity, announced politely as it changes so a screen
+	 * reader user hears "Thinking", then each step, then the finished reply.
+	 */
+	activity = $state('');
+
+	/**
+	 * Set only when a response *completes* — piping a stream into aria-live
+	 * makes screen readers re-announce on every token, which is unusable.
+	 */
+	announcement = $state('');
+
+	/**
+	 * Two counters the transcript watches to decide where to put the scroll.
+	 * Neither says *what* happened to the messages, only that something did —
+	 * which is the point. The message list changes constantly while a reply
+	 * streams, and the view should move exactly twice: when a question is
+	 * asked, and when a different conversation is opened.
+	 */
+	asked = $state(0);
+	opened = $state(0);
+
+	#timer: ReturnType<typeof setTimeout> | null = null;
+	#restored = false;
+
+	get active(): Conversation | null {
+		return this.conversations.find((c) => c.id === this.activeId) ?? null;
+	}
+
+	get messages(): Message[] {
+		return this.active?.messages ?? [];
+	}
+
+	get isEmpty() {
+		return this.messages.length === 0;
+	}
+
+	/** Restore from localStorage. Browser only; safe to call more than once. */
+	restore() {
+		if (this.#restored) return;
+		this.#restored = true;
+		try {
+			const raw = localStorage.getItem(STORE_KEY);
+			if (!raw) return;
+			const saved = JSON.parse(raw) as Conversation[];
+			if (!Array.isArray(saved)) return;
+			this.conversations = saved
+				.filter((c) => c?.id && Array.isArray(c.messages))
+				.map((c) => ({
+					...c,
+					// A reply that was still streaming when the tab closed would come
+					// back as an empty turn that can never finish. Drop it.
+					messages: c.messages.filter((m) => m.done && (m.content || m.role === 'user'))
+				}));
+			this.activeId = this.conversations[0]?.id ?? null;
+		} catch {
+			/* corrupt or blocked storage — start fresh */
+		}
+	}
+
+	newChat() {
+		this.#reset();
+		this.activeId = null;
+		this.announcement = 'New chat started.';
+	}
+
+	open(id: string) {
+		if (id === this.activeId) return;
+		this.#reset();
+		this.activeId = id;
+		this.opened += 1;
+		this.announcement = `Opened ${this.conversations.find((c) => c.id === id)?.title ?? 'chat'}.`;
+	}
+
+	remove(id: string) {
+		const title = this.conversations.find((c) => c.id === id)?.title ?? 'chat';
+		this.conversations = this.conversations.filter((c) => c.id !== id);
+		if (this.activeId === id) {
+			this.#reset();
+			this.activeId = null;
+		}
+		this.#persist();
+		this.announcement = `Deleted ${title}.`;
+	}
+
+	send(text: string) {
+		const content = text.trim();
+		if (!content || this.status === 'streaming') return;
+
+		let conversation = this.active;
+		if (!conversation) {
+			const fresh = { id: uid(), title: titleFrom(content), messages: [], updatedAt: Date.now() };
+			this.conversations.unshift(fresh);
+			// Read it back out: $state wraps what goes into the array, so the
+			// object we just pushed is NOT the reactive one. Mutating `fresh`
+			// here would silently never reach the UI.
+			conversation = this.conversations[0];
+			this.activeId = conversation.id;
+		}
+
+		conversation.messages.push({ id: uid(), role: 'user', content, done: true });
+		conversation.updatedAt = Date.now();
+		this.asked += 1;
+		this.#run(conversation, matchTopic(content));
+	}
+
+	/**
+	 * What to offer asking next. Only ever off the newest reply, and only once
+	 * it has landed: a row of suggestions under a half-written answer is an
+	 * invitation to interrupt it.
+	 *
+	 * Capped at two here rather than trusted to the content file. They sit
+	 * directly above the composer, and a third turns a quiet hint into a menu
+	 * competing with the thing someone came to type into.
+	 */
+	get followUps(): string[] {
+		const last = this.messages.at(-1);
+		if (!last || last.role !== 'assistant' || !last.done) return [];
+		return (last.followUps ?? []).slice(0, 2);
+	}
+
+	/** Thumbs up or down on one reply. Passing the current value clears it. */
+	rate(id: string, value: 'up' | 'down' | undefined) {
+		const message = this.active?.messages.find((m) => m.id === id);
+		if (!message) return;
+		message.rating = value;
+		this.#persist();
+	}
+
+	/** Interrupt a run, keeping whatever already arrived. */
+	stop() {
+		if (this.status !== 'streaming') return;
+		this.#clearTimer();
+
+		const last = this.active?.messages.at(-1);
+		if (last && !last.done) {
+			for (const step of last.steps ?? []) {
+				if (step.state === 'running') step.state = 'stopped';
+			}
+			last.phase = 'done';
+			last.done = true;
+			if (last.content === '') last.content = '(stopped before the answer started)';
+		}
+		this.status = 'idle';
+		this.activity = '';
+		this.announcement = 'Response stopped.';
+		this.#persist();
+	}
+
+	// --- the scripted run ---------------------------------------------------
+
+	#run(conversation: Conversation, topic: Topic) {
+		conversation.messages.push({
+			id: uid(),
+			role: 'assistant',
+			content: '',
+			reasoning: '',
+			steps: [],
+			phase: 'thinking',
+			done: false,
+			followUps: topic.followUps
+		});
+		// Read it back: $state proxies what goes into the array, so mutating the
+		// object literal above would never reach the UI.
+		const message = conversation.messages[conversation.messages.length - 1];
+		this.status = 'streaming';
+		this.announcement = '';
+		this.activity = 'Thinking';
+
+		if (prefersReducedMotion()) {
+			// No simulated latency when motion is unwelcome: show the settled result.
+			message.reasoning = topic.reasoning;
+			message.steps = topic.steps.map((s) => ({ id: uid(), ...s, state: 'done' as const }));
+			message.thinkingMs = 1200;
+			message.artifact = topic.artifact;
+			this.#finish(message, topic.reply);
+			return;
+		}
+
+		// Derived from the scripted pace, not the wall clock: a backgrounded tab
+		// throttles timers to ~1/s, which would report "Thought for 21 seconds".
+		const words = (topic.reasoning.match(/\s*\S+/g) ?? []).length;
+
+		this.#streamText(
+			topic.reasoning,
+			THINK_MS,
+			(chunk) => (message.reasoning += chunk),
+			() => {
+				message.thinkingMs = words * THINK_MS;
+				message.artifact = topic.artifact;
+				message.phase = 'working';
+				this.#runSteps(message, topic, 0);
+			}
+		);
+	}
+
+	#runSteps(message: Message, topic: Topic, index: number) {
+		if (index >= topic.steps.length) {
+			message.phase = 'writing';
+			this.activity = 'Writing the reply';
+			this.#streamText(
+				topic.reply,
+				STREAM_MS,
+				(chunk) => (message.content += chunk),
+				() => this.#finish(message, message.content)
+			);
+			return;
+		}
+
+		const spec = topic.steps[index];
+		const steps = message.steps ?? (message.steps = []);
+		steps.push({
+			id: uid(),
+			label: spec.label,
+			icon: spec.icon,
+			detail: spec.detail,
+			tool: spec.tool,
+			state: 'running'
+		});
+		const step = steps[steps.length - 1];
+		this.activity = spec.label;
+
+		this.#schedule(spec.ms, () => {
+			step.state = 'done';
+			this.#runSteps(message, topic, index + 1);
+		});
+	}
+
+	#streamText(text: string, pace: number, apply: (chunk: string) => void, done: () => void) {
+		// Chunk on whitespace so words never split mid-render.
+		const chunks = text.match(/\s*\S+/g) ?? [text];
+		let i = 0;
+
+		const step = () => {
+			apply(chunks[i]);
+			i += 1;
+			if (i >= chunks.length) {
+				done();
+				return;
+			}
+			this.#schedule(pace, step);
+		};
+
+		this.#schedule(pace, step);
+	}
+
+	#finish(message: Message, content: string) {
+		message.content = content;
+		message.phase = 'done';
+		message.done = true;
+
+		this.#clearTimer();
+		this.status = 'idle';
+		this.activity = '';
+		this.announcement = `DzakyPT replied: ${content}`;
+		if (this.active) this.active.updatedAt = Date.now();
+		this.#persist();
+	}
+
+	#reset() {
+		this.#clearTimer();
+		this.status = 'idle';
+		this.activity = '';
+	}
+
+	#schedule(ms: number, fn: () => void) {
+		this.#timer = setTimeout(fn, ms);
+	}
+
+	#clearTimer() {
+		if (this.#timer !== null) {
+			clearTimeout(this.#timer);
+			this.#timer = null;
+		}
+	}
+
+	#persist() {
+		try {
+			localStorage.setItem(STORE_KEY, JSON.stringify(this.conversations.slice(0, 50)));
+		} catch {
+			/* quota or private mode — the session works, it just won't survive a reload */
+		}
+	}
+}
+
+export const chat = new ChatStore();

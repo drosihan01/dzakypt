@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" role="img">
+  <rect width="1200" height="580" fill="#f4f5f7"/>
+  <text x="32" y="40" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="16" fill="#6b7280" letter-spacing="0.08em">SEMANTIC KNOWLEDGE BASE</text>
+  <line x1="32" y1="58" x2="1168" y2="58" stroke="#dcdee4"/>
+  <rect x="32" y="92" width="252" height="300" rx="14" fill="#ffffff" stroke="#dcdee4"/>
+  <text x="54" y="130" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="12" font-weight="600" fill="#aeb3bd" text-anchor="start">120+ LEGACY FILES</text>
+  <rect x="54" y="150" width="208" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <text x="68" y="178" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">Policy PDF · 240pp</text>
+  <rect x="54" y="206" width="208" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <text x="68" y="234" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">Training deck · 90sl</text>
+  <rect x="54" y="262" width="208" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <text x="68" y="290" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">Protocol PDF · 61pp</text>
+  <rect x="54" y="318" width="208" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <text x="68" y="346" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="13" font-weight="400" fill="#6b7280" text-anchor="start">Contracts · scanned</text>
+  <path d="M290 242 H308" stroke="#aeb3bd" stroke-width="2"/>
+  <path d="M302 236 l8 6 -8 6" fill="none" stroke="#aeb3bd" stroke-width="2"/>
+  <rect x="326" y="92" width="252" height="300" rx="14" fill="#ffffff" stroke="#dcdee4"/>
+  <text x="348" y="130" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="12" font-weight="600" fill="#aeb3bd" text-anchor="start">PARSER</text>
+  <rect x="382" y="176" width="140" height="140" rx="16" fill="#eef0f4" stroke="#dcdee4"/>
+  <rect x="406" y="200" width="92" height="10" rx="5" fill="#aeb3bd"/>
+  <rect x="406" y="230" width="92" height="10" rx="5" fill="#aeb3bd"/>
+  <rect x="406" y="260" width="92" height="10" rx="5" fill="#aeb3bd"/>
+  <rect x="406" y="290" width="92" height="10" rx="5" fill="#aeb3bd"/>
+  <text x="452" y="350" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="13" font-weight="400" fill="#6b7280" text-anchor="middle">split · tag · embed</text>
+  <path d="M584 242 H602" stroke="#aeb3bd" stroke-width="2"/>
+  <path d="M596 236 l8 6 -8 6" fill="none" stroke="#aeb3bd" stroke-width="2"/>
+  <rect x="620" y="92" width="252" height="300" rx="14" fill="#ffffff" stroke="#dcdee4"/>
+  <text x="642" y="130" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="12" font-weight="600" fill="#aeb3bd" text-anchor="start">ATOMIC CHUNKS</text>
+  <rect x="650" y="156" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="660" y="170" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="660" y="182" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="720" y="156" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="730" y="170" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="730" y="182" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="790" y="156" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="800" y="170" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="800" y="182" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="650" y="214" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="660" y="228" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="660" y="240" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="720" y="214" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="730" y="228" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="730" y="240" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="790" y="214" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="800" y="228" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="800" y="240" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="650" y="272" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="660" y="286" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="660" y="298" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="720" y="272" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="730" y="286" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="730" y="298" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="790" y="272" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="800" y="286" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="800" y="298" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="650" y="330" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="660" y="344" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="660" y="356" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="720" y="330" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="730" y="344" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="730" y="356" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="790" y="330" width="56" height="44" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="800" y="344" width="36" height="6" rx="3" fill="#dcdee4"/>
+  <rect x="800" y="356" width="24" height="6" rx="3" fill="#dcdee4"/>
+  <path d="M878 242 H896" stroke="#aeb3bd" stroke-width="2"/>
+  <path d="M890 236 l8 6 -8 6" fill="none" stroke="#aeb3bd" stroke-width="2"/>
+  <rect x="914" y="92" width="252" height="300" rx="14" fill="#ffffff" stroke="#dcdee4"/>
+  <text x="936" y="130" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="12" font-weight="600" fill="#aeb3bd" text-anchor="start">RETRIEVAL</text>
+  <rect x="936" y="150" width="208" height="92" rx="10" fill="#fbfbfc" stroke="#dcdee4"/>
+  <text x="950" y="180" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="13" font-weight="600" fill="#2c2f36" text-anchor="start">Top match</text>
+  <rect x="950" y="196" width="150" height="8" rx="4" fill="#dcdee4"/>
+  <rect x="950" y="214" width="120" height="8" rx="4" fill="#dcdee4"/>
+  <rect x="936" y="256" width="208" height="34" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="950" y="269" width="120" height="8" rx="4" fill="#dcdee4"/>
+  <rect x="936" y="300" width="208" height="34" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="950" y="313" width="96" height="8" rx="4" fill="#dcdee4"/>
+  <rect x="936" y="344" width="208" height="34" rx="8" fill="#fbfbfc" stroke="#dcdee4"/>
+  <rect x="950" y="357" width="72" height="8" rx="4" fill="#dcdee4"/>
+  <rect x="32" y="420" width="1136" height="112" rx="14" fill="#fbfbfc" stroke="#dcdee4"/>
+  <text x="60" y="462" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="20" font-weight="600" fill="#2c2f36" text-anchor="start">No source of truth existed, so we built one.</text>
+  <text x="60" y="496" font-family='ui-sans-serif, system-ui, Helvetica, Arial, sans-serif' font-size="15" font-weight="400" fill="#6b7280" text-anchor="start">Then a testing suite, to train how it answers — not only what it knows.</text>
+
+</svg>
