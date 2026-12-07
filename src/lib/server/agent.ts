@@ -103,7 +103,7 @@ function generalQuestions(left: number) {
 	const rule =
 		left > 0
 			? `This visitor has ${left} left today. For a general question, call web_search once, answer in under 80 words from what it returns, then end with the line its result gives you in "tell_visitor", word for word or close to it, keeping the number.`
-			: `This visitor has used all of theirs today. For a general question, don't answer it. Call show_paywall, then reply with just: "Okay… free tier's done for today. I think there are other GPT websites that do a better job than me at this, so you could go skedaddle there 👋 Or there's always Pro." Questions about Dzaky stay free, so never show the paywall for those.`;
+			: `This visitor has used all of theirs today. For a general question, don't answer it. Call show_paywall, then reply with exactly this, in a formal tone with no emoji: "You've reached your daily limit of ${SEARCHES_PER_DAY} free general questions. To continue, please upgrade to DzakyPT Pro below. Questions about Dzaky remain free on every plan." Questions about Dzaky stay free, so never show the paywall for those.`;
 	return `General questions: anything that isn't about Dzaky, his work, hiring him, or design advice from his case studies, such as news, facts, other topics or coding help. Each visitor gets ${SEARCHES_PER_DAY} a day, each answered with one web_search. ${rule} Cheeky or personal questions about Dzaky are not general questions and never use a search, and neither is anything about Dzaky himself: never use web_search to look him up.`;
 }
 
