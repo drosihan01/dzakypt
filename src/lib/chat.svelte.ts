@@ -294,7 +294,7 @@ class ChatStore {
 				signal: abort.signal
 			});
 			if (res.status === 429) {
-				fail(`I'm getting a lot of questions right now. Try again in a minute, or email me at ${contact}.`);
+				fail(`Whoa, that's a lot of questions at once 😅 Give me a minute and try again, or email me at ${contact}.`);
 				return;
 			}
 			if (!res.ok || !res.body) {
@@ -414,7 +414,7 @@ class ChatStore {
 			case 'error':
 				fail(
 					event.code === 'rate_limited'
-						? `I'm getting a lot of questions right now. Try again in a minute, or email me at ${contact}.`
+						? `Whoa, that's a lot of questions at once 😅 Give me a minute and try again, or email me at ${contact}.`
 						: FALLBACK.reply
 				);
 				break;

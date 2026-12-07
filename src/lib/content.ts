@@ -83,9 +83,9 @@ export const PROMPT_BATCHES: string[][] = [
 		'Is he available right now?'
 	],
 	[
-		'What happened at Frog?',
+		'What did he do at Frog?',
 		'Who is Dzaky?',
-		'How do I get in touch?',
+		'Can I book a call with him?',
 		"What's his design process?"
 	]
 ];
@@ -594,7 +594,7 @@ function caseStudyTopic(study: CaseStudy): Topic {
 		keywords: [],
 		strongKeywords: [study.name.toLowerCase(), ...study.keywords.map((k) => k.toLowerCase())],
 		followUps: ['What else has he shipped?', 'How can I contact him?'],
-		reasoning: `They asked about ${study.name} specifically. The card below carries the whole thing, so this line just hands over to it — summarising it here as well would be the same text twice.`,
+		reasoning: `They asked about ${study.name}. The card has the whole story, so hand over to it instead of telling it twice.`,
 		steps: [
 			{
 				label: `Opening the ${study.name} case study`,
@@ -605,9 +605,14 @@ function caseStudyTopic(study: CaseStudy): Topic {
 			{ label: 'Laying it out', icon: 'write', ms: 450 }
 		],
 		reply: study.decisions.length
-			? `Here's ${study.name}: the result, what I owned, the decisions that shaped it, and what changed.`
-			: `Here's ${study.name}. It's early: the problem and my role are written up, and the rest is on the way.`
+			? `Here's ${study.name}: what it did, what I owned, and the calls that shaped it.`
+			: `Here's ${study.name}. Still early: the problem and my role are up, the rest is on its way.`
 	};
+}
+
+/** "Four", not "4", at the start of a sentence. */
+function countWord(n: number) {
+	return ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n] ?? String(n);
 }
 
 /** Asking to talk goes straight to the calendar rather than the contact list. */
@@ -631,9 +636,9 @@ function bookingTopic(): Topic {
 			'hop on a call',
 			'catch up'
 		],
-		reasoning: `They want to talk. The calendar is quicker than an email thread, so put it in front of them.`,
-		steps: [{ label: 'Opening his calendar', icon: 'read', ms: 500 }],
-		reply: `Grab a time that suits you. It's a ${BOOKING.duration} Google Meet, and the calendar shows times in your own time zone.`
+		reasoning: `They want to talk. A calendar beats an email thread.`,
+		steps: [{ label: 'Opening my calendar', icon: 'read', ms: 500 }],
+		reply: `Love that. Grab whatever time suits: it's ${BOOKING.duration} on Google Meet, and the calendar shows times in your time zone.`
 	};
 }
 
@@ -656,7 +661,7 @@ export const TOPICS: Topic[] = [
 			'introduce',
 			'lugialazerr'
 		],
-		reasoning: `A question about the person, not the portfolio. Lead with the human half and let the work be something they can ask for.`,
+		reasoning: `They want the person, not the portfolio. Keep it human and let them ask for the work.`,
 		steps: [
 			{
 				label: 'Reading the bio',
@@ -668,15 +673,15 @@ export const TOPICS: Topic[] = [
 		artifact: { kind: 'about' },
 		// A getter, so the single's line flips on release day without a deploy.
 		get reply() {
-			return `I'm Dzaky Rosihan.
+			return `Hey, I'm Dzaky 👋
 
+- Senior product designer by day: 5+ years making complex, messy systems easy to use.
 - Based in **Melbourne, Australia**.
-- Amateur musician — it goes out under the name **LUGIALAZERR**.${releaseLine()}
-- Training casually for an **Ironman**, which is mostly an exercise in finding out how early I can get up.
-- Building daily games at [summit.party](https://summit.party), for no better reason than that they're fun to make.
-- Product designer by day: five-plus years turning technically complex, ambiguous systems into something people can actually use.
+- I make music as **LUGIALAZERR**.${releaseLine()}
+- Training casually for an **Ironman**, which mostly means finding out how early I can get up.
+- I build daily games at [summit.party](https://summit.party), purely because they're fun to make.
 
-Ask about the work and I'll go into it.`;
+Ask me about the work and I'll go deep.`;
 		}
 	},
 	{
@@ -697,7 +702,7 @@ Ask about the work and I'll go into it.`;
 		// The Frog clients that did not get their own card still need somewhere
 		// to land, and 'frog' itself means the agency, not one project.
 		strongKeywords: ['suzuki', 'star casino', 'western power', 'stockland', 'frog'],
-		reasoning: `An overview question. Hand over the cards and let them pick — dumping every full case study here would not get read.`,
+		reasoning: `Big-picture question. Show the cards and let them pick; every case study in full would never get read.`,
 		steps: [
 			{
 				label: 'Pulling up the case studies',
@@ -714,9 +719,9 @@ Ask about the work and I'll go into it.`;
 		artifact: { kind: 'cases' },
 		// The cards carry the names, the one-liners and the dates, so this is the
 		// part they cannot: the work that never got a card of its own.
-		reply: `${CASE_STUDIES.length === 4 ? 'Four' : CASE_STUDIES.length === 3 ? 'Three' : CASE_STUDIES.length} worth a look — pick one and I'll walk you through it.
+		reply: `${countWord(CASE_STUDIES.length)} worth a look. Pick one and I'll walk you through it.
 
-Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, a self-serve sign-up platform built for 50,000+ guests a year; Western Power, outage reporting for 2.6M residents; and Stockland's shopping-centre sites. Ask about any of those by name.`
+Also from my time at Frog: Suzuki's mobility app (1M+ downloads), self-serve sign-up for Star Casino (50,000+ guests a year), outage reporting for Western Power (2.6M residents) and Stockland's shopping-centre sites.`
 	},
 	{
 		id: 'skills',
@@ -739,7 +744,7 @@ Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, a sel
 			'capabilities',
 			'use'
 		],
-		reasoning: `Tools question. Worth splitting craft from the things that are really just file formats, and being honest about the code side.`,
+		reasoning: `Toolkit question. Group it by craft, and be straight about how far the code goes.`,
 		steps: [
 			{
 				label: 'Checking the toolkit',
@@ -748,18 +753,20 @@ Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, a sel
 				ms: 650
 			}
 		],
-		reply: `- **Product** — product strategy, discovery-to-launch ownership, customer research, usability testing, KPI definition, executive storytelling.
-- **Design** — complex systems and workflow design, interaction and visual design, design systems, high-fidelity prototyping, motion, accessibility to WCAG 2.1. Figma day to day.
-- **Code** — JavaScript, React, Next.js, HTML and CSS, Git, SQL, Supabase, REST APIs. Enough to prototype in the real thing and to be precise with engineers.
-- **AI** — prompt and context engineering, agent orchestration over MCP, conversational and voice UX. I've built internal agents and custom MCP connectors for Miro, Basecamp and workforce systems.
+		reply: `Figma day to day, code whenever the real thing beats a mock-up.
 
-This site is SvelteKit on Cloudflare, and I wrote it.`
+- **Product:** strategy, owning work from discovery to launch, research, usability testing, defining KPIs, and selling the story to execs.
+- **Design:** complex systems and workflows, interaction and visual design, design systems, high-fidelity prototyping, motion, accessibility to WCAG 2.1.
+- **Code:** JavaScript, React, Next.js, HTML and CSS, Git, SQL, Supabase, REST APIs. Enough to prototype for real and talk precisely with engineers.
+- **AI:** prompt and context engineering, agents over MCP, conversational and voice UX. I've built internal agents and custom MCP connectors for Miro, Basecamp and workforce systems.
+
+This site's mine too: SvelteKit on Cloudflare.`
 	},
 	{
 		id: 'resume',
 		followUps: ['Why should I hire him?', 'How can I contact him?'],
 		keywords: ['resume', 'cv', 'experience', 'career', 'history', 'years', 'worked', 'where'],
-		reasoning: `They want the track record. Hand over the document itself rather than paraphrasing it — a resume is a thing you scan, not a thing you read out.`,
+		reasoning: `They want the track record. Show the actual resume instead of reading it out.`,
 		steps: [
 			{
 				label: 'Opening the resume',
@@ -770,12 +777,12 @@ This site is SvelteKit on Cloudflare, and I wrote it.`
 				},
 				ms: 800
 			},
-			{ label: 'Summarising the last few roles', icon: 'write', ms: 550 }
+			{ label: 'Laying it out', icon: 'write', ms: 550 }
 		],
 		artifact: { kind: 'resume' },
 		// Deliberately one line. The sheet below is the answer — restating the
 		// roles here would be the same resume twice, once badly.
-		reply: `Here it is in full.`
+		reply: `Here's the whole thing. Hit Copy if you want it as text.`
 	},
 	{
 		id: 'process',
@@ -784,15 +791,15 @@ This site is SvelteKit on Cloudflare, and I wrote it.`
 		// Without these, "how do you work" ties with the projects topic on the
 		// word "work" and loses on declaration order.
 		strongKeywords: ['design process', 'how do you work', 'ways of working', 'your approach'],
-		reasoning: `Process questions go wrong when they turn into a diagram. Describe what he actually does instead.`,
+		reasoning: `Process question. Skip the double-diamond diagram and say what actually happens.`,
 		steps: [{ label: 'Writing it out', icon: 'write', ms: 700 }],
-		reply: `Understand the problem properly, build the smallest real thing that tests it, then stay with engineering until it ships. Nothing unusual in the stages — the parts worth describing are the habits.
+		// The third habit wants a real story under it: the disagreement he's
+		// proudest of. To come with the behavioural prompts.
+		reply: `Short version: understand the problem properly, build the smallest real thing that tests it, then stick with engineering until it ships. The stages are standard. The habits are where it gets interesting:
 
-I go to where the work happens before I design for it. The Kmart assistant started with 50+ hours on the shop floor, and most of what shipped came out of that rather than out of the brief.
-
-I prototype in code rather than in prototyping tools. A content-heavy screen behaves nothing like a Figma frame at real volume, and the decisions that matter only show up once the data is real. It also removes a translation step: engineering gets the thing, not a description of it.
-
-I'd rather argue early than hand over cleanly. [The disagreement you're proudest of having had — the one where being right mattered more than being easy to work with.]`
+- **I go where the work happens.** The Kmart assistant started with 50+ hours on the shop floor, and most of what shipped came from there, not the brief.
+- **I prototype in code.** A content-heavy screen behaves nothing like a Figma frame once the data's real, and engineering gets the actual thing, not a description of it.
+- **I'd rather argue early than hand over cleanly.** A disagreement is cheapest before anything's built.`
 	},
 	{
 		id: 'pitch',
@@ -809,7 +816,7 @@ I'd rather argue early than hand over cleanly. [The disagreement you're proudest
 			'what makes him',
 			'what makes you'
 		],
-		reasoning: `A pitch question. Argue it from the work rather than from adjectives — anyone can claim to be collaborative.`,
+		reasoning: `The big one. Argue it from the work, not adjectives; anyone can say they're collaborative.`,
 		steps: [
 			{ label: 'Pulling the track record', icon: 'search', ms: 700 },
 			{
@@ -819,15 +826,13 @@ I'd rather argue early than hand over cleanly. [The disagreement you're proudest
 				ms: 650
 			}
 		],
-		reply: `Three answers, and they are the same answer: I close the gap between the idea and the thing that ships.
+		reply: `Because I close the gap between the idea and the thing that ships.
 
-I work end to end. Discovery and product strategy at the front, interaction and interface design through the middle, then working code prototypes and close work with engineering until it is live. You are not hiring a hand-off.
+- **End to end.** Strategy and research up front, interaction and UI through the middle, then working prototypes and close work with engineering until it's live. You're not hiring a hand-off.
+- **Prototypes in code.** Decisions get made on real data, and engineering gets the thing, not a description of it.
+- **Proven where it's hard.** A voice AI assistant live in 300+ Kmart stores. An AI legal workflow for Gibson Dunn. Two years at Frog on Asahi, Suzuki, Star Casino and Western Power.
 
-I prototype in code, not in Figma. A content-heavy screen behaves nothing like a frame at real volume, and the decisions that matter only surface once the data is real. Engineering gets the thing, not a description of it.
-
-And I have done it on problems that resist it. A voice AI assistant live across 300+ Kmart stores. An AI-assisted legal workflow for Gibson Dunn at Ember AI. Two years at Frog on Asahi, Suzuki, Star and Western Power: a mobility app with 1M+ downloads, self-serve sign-up for 50,000+ guests a year, outage reporting for 2.6M residents.
-
-Ask about any of those and I will walk you through what was actually hard about it.`
+Ask about Kmart, Gibson Dunn or Asahi and I'll tell you what was actually hard about it.`
 	},
 	{
 		id: 'contact',
@@ -836,15 +841,14 @@ Ask about any of those and I will walk you through what was actually hard about 
 		// "available for work" would otherwise tie with the projects topic on
 		// "work" and lose on declaration order.
 		strongKeywords: ['contact', 'available', 'hiring', 'freelance', 'get in touch'],
-		reasoning: `Make this one short. Every extra sentence is a reason not to send the email.`,
-		steps: [{ label: 'Fetching contact details', icon: 'read', ms: 500 }],
+		reasoning: `They want to get in touch. Keep it short: every extra line is a reason not to hit send.`,
+		steps: [{ label: 'Grabbing my details', icon: 'read', ms: 500 }],
 		// The booking card carries the call; the list is for everything else.
 		...(BOOKING.url ? { artifact: { kind: 'booking' as const } } : {}),
-		reply: `- **Email** — [dzakyayrosihan@gmail.com](mailto:dzakyayrosihan@gmail.com)
-- **LinkedIn** — [linkedin.com/in/dzakyarosihan](https://www.linkedin.com/in/dzakyarosihan)
-- **Portfolio** — [dzakypt.com](https://dzakypt.com)
+		reply: `- **Email:** [dzakyayrosihan@gmail.com](mailto:dzakyayrosihan@gmail.com)
+- **LinkedIn:** [linkedin.com/in/dzakyarosihan](https://www.linkedin.com/in/dzakyarosihan)
 
-Based in Melbourne, and open to the right role, here or in the US.`
+I'm in Melbourne and open to the right role, here or in the US.${BOOKING.url ? ' Or skip the inbox and grab a time below.' : ''}`
 	},
 	...(BOOKING.url ? [bookingTopic()] : []),
 	{
@@ -868,14 +872,14 @@ Based in Melbourne, and open to the right role, here or in the US.`
 			'work in the us',
 			'united states'
 		],
-		reasoning: `A US hiring question. Lead with yes, then why the E-3 is easy on the employer, since that is what they are really asking.`,
+		reasoning: `US hiring question. Lead with yes, then show why the E-3 is easy on the employer, because that's the real question.`,
 		steps: [{ label: 'Checking work rights', icon: 'read', ms: 500 }],
-		reply: `Yes. He's an Australian citizen, so he's eligible for the **E-3**, a US work visa only Australians can get, and he's open to relocating.
+		reply: `Yep. I'm Australian, so I'm eligible for the **E-3**, a US work visa only Australians can get, and I'm open to relocating.
 
-For an employer it's much lighter than an H-1B:
+It's a lot lighter for you than an H-1B:
 
-- **No lottery.** The yearly cap is rarely close to full, so there's no draw to wait on.
-- **No petition.** The employer files one Labor Condition Application; he applies at a US consulate, usually within weeks.
+- **No lottery.** The yearly cap rarely fills, so there's no draw to wait on.
+- **No petition.** You file one Labor Condition Application, then I apply at a US consulate, usually within weeks.
 - **Two years at a time,** renewable with no limit.
 
 Happy to walk your recruiting or immigration team through it: [dzakyayrosihan@gmail.com](mailto:dzakyayrosihan@gmail.com).`
@@ -887,7 +891,7 @@ export const FALLBACK: Topic = {
 	id: 'fallback',
 	keywords: [],
 	followUps: ['Who is Dzaky?', 'Show me an interesting case study'],
-	reasoning: `Nothing in that maps to a topic I hold. Say what I can cover rather than guessing at an answer.`,
+	reasoning: `Nothing I've got matches that. Better to say what I can cover than guess.`,
 	steps: [
 		{
 			label: 'Looking for a match',
@@ -900,15 +904,15 @@ export const FALLBACK: Topic = {
 			ms: 600
 		}
 	],
-	reply: `I can cover:
+	reply: `Hmm, I couldn't get to that one. Here's what I can definitely help with:
 
-- Who Dzaky is and how he works
-- The case studies — ${CASE_STUDIES.map((s) => s.name).join(', ')}
-- What's in his toolkit
-- His resume
-- How to reach him
+- Who I am and how I work
+- My case studies: ${CASE_STUDIES.map((s) => s.name).join(', ')}
+- What's in my toolkit
+- My resume
+- How to reach me
 
-Which of those would be useful?`
+Which one?`
 };
 
 /**
