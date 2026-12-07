@@ -362,6 +362,12 @@
 
 					<Composer />
 
+					<!-- Once there are answers to doubt. On the empty screen the
+					     suggestions sit here instead. -->
+					{#if !chat.isEmpty}
+						<p class="caveat">AI can make mistakes. Check anything important with Dzaky.</p>
+					{/if}
+
 					<!-- Narrow screens show the suggestions under the greeting instead. -->
 					{#if chat.isEmpty && !narrow.current}
 						<PromptList />
@@ -436,6 +442,20 @@
 	   moves the field. 36px drawn, with the hit area padded out to 44px. */
 	.dock .column {
 		position: relative;
+	}
+
+	/* The caveat takes over most of the space under the composer, rather than
+	   pushing it further up the screen. */
+	.dock:has(.caveat) {
+		padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+	}
+
+	.caveat {
+		margin: 0.5rem 0 0;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		text-align: center;
+		color: var(--text-muted);
 	}
 
 	.jump {
