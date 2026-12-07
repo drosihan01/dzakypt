@@ -20,7 +20,7 @@
 			study.problem,
 			...study.owned,
 			...study.decisions.flatMap((d) => [d.title, d.body]),
-			study.outcome,
+			study.outcome ?? '',
 			...(study.quotes ?? []).map((q) => q.text)
 		].join(' ');
 		return Math.max(1, Math.round(text.split(/\s+/).length / 220));
@@ -44,14 +44,17 @@
 		if (!study) shown = undefined;
 	});
 
-	/* The go-to-section list. Same order as CaseBody lays them out. */
-	const SECTIONS = [
-		{ id: 'overview', label: 'Overview' },
-		{ id: 'problem', label: 'The problem' },
-		{ id: 'role', label: 'What I owned' },
-		{ id: 'decisions', label: 'Key decisions' },
-		{ id: 'outcome', label: 'Outcome' }
-	];
+	/* The go-to-section list. Same order as CaseBody lays them out, and only
+	   the sections a draft actually has. */
+	const SECTIONS = $derived(
+		[
+			{ id: 'overview', label: 'Overview', has: true },
+			{ id: 'problem', label: 'The problem', has: true },
+			{ id: 'role', label: 'What I owned', has: Boolean(study?.owned.length) },
+			{ id: 'decisions', label: 'Key decisions', has: Boolean(study?.decisions.length) },
+			{ id: 'outcome', label: 'Outcome', has: Boolean(study?.outcome) }
+		].filter((s) => s.has)
+	);
 
 	let scroller = $state<HTMLDivElement | null>(null);
 	let active = $state('overview');

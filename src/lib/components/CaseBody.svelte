@@ -70,10 +70,12 @@
 				<dd>{study.client}</dd>
 			</div>
 		{/if}
-		<div>
-			<dt>Timeline</dt>
-			<dd>{study.period}</dd>
-		</div>
+		{#if study.period}
+			<div>
+				<dt>Timeline</dt>
+				<dd>{study.period}</dd>
+			</div>
+		{/if}
 	</dl>
 
 	{#if study.cover}
@@ -93,6 +95,7 @@
 		<div class="prose"><Markdown text={study.problem} /></div>
 	</section>
 
+	{#if study.owned.length}
 	<section id={anchor('role')}>
 		<svelte:element this={`h${level}`} class="sub">What I owned</svelte:element>
 		<ul class="owned">
@@ -101,7 +104,9 @@
 			{/each}
 		</ul>
 	</section>
+	{/if}
 
+	{#if study.decisions.length}
 	<section id={anchor('decisions')}>
 		<svelte:element this={`h${level}`} class="sub">Key decisions</svelte:element>
 		{#each study.decisions as decision (decision.title)}
@@ -121,6 +126,7 @@
 			</div>
 		{/each}
 	</section>
+	{/if}
 
 	{#each study.shots ?? [] as shot (shot.src)}
 		<figure>
@@ -129,9 +135,12 @@
 		</figure>
 	{/each}
 
+	{#if study.outcome || study.quotes?.length || study.note}
 	<section class="last" id={anchor('outcome')}>
-		<svelte:element this={`h${level}`} class="sub">Outcome</svelte:element>
-		<div class="prose"><Markdown text={study.outcome} /></div>
+		{#if study.outcome}
+			<svelte:element this={`h${level}`} class="sub">Outcome</svelte:element>
+			<div class="prose"><Markdown text={study.outcome} /></div>
+		{/if}
 
 		{#each study.quotes ?? [] as quote (quote.text)}
 			<figure class="quote">
@@ -142,6 +151,7 @@
 
 		{#if study.note}<p class="note">{study.note}</p>{/if}
 	</section>
+	{/if}
 </div>
 
 <style>

@@ -162,7 +162,7 @@ export const RESUME: Resume = {
 			title: 'Product Designer',
 			org: 'Ember AI (contract)',
 			period: 'Jun 2026 – Present',
-			summary: 'AI-assisted legal workflow for a global law firm.',
+			summary: 'AI-assisted legal workflow for Gibson Dunn.',
 			points: [
 				'Own the design end to end, unifying document classification, multi-level objection review and drafting into one guided flow.',
 				'Ship functional prototypes in code as the specification, compressing client review cycles and removing the design-to-build handoff.',
@@ -300,18 +300,21 @@ export interface CaseStudy {
 	team?: string;
 	/** The company, or the client and who it was for. */
 	client?: string;
-	period: string;
+	/** Optional while a study is a draft and the dates aren't confirmed. */
+	period?: string;
 	/** Headline results, shown as tiles under the summary. Two to four. Left
 	    out entirely when there are no measured numbers yet. */
 	impact?: { value: string; label: string }[];
 	/** Why it mattered, to the people using it and to the business. Markdown. */
 	problem: string;
-	/** What Dzaky personally owned, as distinct from the team. */
+	/** What Dzaky personally owned, as distinct from the team. An empty list
+	    leaves the section out, for a draft that hasn't got there yet. */
 	owned: string[];
-	/** The few calls that shaped the work, each with what it cost. Markdown. */
+	/** The few calls that shaped the work, each with what it cost. Markdown.
+	    Empty leaves the section out. */
 	decisions: { title: string; body: string; shot?: Image }[];
-	/** What changed. Markdown. */
-	outcome: string;
+	/** What changed. Markdown. Left out until there is something to say. */
+	outcome?: string;
 	/** Said by stakeholders and users, with their role. */
 	quotes?: { text: string; by: string }[];
 	/** A closing line, such as what can't be shown publicly. */
@@ -456,13 +459,13 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		// No bare 'ember' (it is inside "remember", "November") and no bare 'motion'
 		// ("motion design" is a skills question). `name` already contributes
 		// 'motion to dismiss' as a strong keyword.
-		keywords: ['ember ai', 'legal', 'law firm', 'litigation', 'dismiss', 'documents'],
+		keywords: ['ember ai', 'gibson dunn', 'gibson', 'legal', 'law firm', 'litigation', 'dismiss', 'documents'],
 		summary:
-			'Document classification, multi-level objection review and drafting, folded into one guided workflow for a global law firm.',
+			'Document classification, multi-level objection review and drafting, folded into one guided workflow for Gibson Dunn.',
 		org: 'Ember AI',
 		tagline: 'Classification, objection review and drafting as one guided legal workflow.',
 		role: 'Product designer',
-		client: 'Ember AI, for a global law firm',
+		client: 'Gibson Dunn, through Ember AI',
 		period: '2026 – ongoing',
 		problem: `A Motion to Dismiss is assembled rather than written. You classify what's in the document set, work objections at several levels, then draft against whatever survives. Each is a different kind of attention, and when they live in separate tools, the state of a matter ends up held in someone's head and in a folder structure.`,
 		outcome: `Client review cycles compressed, and far less is lost between design and build: the prototype is the specification, so there's no second translation step. The work is ongoing.`,
@@ -487,6 +490,37 @@ The result that mattered most was who used it. Service Desk, the role with the l
 				body: `Nuanced decisions go to the client as async walkthroughs instead of slide decks, so they review the real behaviour rather than a picture of it.`
 			}
 		]
+	},
+	{
+		// Early draft: the problem and his role, from his own description. Dates,
+		// team, what he owned, decisions and outcome to come.
+		slug: 'evm-studio',
+		draft: true,
+		name: 'EVM Studio',
+		keywords: [
+			'evm',
+			'visual merchandising',
+			'merchandising',
+			'planogram',
+			'spaceman',
+			'apparel',
+			'clothing',
+			'garment',
+			'store layout',
+			'miro'
+		],
+		summary:
+			'One workspace where merchandising, design and visual merchandising plan a range together, connected to real stock and real store dimensions.',
+		org: 'Kmart',
+		tagline: 'Range planning, garment design and store layouts in one connected workspace.',
+		role: 'Product lead, working across product management and design',
+		problem: `A range passes through four teams, and none of them work in the same place. Merchandising plans in Spaceman. Design works in its own garment software. Visual merchandising lays out displays in Illustrator and Publisher. Supply chain sits outside all of it. And the store teams who actually build the displays get a PDF at the end.
+
+So nobody shares one up-to-date version, and every store gets the same plan whether or not it fits its space or its stock.
+
+EVM Studio puts the plans and designs in one shared workspace, connected to stock and to each store's real dimensions. Each store gets a plan tailored to it, and everyone can see how it will look in the store before anything ships.`,
+		owned: [],
+		decisions: []
 	},
 	{
 		slug: 'aquinox',
@@ -570,7 +604,9 @@ function caseStudyTopic(study: CaseStudy): Topic {
 			},
 			{ label: 'Laying it out', icon: 'write', ms: 450 }
 		],
-		reply: `Here's ${study.name}: the result, what I owned, the decisions that shaped it, and what changed.`
+		reply: study.decisions.length
+			? `Here's ${study.name}: the result, what I owned, the decisions that shaped it, and what changed.`
+			: `Here's ${study.name}. It's early: the problem and my role are written up, and the rest is on the way.`
 	};
 }
 
@@ -661,7 +697,7 @@ Ask about the work and I'll go into it.`;
 		// The Frog clients that did not get their own card still need somewhere
 		// to land, and 'frog' itself means the agency, not one project.
 		strongKeywords: ['suzuki', 'star casino', 'western power', 'stockland', 'frog'],
-		reasoning: `An overview question. Hand over the cards and let them pick — dumping three full case studies here would not get read.`,
+		reasoning: `An overview question. Hand over the cards and let them pick — dumping every full case study here would not get read.`,
 		steps: [
 			{
 				label: 'Pulling up the case studies',
@@ -678,7 +714,7 @@ Ask about the work and I'll go into it.`;
 		artifact: { kind: 'cases' },
 		// The cards carry the names, the one-liners and the dates, so this is the
 		// part they cannot: the work that never got a card of its own.
-		reply: `Three worth a look — pick one and I'll walk you through it.
+		reply: `${CASE_STUDIES.length === 4 ? 'Four' : CASE_STUDIES.length === 3 ? 'Three' : CASE_STUDIES.length} worth a look — pick one and I'll walk you through it.
 
 Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, a self-serve sign-up platform built for 50,000+ guests a year; Western Power, outage reporting for 2.6M residents; and Stockland's shopping-centre sites. Ask about any of those by name.`
 	},
@@ -789,7 +825,7 @@ I work end to end. Discovery and product strategy at the front, interaction and 
 
 I prototype in code, not in Figma. A content-heavy screen behaves nothing like a frame at real volume, and the decisions that matter only surface once the data is real. Engineering gets the thing, not a description of it.
 
-And I have done it on problems that resist it. A voice AI assistant live across 300+ Kmart stores. An AI-assisted legal workflow for a global law firm at Ember AI. Two years at Frog on Asahi, Suzuki, Star and Western Power: a mobility app with 1M+ downloads, self-serve sign-up for 50,000+ guests a year, outage reporting for 2.6M residents.
+And I have done it on problems that resist it. A voice AI assistant live across 300+ Kmart stores. An AI-assisted legal workflow for Gibson Dunn at Ember AI. Two years at Frog on Asahi, Suzuki, Star and Western Power: a mobility app with 1M+ downloads, self-serve sign-up for 50,000+ guests a year, outage reporting for 2.6M residents.
 
 Ask about any of those and I will walk you through what was actually hard about it.`
 	},

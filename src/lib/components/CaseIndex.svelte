@@ -31,7 +31,7 @@
 			<button type="button" onclick={() => chat.send(caseStudyPrompt(study))}>
 				<span class="detail">
 					<span class="meta">
-						{study.org} · {study.period}
+						{[study.org, study.period].filter(Boolean).join(' · ')}
 						{#if study.draft}<span class="draft">In progress</span>{/if}
 					</span>
 					<span class="name">{study.name}</span>

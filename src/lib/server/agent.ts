@@ -63,14 +63,14 @@ function resumeText() {
 
 function caseStudyText(s: CaseStudy) {
 	return [
-		`${s.name} (${s.org}, ${s.period})`,
+		`${s.name} (${[s.org, s.period].filter(Boolean).join(', ')})`,
 		s.summary,
 		`Role: ${s.role}${s.team ? `. Team: ${s.team}` : ''}${s.client ? `. Client: ${s.client}` : ''}`,
 		s.impact?.length ? `Results: ${s.impact.map((i) => `${i.value} ${i.label}`).join('; ')}` : '',
 		`The problem:\n${s.problem}`,
-		`What he owned:\n${s.owned.map((o) => `- ${o}`).join('\n')}`,
-		`Key decisions:\n${s.decisions.map((d) => `${d.title}: ${d.body}`).join('\n\n')}`,
-		`Outcome:\n${s.outcome}`,
+		s.owned.length ? `What he owned:\n${s.owned.map((o) => `- ${o}`).join('\n')}` : '',
+		s.decisions.length ? `Key decisions:\n${s.decisions.map((d) => `${d.title}: ${d.body}`).join('\n\n')}` : '',
+		s.outcome ? `Outcome:\n${s.outcome}` : '',
 		...(s.quotes ?? []).map((q) => `Quote from ${q.by}: "${q.text}"`),
 		s.note ?? ''
 	]
