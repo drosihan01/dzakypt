@@ -227,6 +227,11 @@ export const PERSONAL = {
 	/** The id out of the artist URL, not the whole URL. */
 	spotifyArtistId: '1qGmW0UG2nnnGo5JFrfUGW',
 	spotifyUrl: 'https://open.spotify.com/artist/1qGmW0UG2nnnGo5JFrfUGW',
+	/** The single being pushed right now. Set to null once it's out and in the player. */
+	newRelease: {
+		title: 'ALL THE TIME',
+		href: 'https://distrokid.com/hyperfollow/lugialazerr/all-the-time-3'
+	} as { title: string; href: string } | null,
 	links: [
 		{
 			label: 'summit.party',
@@ -589,7 +594,7 @@ export const TOPICS: Topic[] = [
 		reply: `I'm Dzaky Rosihan.
 
 - Based in **Melbourne, Australia**.
-- Amateur musician — it goes out under the name **LUGIALAZERR**.
+- Amateur musician — it goes out under the name **LUGIALAZERR**.${PERSONAL.newRelease ? ` New single **${PERSONAL.newRelease.title}** is on the way: [pre-save it](${PERSONAL.newRelease.href}).` : ''}
 - Training casually for an **Ironman**, which is mostly an exercise in finding out how early I can get up.
 - Building daily games at [summit.party](https://summit.party), for no better reason than that they're fun to make.
 - Product designer by day: five-plus years turning technically complex, ambiguous systems into something people can actually use.

@@ -141,7 +141,7 @@ Notes:
 ${PROFILE.name}, ${PROFILE.role}. Based in ${RESUME.location}; ${RESUME.workRights}.
 Case studies on the site: ${CASE_STUDIES.map((s) => `${s.name} (${s.org})`).join(', ')}.
 ${BOOKING.url ? `To talk live, visitors can book a ${BOOKING.duration} Google Meet with him: [Book a call](${BOOKING.url}). Offer it whenever someone wants to chat, meet, interview him or ask something best answered in person.
-` : ''}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label} (${l.note})`).join(', ')}.
+` : ''}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label} (${l.note})`).join(', ')}.${PERSONAL.newRelease ? ` His new single "${PERSONAL.newRelease.title}" is coming out; when music comes up, plug it with the pre-save link: [Pre-save ${PERSONAL.newRelease.title}](${PERSONAL.newRelease.href}), and show the about card, which has the player and a pre-save button.` : ''}
 
 ${notesText()}`;
 
