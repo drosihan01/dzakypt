@@ -828,38 +828,36 @@ export const FALLBACK: Topic = {
 Which of those would be useful?`
 };
 
-/** "I'm from Adobe", "I recruit for Access4", "we're a fintech startup". */
-const INTRODUCES_SELF =
-	/\b(i'?m|i am|we'?re|we are) (from|at|with|hiring|recruiting)\b|\bi (work|recruit|hire) (for|at|with)\b|\b(recruiting|hiring) (for|at)\b|\bour (company|team|startup|product)\b/i;
-
-/** "How should I…", "any tips for…", "what would you do about…". */
-const ASKS_ADVICE =
-	/\b(advice|tips?|how (should|do|would|can) (i|we)|what should (i|we)|what would you do|best way to|any (thoughts|recommendations)|approach (to|for))\b/i;
-
 /**
- * The prepared answers are exact and instant, but they are the same for
- * everyone. When a visitor says who they are, or asks for advice, the live
- * agent answers instead, so the reply can fit them: it looks up their company,
- * or draws on the case studies for the problem they describe.
- *
- * An explicit ask for a document still wins over an introduction: "I'm from
- * Adobe, show me his resume" wants the resume, not a pitch. Advice always goes
- * live, since no prepared answer gives it.
+ * Routing. Anything typed goes to the live agent, which can open the same
+ * panels the prepared answers do. The prepared answers stay for the ways in
+ * that were written for them, the prompt chips, sidebar links and suggested
+ * follow-ups: those are tapped, not typed, and answering them from the script
+ * is instant, exact and free. They are also the fallback whenever the live
+ * agent can't answer.
  */
-export function wantsLive(raw: string, topic: Topic): boolean {
-	if (topic === FALLBACK) return true;
-	const text = plain(raw);
-	// "How do I reach him?" reads like advice but wants the contact card.
-	if (ASKS_ADVICE.test(text) && topic.artifact?.kind !== 'booking') return true;
-	const document =
-		topic.id === 'booking' || ['resume', 'case', 'cases'].includes(topic.artifact?.kind ?? '');
-	return INTRODUCES_SELF.test(text) && !document;
+const PREPARED = new Set(
+	[
+		...PROMPT_BATCHES.flat(),
+		...PANEL_LINKS.map((link) => link.prompt),
+		...TOPICS.flatMap((topic) => topic.followUps ?? []),
+		...(FALLBACK.followUps ?? [])
+	].map((prompt) => bare(prompt))
+);
+
+/** A prompt as it would be typed: no case, quotes or closing punctuation. */
+function bare(text: string) {
+	return plain(text).replace(/[\s?.!]+$/, '').trim();
+}
+
+export function wantsLive(text: string): boolean {
+	return !PREPARED.has(bare(text));
 }
 
 /**
  * Lowercased, with typographic quotes made straight. Phones and pasted text
- * type "I’m" with a curly apostrophe, and the patterns above are written
- * with a straight one.
+ * type "I’m" with a curly apostrophe, and the prompts and keywords are
+ * written with a straight one.
  */
 function plain(text: string) {
 	return text.toLowerCase().replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"');

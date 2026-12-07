@@ -1,16 +1,42 @@
 import { FALLBACK, RESUME, matchTopic, wantsLive, type Topic } from './content.js';
-import type { Conversation, Message, Source, StepIcon, ToolCall } from './types.js';
+import type { Artifact, Conversation, Message, Source, StepIcon, ToolCall } from './types.js';
 
 const STREAM_MS = 22;
 const THINK_MS = 30;
 const STORE_KEY = 'dzakypt:conversations';
 /** Earlier turns sent along with a live question, for follow-ups like "and then?". */
 const LIVE_HISTORY = 8;
+/** General questions a visitor gets a day; the server holds the same number. */
+const SEARCHES_PER_DAY = 3;
+const SEARCHES_KEY = 'dzakypt:searches';
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** How many general web searches this visitor has left today. */
+function searchesLeft(): number {
+	try {
+		const saved = JSON.parse(localStorage.getItem(SEARCHES_KEY) ?? 'null') as { day?: string; left?: number } | null;
+		if (saved?.day === today() && typeof saved.left === 'number') return saved.left;
+	} catch {
+		/* unreadable or blocked storage: a fresh day */
+	}
+	return SEARCHES_PER_DAY;
+}
+
+function saveSearchesLeft(left: number) {
+	try {
+		localStorage.setItem(SEARCHES_KEY, JSON.stringify({ day: today(), left }));
+	} catch {
+		/* private mode: the server's count still applies */
+	}
+}
 
 /** One line of the /api/ask stream. */
 type LiveEvent =
 	| { type: 'step'; id: string; label: string; icon?: StepIcon; tool?: ToolCall }
 	| { type: 'step_done'; id: string; sources?: Source[] }
+	| { type: 'artifact'; artifact: Artifact }
+	| { type: 'searches'; left: number }
 	| { type: 'text'; text: string }
 	| { type: 'done' }
 	| { type: 'error'; code: 'rate_limited' | 'unavailable' | 'failed' };
@@ -142,11 +168,11 @@ class ChatStore {
 		conversation.updatedAt = Date.now();
 		this.asked += 1;
 
-		// The hybrid: a prepared topic keeps its scripted answer and artefact
-		// (instant, exact, free). What none of them covers, or what needs fitting
-		// to the person asking, goes to the live agent.
+		// The hybrid: a tapped chip or sidebar link keeps its prepared answer
+		// (instant, exact, free); anything typed goes to the live agent, with the
+		// prepared answer it matches as the fallback.
 		const topic = matchTopic(content);
-		if (wantsLive(content, topic)) this.#runLive(conversation, content);
+		if (wantsLive(content)) this.#runLive(conversation, content, topic);
 		else this.#run(conversation, topic);
 	}
 
@@ -202,7 +228,7 @@ class ChatStore {
 	 * makes arrives as a step, and the answer streams in as it is written.
 	 * Anything going wrong lands on a useful reply, never a dead end.
 	 */
-	async #runLive(conversation: Conversation, question: string) {
+	async #runLive(conversation: Conversation, question: string, topic: Topic) {
 		const history = conversation.messages
 			.slice(0, -1)
 			.filter((m) => m.done && m.content)
@@ -213,7 +239,7 @@ class ChatStore {
 			id: uid(),
 			role: 'assistant',
 			content: '',
-			reasoning: "That isn't one of my prepared answers, so I'm looking it up properly.",
+			reasoning: '',
 			steps: [],
 			phase: 'thinking',
 			done: false,
@@ -232,8 +258,20 @@ class ChatStore {
 		const settleThinking = () => {
 			if (message.thinkingMs === undefined) message.thinkingMs = Date.now() - started;
 		};
+		let handedOff = false;
 		const fail = (text: string) => {
-			if (message.done) return;
+			if (message.done || handedOff) return;
+			// Nothing written yet and a prepared answer fits: give that instead,
+			// so a busy or unreachable agent costs the visitor nothing.
+			if (!message.content && topic !== FALLBACK) {
+				const index = conversation.messages.findIndex((m) => m.id === message.id);
+				if (index !== -1) conversation.messages.splice(index, 1);
+				handedOff = true;
+				this.#abort?.abort();
+				this.#abort = null;
+				this.#run(conversation, topic);
+				return;
+			}
 			settleThinking();
 			for (const step of steps) if (step.state === 'running') step.state = 'done';
 			this.#finish(message, message.content || text);
@@ -244,7 +282,7 @@ class ChatStore {
 			const res = await fetch('/api/ask', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ question, history }),
+				body: JSON.stringify({ question, history, searchesLeft: searchesLeft() }),
 				signal: abort.signal
 			});
 			if (res.status === 429) {
@@ -260,7 +298,7 @@ class ChatStore {
 			let buffer = '';
 			for (;;) {
 				const { value, done } = await reader.read();
-				if (done || message.done) break;
+				if (done || message.done || handedOff) break;
 				buffer += value;
 				const lines = buffer.split('\n');
 				buffer = lines.pop() ?? '';
@@ -269,9 +307,9 @@ class ChatStore {
 					this.#applyLive(message, JSON.parse(line) as LiveEvent, settleThinking, fail, contact);
 				}
 			}
-			if (!message.done) fail(FALLBACK.reply);
+			fail(FALLBACK.reply);
 		} catch {
-			// Stopped by the visitor: stop() has already settled the message.
+			// Stopped by the visitor (stop() settled the message) or handed off.
 			if (abort.signal.aborted) return;
 			fail(FALLBACK.reply);
 		} finally {
@@ -309,6 +347,12 @@ class ChatStore {
 				}
 				break;
 			}
+			case 'artifact':
+				message.artifact = event.artifact;
+				break;
+			case 'searches':
+				saveSearchesLeft(event.left);
+				break;
 			case 'text':
 				settleThinking();
 				if (message.phase !== 'writing') {

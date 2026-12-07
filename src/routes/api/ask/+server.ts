@@ -1,12 +1,15 @@
 /**
- * POST /api/ask — the live answer for anything the scripted topics miss.
+ * POST /api/ask — the live answer to anything typed (the prompt chips and
+ * sidebar links keep their prepared answers).
  *
  * Streams newline-delimited JSON, one event per line, so the transcript can
  * show real tool calls on its trail as they happen and type the answer in as
  * it arrives:
  *
  *   {"type":"step","id":"…","label":"Reading the resume","icon":"read","tool":{…}}
- *   {"type":"step_done","id":"…"}
+ *   {"type":"step_done","id":"…","sources":[…]}
+ *   {"type":"artifact","artifact":{"kind":"resume"}}
+ *   {"type":"searches","left":2}
  *   {"type":"text","text":"…"}
  *   {"type":"done"}
  *   {"type":"error","code":"rate_limited" | "unavailable" | "failed"}
@@ -19,6 +22,8 @@ import { GEMINI_API_KEY, GEMINI_MODEL } from '$app/env/private';
 import {
 	createRunner,
 	DEFAULT_MODEL,
+	SEARCHES_PER_DAY,
+	SOURCED_TOOLS,
 	StreamingMode,
 	TOOL_STEPS,
 	type Source
@@ -52,11 +57,34 @@ function allowLocally(key: string) {
 	return true;
 }
 
+/**
+ * General web searches used today, per visitor. The browser keeps the real
+ * count and sends it; this is the floor under it, so clearing storage buys a
+ * visitor at most another isolate's worth.
+ */
+const searches = new Map<string, number>();
+const today = () => new Date().toISOString().slice(0, 10);
+
+function searchesLeft(ip: string, claimed: number) {
+	const used = searches.get(`${ip}:${today()}`) ?? 0;
+	return Math.max(0, Math.min(claimed, SEARCHES_PER_DAY - used));
+}
+
+function spendSearch(ip: string) {
+	const key = `${ip}:${today()}`;
+	searches.set(key, (searches.get(key) ?? 0) + 1);
+	if (searches.size > 5000) searches.delete(searches.keys().next().value!);
+}
+
 type Turn = { role: 'user' | 'assistant'; content: string };
 
-function parse(body: unknown): { question: string; history: Turn[] } | null {
+function parse(body: unknown): { question: string; history: Turn[]; searchesLeft: number } | null {
 	if (!body || typeof body !== 'object') return null;
-	const { question, history } = body as { question?: unknown; history?: unknown };
+	const { question, history, searchesLeft } = body as {
+		question?: unknown;
+		history?: unknown;
+		searchesLeft?: unknown;
+	};
 	if (typeof question !== 'string') return null;
 	const q = question.trim();
 	if (!q || q.length > MAX_QUESTION) return null;
@@ -71,7 +99,8 @@ function parse(body: unknown): { question: string; history: Turn[] } | null {
 		)
 		.slice(-MAX_HISTORY)
 		.map((t) => ({ role: t.role, content: t.content.slice(0, MAX_TURN) }));
-	return { question: q, history: clean };
+	const left = typeof searchesLeft === 'number' && Number.isFinite(searchesLeft) ? Math.floor(searchesLeft) : 0;
+	return { question: q, history: clean, searchesLeft: Math.max(0, Math.min(left, SEARCHES_PER_DAY)) };
 }
 
 /** Earlier turns ride along as context in the one new message: the runner is
@@ -105,14 +134,20 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 	const input = parse(await request.json().catch(() => null));
 	if (!input) return json(400, 'failed');
 
-	// Sources from the company lookup arrive mid-run, from inside the sub-agent;
-	// they are attached to its step when that step completes.
+	// What the tools produce mid-run (web sources, a panel, a search spent) is
+	// held until their step completes, then sent with it, so the transcript
+	// always sees the step before what came of it.
 	let sources: Source[] = [];
-	const runner = createRunner(
-		apiKey,
-		platform?.env?.GEMINI_MODEL ?? GEMINI_MODEL ?? DEFAULT_MODEL,
-		(found) => (sources = found)
-	);
+	const pending: object[] = [];
+	const runner = createRunner(apiKey, platform?.env?.GEMINI_MODEL ?? GEMINI_MODEL ?? DEFAULT_MODEL, {
+		searchesLeft: searchesLeft(ip, input.searchesLeft),
+		onSources: (found) => (sources = found),
+		onPanel: (artifact) => pending.push({ type: 'artifact', artifact }),
+		onSearchUsed: (left) => {
+			spendSearch(ip);
+			pending.push({ type: 'searches', left });
+		}
+	});
 	const encoder = new TextEncoder();
 
 	const stream = new ReadableStream<Uint8Array>({
@@ -152,12 +187,13 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 							const id = open.get(part.functionResponse.name ?? '');
 							if (id) {
 								send(
-									sources.length && part.functionResponse.name === 'company_lookup'
+									sources.length && SOURCED_TOOLS.has(part.functionResponse.name ?? '')
 										? { type: 'step_done', id, sources }
 										: { type: 'step_done', id }
 								);
 								sources = [];
 							}
+							for (const extra of pending.splice(0)) send(extra);
 						}
 					}
 
@@ -178,6 +214,7 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 						streamedThisTurn = false;
 					}
 				}
+				for (const extra of pending.splice(0)) send(extra);
 				send({ type: 'done' });
 			} catch (err) {
 				const status = (err as { status?: number })?.status;
