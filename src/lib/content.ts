@@ -176,7 +176,7 @@ export const RESUME: Resume = {
 			summary: 'Clients: Asahi, Suzuki, Star Casino, Western Power, Stockland.',
 			points: [
 				'Led the end-to-end experience for Aquinox, a connected hardware and software product for Asahi: 45% faster selection, 20% less product waste and 2x perceived value in concept testing.',
-				'Designed for consumer and utility platforms at 1M to 10M scale: Suzuki mobility (1M+ downloads), Star Casino onboarding (10M+ users) and Western Power outage reporting (2.6M residents).',
+				'Designed consumer and utility platforms at scale: Suzuki mobility (1M+ downloads), a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
 				"Designed Stockland's shopping-centre websites."
 			]
 		},
@@ -680,7 +680,7 @@ Ask about the work and I'll go into it.`;
 		// part they cannot: the work that never got a card of its own.
 		reply: `Three worth a look — pick one and I'll walk you through it.
 
-Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, onboarding for 10M+ users; Western Power, outage reporting for 2.6M residents; and Stockland's shopping-centre sites. Ask about any of those by name.`
+Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, a self-serve sign-up platform built for 50,000+ guests a year; Western Power, outage reporting for 2.6M residents; and Stockland's shopping-centre sites. Ask about any of those by name.`
 	},
 	{
 		id: 'skills',
@@ -789,7 +789,7 @@ I work end to end. Discovery and product strategy at the front, interaction and 
 
 I prototype in code, not in Figma. A content-heavy screen behaves nothing like a frame at real volume, and the decisions that matter only surface once the data is real. Engineering gets the thing, not a description of it.
 
-And I have done it on problems that resist it. A voice AI assistant live across 300+ Kmart stores. An AI-assisted legal workflow for a global law firm at Ember AI. Two years at Frog on Asahi, Suzuki, Star and Western Power — 1M+ downloads, 10M+ users, outage reporting for 2.6M residents.
+And I have done it on problems that resist it. A voice AI assistant live across 300+ Kmart stores. An AI-assisted legal workflow for a global law firm at Ember AI. Two years at Frog on Asahi, Suzuki, Star and Western Power: a mobility app with 1M+ downloads, self-serve sign-up for 50,000+ guests a year, outage reporting for 2.6M residents.
 
 Ask about any of those and I will walk you through what was actually hard about it.`
 	},
