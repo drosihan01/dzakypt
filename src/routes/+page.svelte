@@ -239,8 +239,28 @@
 	});
 </script>
 
+<!-- The link preview for LinkedIn, Slack, iMessage and the rest. The image is
+     static/og.png, a render of the home screen; absolute URLs, since the
+     scrapers that read these don't resolve relative ones. -->
 <svelte:head>
-	<title>DzakyPT</title>
+	<title>DzakyPT · Dzaky Rosihan, senior product designer</title>
+	<link rel="canonical" href="https://dzakypt.com/" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="DzakyPT" />
+	<meta property="og:url" content="https://dzakypt.com/" />
+	<meta property="og:title" content="Dzaky Rosihan, senior product designer" />
+	<meta
+		property="og:description"
+		content="Ask DzakyPT about his AI, voice and enterprise work, his process, or how to hire him."
+	/>
+	<meta property="og:image" content="https://dzakypt.com/og.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta
+		property="og:image:alt"
+		content="DzakyPT: “Dzaky is a senior product designer”, above a chat box asking about the Kmart voice assistant."
+	/>
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <a class="skip-link" href="#composer-input">Skip to the message box</a>
