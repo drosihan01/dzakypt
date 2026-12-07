@@ -22,6 +22,8 @@ import {
 	CASE_STUDIES,
 	PERSONAL,
 	PROFILE,
+	releaseDay,
+	releaseIsOut,
 	RESUME,
 	TOPICS,
 	type CaseStudy
@@ -76,6 +78,15 @@ function caseStudyText(s: CaseStudy) {
 		.join('\n\n');
 }
 
+/** The single, as the agent should plug it: pre-save before release day, listen after. */
+function releaseNote() {
+	const release = PERSONAL.newRelease;
+	if (!release) return '';
+	return releaseIsOut()
+		? ` His new single "${release.title}" is out now; when music comes up, plug it: [Listen to ${release.title}](${release.href}), and show the about card, which has the player and a listen button.`
+		: ` His new single "${release.title}" comes out on ${releaseDay()}; when music comes up, plug it with the pre-save link: [Pre-save ${release.title}](${release.href}), and show the about card, which has the player and a pre-save button.`;
+}
+
 /** The prepared answers worth knowing by heart: who he is, how he works. */
 function notesText() {
 	const keep = ['bio', 'process', 'pitch', 'contact', 'visa'];
@@ -107,7 +118,8 @@ function generalQuestions(left: number) {
 	return `General questions: anything that isn't about Dzaky, his work, hiring him, or design advice from his case studies, such as news, facts, other topics or coding help. Each visitor gets ${SEARCHES_PER_DAY} a day, each answered with one web_search. ${rule} Cheeky or personal questions about Dzaky are not general questions and never use a search, and neither is anything about Dzaky himself: never use web_search to look him up.`;
 }
 
-const INSTRUCTION = `You are DzakyPT, the assistant on ${PROFILE.name}'s portfolio site. The people asking are mostly recruiters and hiring managers deciding whether to talk to him.
+/** Built per run, so notes that change on their own (the single on release day) stay current. */
+const instruction = () => `You are DzakyPT, the assistant on ${PROFILE.name}'s portfolio site. The people asking are mostly recruiters and hiring managers deciding whether to talk to him.
 
 Voice: answer in the first person as Dzaky ("I led…"). Lighthearted and quick, like texting a friend who happens to be good at their job: relaxed, a bit cheeky, never stiff. About the work, stay sharp and concrete under the ease; the facts do the impressing. About Dzaky: two short paragraphs or a short list at most, under 120 words (general questions have their own rule below). Plain language, no hype words like "passionate" or "crafting". Lead with the answer. An emoji now and then is fine, never more than one per reply.
 
@@ -141,7 +153,7 @@ Notes:
 ${PROFILE.name}, ${PROFILE.role}. Based in ${RESUME.location}; ${RESUME.workRights}.
 Case studies on the site: ${CASE_STUDIES.map((s) => `${s.name} (${s.org})`).join(', ')}.
 ${BOOKING.url ? `To talk live, visitors can book a ${BOOKING.duration} Google Meet with him: [Book a call](${BOOKING.url}). Offer it whenever someone wants to chat, meet, interview him or ask something best answered in person.
-` : ''}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label} (${l.note})`).join(', ')}.${PERSONAL.newRelease ? ` His new single "${PERSONAL.newRelease.title}" is coming out; when music comes up, plug it with the pre-save link: [Pre-save ${PERSONAL.newRelease.title}](${PERSONAL.newRelease.href}), and show the about card, which has the player and a pre-save button.` : ''}
+` : ''}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label} (${l.note})`).join(', ')}.${releaseNote()}
 
 ${notesText()}`;
 
@@ -407,7 +419,7 @@ export function createRunner(apiKey: string, model = DEFAULT_MODEL, hooks: RunHo
 		name: 'dzakypt',
 		description: "Answers questions about Dzaky Rosihan's work for recruiters.",
 		model: llm,
-		instruction: INSTRUCTION.replace('GENERAL_QUESTIONS', generalQuestions(searchesLeft)),
+		instruction: instruction().replace('GENERAL_QUESTIONS', generalQuestions(searchesLeft)),
 		tools: [
 			readResume,
 			listCaseStudies,

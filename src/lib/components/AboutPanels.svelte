@@ -1,5 +1,8 @@
 <script lang="ts">
-	import { PERSONAL } from '#lib/content.js';
+	import { PERSONAL, releaseIsOut } from '#lib/content.js';
+
+	/** Pre-save until release day, then the same link lists the streaming services. */
+	const out = releaseIsOut();
 </script>
 
 <div class="panels">
@@ -26,7 +29,7 @@
 			{#if PERSONAL.newRelease}
 				<a class="presave" href={PERSONAL.newRelease.href} target="_blank" rel="noreferrer noopener">
 					<span class="tag">New single</span>
-					Pre-save “{PERSONAL.newRelease.title}”
+					{out ? 'Listen to' : 'Pre-save'} “{PERSONAL.newRelease.title}”
 					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" /></svg>
 					<span class="sr-only"> (opens in a new tab)</span>
 				</a>

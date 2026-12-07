@@ -160,7 +160,7 @@ export const RESUME: Resume = {
 		},
 		{
 			title: 'Product Designer',
-			org: 'Ember AI',
+			org: 'Ember AI (contract)',
 			period: 'Jun 2026 – Present',
 			summary: 'AI-assisted legal workflow for a global law firm.',
 			points: [
@@ -227,11 +227,17 @@ export const PERSONAL = {
 	/** The id out of the artist URL, not the whole URL. */
 	spotifyArtistId: '1qGmW0UG2nnnGo5JFrfUGW',
 	spotifyUrl: 'https://open.spotify.com/artist/1qGmW0UG2nnnGo5JFrfUGW',
-	/** The single being pushed right now. Set to null once it's out and in the player. */
+	/**
+	 * The single being pushed right now. Before `out` it is a pre-save; from
+	 * then on the same link lists the streaming services, and everything that
+	 * mentions it switches to "listen" by itself. Set to null once it's old news.
+	 */
 	newRelease: {
 		title: 'ALL THE TIME',
-		href: 'https://distrokid.com/hyperfollow/lugialazerr/all-the-time-3'
-	} as { title: string; href: string } | null,
+		href: 'https://distrokid.com/hyperfollow/lugialazerr/all-the-time-3',
+		/** Midnight in Melbourne on release day. */
+		out: '2026-12-19T00:00:00+11:00'
+	} as { title: string; href: string; out: string } | null,
 	links: [
 		{
 			label: 'summit.party',
@@ -240,6 +246,30 @@ export const PERSONAL = {
 		}
 	]
 };
+
+/** Whether the new single is out yet. Checked when asked, not at load. */
+export function releaseIsOut(now = Date.now()): boolean {
+	return PERSONAL.newRelease !== null && now >= Date.parse(PERSONAL.newRelease.out);
+}
+
+/** Release day as it reads in a sentence: "19 December". */
+export function releaseDay(): string {
+	if (!PERSONAL.newRelease) return '';
+	return new Date(PERSONAL.newRelease.out).toLocaleDateString('en-AU', {
+		day: 'numeric',
+		month: 'long',
+		timeZone: 'Australia/Melbourne'
+	});
+}
+
+/** The bio's line about the single: a pre-save until release day, then a listen. */
+function releaseLine(): string {
+	const release = PERSONAL.newRelease;
+	if (!release) return '';
+	return releaseIsOut()
+		? ` New single **${release.title}** is out now: [listen](${release.href}).`
+		: ` New single **${release.title}** is out ${releaseDay()}: [pre-save it](${release.href}).`;
+}
 
 export interface Image {
 	/** Put files in `static/work/` and reference them as `/work/aquinox-01.png`. */
@@ -591,15 +621,18 @@ export const TOPICS: Topic[] = [
 			}
 		],
 		artifact: { kind: 'about' },
-		reply: `I'm Dzaky Rosihan.
+		// A getter, so the single's line flips on release day without a deploy.
+		get reply() {
+			return `I'm Dzaky Rosihan.
 
 - Based in **Melbourne, Australia**.
-- Amateur musician — it goes out under the name **LUGIALAZERR**.${PERSONAL.newRelease ? ` New single **${PERSONAL.newRelease.title}** is on the way: [pre-save it](${PERSONAL.newRelease.href}).` : ''}
+- Amateur musician — it goes out under the name **LUGIALAZERR**.${releaseLine()}
 - Training casually for an **Ironman**, which is mostly an exercise in finding out how early I can get up.
 - Building daily games at [summit.party](https://summit.party), for no better reason than that they're fun to make.
 - Product designer by day: five-plus years turning technically complex, ambiguous systems into something people can actually use.
 
-Ask about the work and I'll go into it.`
+Ask about the work and I'll go into it.`;
+		}
 	},
 	{
 		id: 'projects',
@@ -766,7 +799,7 @@ Ask about any of those and I will walk you through what was actually hard about 
 - **LinkedIn** — [linkedin.com/in/dzakyarosihan](https://www.linkedin.com/in/dzakyarosihan)
 - **Portfolio** — [dzakypt.com](https://dzakypt.com)
 
-Melbourne, Australia. Currently [open to work / booked until month].`
+Based in Melbourne, and open to the right role, here or in the US.`
 	},
 	...(BOOKING.url ? [bookingTopic()] : []),
 	{
