@@ -846,18 +846,29 @@ const ASKS_ADVICE =
  * Adobe, show me his resume" wants the resume, not a pitch. Advice always goes
  * live, since no prepared answer gives it.
  */
-export function wantsLive(text: string, topic: Topic): boolean {
+export function wantsLive(raw: string, topic: Topic): boolean {
 	if (topic === FALLBACK) return true;
+	const text = plain(raw);
 	// "How do I reach him?" reads like advice but wants the contact card.
 	if (ASKS_ADVICE.test(text) && topic.artifact?.kind !== 'booking') return true;
-	const document = ['resume', 'case', 'cases', 'booking'].includes(topic.artifact?.kind ?? '');
+	const document =
+		topic.id === 'booking' || ['resume', 'case', 'cases'].includes(topic.artifact?.kind ?? '');
 	return INTRODUCES_SELF.test(text) && !document;
+}
+
+/**
+ * Lowercased, with typographic quotes made straight. Phones and pasted text
+ * type "I’m" with a curly apostrophe, and the patterns above are written
+ * with a straight one.
+ */
+function plain(text: string) {
+	return text.toLowerCase().replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"');
 }
 
 /** Highest-scoring topic answers; a named case study outweighs a generic ask. */
 export function matchTopic(text: string): Topic {
 	// Padded, so a keyword with a leading space matches only at a word start.
-	const haystack = ` ${text.toLowerCase()} `;
+	const haystack = ` ${plain(text)} `;
 	let best: Topic = FALLBACK;
 	let bestScore = 0;
 
