@@ -153,7 +153,7 @@ Notes:
 ${PROFILE.name}, ${PROFILE.role}. Based in ${RESUME.location}; ${RESUME.workRights}.
 Case studies on the site: ${CASE_STUDIES.map((s) => `${s.name} (${s.org})`).join(', ')}.
 ${BOOKING.url ? `To talk live, visitors can book a ${BOOKING.duration} Google Meet with him: [Book a call](${BOOKING.url}). Offer it whenever someone wants to chat, meet, interview him or ask something best answered in person.
-` : ''}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label} (${l.note})`).join(', ')}.${releaseNote()}
+` : ''}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label}, ${l.about ?? l.note}`).join('; ')}.${releaseNote()}
 
 ${notesText()}`;
 

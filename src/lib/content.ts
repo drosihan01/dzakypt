@@ -242,9 +242,19 @@ export const PERSONAL = {
 		{
 			label: 'summit.party',
 			href: 'https://summit.party',
-			note: 'Daily games, built for the fun of it.'
+			/** The tile's one line. */
+			note: 'A daily trivia climb. Name the answer, dodge the duds.',
+			/** What the agent knows about it, so it can explain the game. */
+			about:
+				'a daily trivia game he runs. Each day is a new expedition up five camps; each camp asks a "Name a…" question, like "Name a season", and some correct answers are secretly duds (there, Summer and Winter): name one and you slip. Beat the clock with safe answers all the way to the summit, then share how high you got'
+		},
+		{
+			label: 'r/SummitParty',
+			href: 'https://www.reddit.com/r/SummitParty/',
+			note: 'Play Summit on Reddit too.',
+			about: 'the same game, also playable on Reddit'
 		}
-	]
+	] as { label: string; href: string; note: string; about?: string }[]
 };
 
 /** Whether the new single is out yet. Checked when asked, not at load. */
@@ -679,7 +689,7 @@ export const TOPICS: Topic[] = [
 - Based in **Melbourne, Australia**.
 - I make music as **LUGIALAZERR**.${releaseLine()}
 - Training casually for an **Ironman**, which mostly means finding out how early I can get up.
-- I build daily games at [summit.party](https://summit.party), purely because they're fun to make.
+- I made [summit.party](https://summit.party), a daily trivia climb: five "Name a…" questions, where some right answers are secretly duds that send you sliding back down. Play it there or on [r/SummitParty](https://www.reddit.com/r/SummitParty/). Built purely for fun.
 
 Ask me about the work and I'll go deep.`;
 		}
