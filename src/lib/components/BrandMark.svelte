@@ -19,7 +19,8 @@
 {#if brand.logos?.length}
 	<span class="sr-only">{brand.label}</span>
 	<span class="logos" aria-hidden="true">
-		{#each brand.logos as key (key)}
+		{#each brand.logos as key, i (key)}
+			{#if i > 0}<span class="rule"></span>{/if}
 			{#if brand.logoColour && !mono}
 				<img src={LOGOS[key].src} alt="" style={logoStyle(key, false, scale)} />
 			{:else}
@@ -42,7 +43,16 @@
 	.logos {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.625rem;
+	}
+
+	/* A hairline between two marks, as on a co-branded sign. */
+	.rule {
+		flex: none;
+		width: 1px;
+		height: 1.125em;
+		background: currentColor;
+		opacity: 0.35;
 	}
 
 	.logos img,

@@ -10,8 +10,8 @@ import asahi from './assets/logos/asahi.svg';
  * same size: a square bullseye needs more height than a long wordmark.
  */
 export const LOGOS: Record<BrandLogo, { src: string; ratio: number; h: string }> = {
-	kmart: { src: kmart, ratio: 593.9 / 180.5, h: '1.125rem' },
-	target: { src: target, ratio: 55.8 / 55.5, h: '1rem' },
+	kmart: { src: kmart, ratio: 593.9 / 180.5, h: '0.9375rem' },
+	target: { src: target, ratio: 55.8 / 55.5, h: '1.25rem' },
 	suzuki: { src: suzuki, ratio: 144 / 28, h: '0.9375rem' },
 	asahi: { src: asahi, ratio: 251.354 / 97.977, h: '1.375rem' }
 };

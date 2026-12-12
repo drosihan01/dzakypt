@@ -390,7 +390,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 		// Centre, the drawer and the trigger cards.
 		slug: 'manager-assist',
 		headline: 'built AI worth ~$4M a year',
-		brand: { label: 'Kmart and Target', bg: '#A0102A', fg: '#FFFFFF', logos: ['kmart', 'target'] },
+		brand: { label: 'Kmart and Target', bg: '#A0102A', fg: '#FFFFFF', logos: ['target', 'kmart'] },
 		draft: true,
 		name: 'Manager Assist',
 		keywords: [
@@ -521,7 +521,7 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 	{
 		slug: 'frontline-agents',
 		headline: 'put voice AI in 300+ stores',
-		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', logos: ['kmart', 'target'] },
+		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', logos: ['target', 'kmart'] },
 		draft: true,
 		name: 'Agents for Retail Frontliners',
 		keywords: [
@@ -710,7 +710,7 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 			label: 'Kmart and Target',
 			bg: '#F3EEE6',
 			fg: '#1A1A1A',
-			logos: ['kmart', 'target'],
+			logos: ['target', 'kmart'],
 			logoColour: true
 		},
 		draft: true,
@@ -1175,15 +1175,24 @@ I'm in Melbourne and open to the right role, here or in the US.${BOOKING.url ? '
 			'work in the us',
 			'united states'
 		],
-		reasoning: `US hiring question. Lead with yes, then show why the E-3 is easy on the employer, because that's the real question.`,
+		// Checked December 2026. The $100k H-1B payment was vacated in court on
+		// 8 June 2026 and isn't being collected, but it's under appeal and the
+		// proclamation was extended, hence "tied up in court". The $250 visa
+		// integrity fee is law but not yet collected, so it's left out. The LCA
+		// has no government filing fee. Re-check these before relying on them.
+		reasoning: `US hiring question. Lead with yes, then show how cheap and quick the E-3 is for the employer next to an H-1B, because that's the real question.`,
 		steps: [{ label: 'Checking work rights', icon: 'read', ms: 500 }],
-		reply: `Yep. I'm Australian, so I'm eligible for the **E-3**, a US work visa only Australians can get, and I'm open to relocating.
+		reply: `Yep. I'm Australian, so I qualify for the **E-3**: a US work visa only Australians can get. I have a Bachelor of Design, which covers the degree requirement, and I'm open to relocating.
 
-It's a lot lighter for you than an H-1B:
+The short version for an employer: it's **mad cheap**, and quick.
 
-- **No lottery.** The yearly cap rarely fills, so there's no draw to wait on.
-- **No petition.** You file one Labor Condition Application, then I apply at a US consulate, usually within weeks.
+- **About $0 in government fees for you.** Hiring me from Australia, there's no USCIS petition. You file a Labor Condition Application with the Department of Labor, which is free, and then I apply at the US consulate and pay the $315 visa fee myself. Your only real cost is the immigration lawyer, if you use one.
+- **No lottery.** The E-3 has its own cap, 10,500 a year for Australians only, and it hasn't come close to filling. An H-1B means a $215 registration, a draw you might lose, and an October start at the earliest.
+- **No $100,000 payment.** The $100k charge on new H-1B hires from abroad is tied up in court right now, but it's still on the table. It has never applied to the E-3.
+- **Weeks, not months.** The labour application usually clears in about a week, then it's a consulate interview.
 - **Two years at a time,** renewable with no limit.
+
+What you do commit to: paying at least the prevailing wage for the role, which you'd be doing anyway.
 
 Happy to walk your recruiting or immigration team through it: [dzakyayrosihan@gmail.com](mailto:dzakyayrosihan@gmail.com).`
 	},
