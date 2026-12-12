@@ -2,14 +2,19 @@
 	import Composer from '#lib/components/Composer.svelte';
 	import FollowUps from '#lib/components/FollowUps.svelte';
 	import MessageItem from '#lib/components/MessageItem.svelte';
-	import HeroStack from '#lib/components/HeroStack.svelte';
-	import { PROFILE } from '#lib/content.js';
+	import Headline from '#lib/components/Headline.svelte';
+	import PromptList from '#lib/components/PromptList.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
 	import { returnSpot } from '#lib/return-spot.js';
 	import { fade } from 'svelte/transition';
 
 	const RAIL_KEY = 'dzakypt:rail';
+
+	/* On a phone the suggestions sit with the heading in the middle of the
+	   screen; wider, they hang under the composer. Same breakpoint as the CSS. */
+	const narrow = new MediaQuery('max-width: 52rem');
 
 	let drawer = $state(false);
 	let collapsed = $state(false);
@@ -325,9 +330,10 @@
 				<div class="column">
 					{#if chat.isEmpty}
 						<section class="welcome" aria-labelledby="welcome-heading">
-							<!-- The visible headline is on the card: "Dzaky has…". -->
-							<h2 id="welcome-heading" class="sr-only">{PROFILE.greeting}</h2>
-							<HeroStack />
+							<Headline id="welcome-heading" />
+							{#if narrow.current}
+								<PromptList />
+							{/if}
 						</section>
 					{:else}
 						<!--
@@ -371,9 +377,15 @@
 
 					<Composer />
 
-					<!-- Once there are answers to doubt. -->
+					<!-- Once there are answers to doubt. On the empty screen the
+					     suggestions sit here instead. -->
 					{#if !chat.isEmpty}
 						<p class="caveat">AI can make mistakes. Check anything important with Dzaky.</p>
+					{/if}
+
+					<!-- Narrow screens show the suggestions under the heading instead. -->
+					{#if chat.isEmpty && !narrow.current}
+						<PromptList />
 					{/if}
 				</div>
 			</div>
@@ -560,15 +572,15 @@
 		min-height: 0;
 	}
 
-	/* Empty state: heading, hand of cards and composer sit together in the
-	   middle, the way Claude, ChatGPT and Grok all open — but nudged above the
-	   true centre, where the eye puts it. */
+	/* Empty state: heading and composer sit together in the middle, the way
+	   Claude, ChatGPT and Grok all open — but nudged above the true centre,
+	   where the eye puts it. The prompt list hanging below the composer weights
+	   the group downward. */
 	.stage.blank {
 		justify-content: safe center;
 		padding-bottom: 6vh;
-		/* Heading, hand of cards and composer can outgrow a short
-		   laptop screen: then the whole group scrolls rather than squashing
-		   the hand down onto the composer. `safe` keeps the top reachable. */
+		/* On a short laptop screen the whole group scrolls rather than
+		   squashing. `safe` keeps the top reachable. */
 		overflow-y: auto;
 	}
 
@@ -612,9 +624,8 @@
 		min-height: var(--tail, 0px);
 	}
 
-	/* The card stack sits close over the composer: one group, not two. */
 	.welcome {
-		padding-bottom: 0.25rem;
+		padding-bottom: 1.5rem;
 	}
 
 	/* The one piece of real display type in the app, so it gets the serif.
@@ -640,7 +651,7 @@
 		font-family: var(--font-display);
 		/* The whole line is a name and a title now, so it runs smaller than
 		   the old two-word invitation to stay on one line on a laptop. */
-		font-size: clamp(1.625rem, 1rem + 1.1vw, 2rem);
+		font-size: clamp(1.375rem, 0.875rem + 0.9vw, 1.75rem);
 		font-weight: 400;
 		line-height: 1.15;
 		/* On a phone it takes two lines; balanced, they come out even. */
@@ -650,11 +661,7 @@
 	/* The composer needs room under it to stop reading as stuck to the bottom
 	   edge — nothing follows it, so that gap is the whole margin. `max` keeps it
 	   clear of the home indicator on phones, where the inset is larger. */
-	/* Above the page, so a card's shadow falls behind the composer rather than
-	   across it. */
 	.dock {
-		position: relative;
-		z-index: 1;
 		flex: none;
 		padding-block: 0.5rem 1.5rem;
 		padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
@@ -701,9 +708,12 @@
 		   phone this is the whole screen's headline. */
 		.welcome :global(h2) {
 			padding-inline: 0;
-			font-size: 1.75rem;
+			font-size: 1.5rem;
 		}
 
+		.welcome :global(.prompts) {
+			margin-top: 1.25rem;
+		}
 
 		/* Docked: a 12px gutter each side and 8px off the floor, or the home
 		   indicator's inset where there is one. The composer's pill is slimmer
