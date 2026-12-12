@@ -353,8 +353,9 @@ export const CASE_STUDIES: CaseStudy[] = [
 		// His flagship, so it leads the list and answers "show me an interesting
 		// case study". From his project write-up, kept public-safe: no internal
 		// links, store numbers, repo names or staff names; percentages and
-		// rounded estimates only (cleared by him). `role` and `owned` are drafts
-		// for him to confirm. A draft until there are screens of the Control
+		// rounded estimates only (cleared by him). Cycle 16 was all him; in
+		// cycle 17 Victor (backend engineer) extended the data aggregation on
+		// his architecture and data mapping. A draft until there are screens of the Control
 		// Centre, the drawer and the trigger cards.
 		slug: 'manager-assist',
 		draft: true,
@@ -379,8 +380,8 @@ export const CASE_STUDIES: CaseStudy[] = [
 			"An AI operating layer for Kmart's store managers. It pulls a dozen systems into one morning view, flags what needs attention, and drafts the fix for the manager to approve. In a three-store pilot, 98% of its answers were grounded in real data.",
 		org: 'Kmart',
 		tagline: 'One morning view across a dozen systems, with the next move already drafted.',
-		role: 'Product designer',
-		team: 'Innovation team, with data engineering, technology specialists and store operations',
+		role: 'Product lead and builder: product, design, system architecture and the build',
+		team: 'Solo for the first cycle. A backend engineer joined for the second, extending the data aggregation on top of my architecture',
 		impact: [
 			{ value: '98.1%', label: 'Answers grounded in real data' },
 			{ value: '82%', label: 'Judgement calls answered with a clear recommendation' },
@@ -393,8 +394,10 @@ The systems didn't line up. Sales were live, tasks hourly, wages daily. To know 
 And every dashboard reported yesterday. Working out why it happened and what to do about it was left to the manager, in time that should have been spent on the floor with the team and customers.`,
 		owned: [
 			'The product framing: an operating layer, not a chatbot or another dashboard',
+			'The system architecture: deterministic calculation underneath, the model explaining on top',
+			'Reverse-engineering the reporting logic behind the dashboards, so the assistant uses the same numbers head office does',
 			'The experience: the Control Centre, the side drawer and composer, and the workflows',
-			'Field testing with 12 managers across three pilot stores, and the pivots that came out of it'
+			'The build, and field testing with 12 managers across three pilot stores'
 		],
 		decisions: [
 			{
