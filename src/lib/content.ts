@@ -473,7 +473,7 @@ Next: record whether managers accept, change or reject each recommendation; repl
 		// the dealer locator in the app, and NEXA's whole configurator line.
 		// Dates, what was hard, any number past downloads and screens to come.
 		slug: 'maruti-suzuki',
-		headline: "designed for India's largest carmaker",
+		headline: 'designed tolling, parking and car configurators',
 		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', accent: '#9DB7FF', logos: ['suzuki'] },
 		draft: true,
 		name: 'Maruti Suzuki',
