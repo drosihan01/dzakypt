@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { chat } from '#lib/chat.svelte.js';
 	import { CASE_STUDIES, caseStudyPrompt } from '#lib/content.js';
@@ -14,25 +15,42 @@
 	/** Been all the way round once, or the visitor picked one: stay put. */
 	let stopped = $state(false);
 
+	let stack = $state<HTMLDivElement>();
 	const still = new MediaQuery('prefers-reduced-motion: reduce');
 
-	// Each change restarts the clock, so every card gets its full turn.
-	$effect(() => {
-		void index;
-		if (paused || stopped || still.current) return;
-		const timer = setTimeout(() => {
-			const next = (index + 1) % n;
-			// One time round, back to the flagship, then it rests: a card that
-			// never stops changing is hard to read and harder to ignore.
-			if (next === 0) stopped = true;
-			index = next;
-		}, 4200);
-		return () => clearTimeout(timer);
-	});
+	/**
+	 * The top card's pip is a vial that drains while it's on show, and the
+	 * drain is the clock: when it runs dry the next card comes forward. So
+	 * pausing (pointing at the card) holds the liquid where it is and picks
+	 * up from there, and the vial and the timing can never disagree. With
+	 * reduced motion there is no drain, so nothing moves on its own.
+	 */
+	const playing = $derived(!stopped && !still.current);
 
-	function show(i: number) {
+	function advance(i: number) {
+		if (i !== index || !playing) return;
+		const next = (index + 1) % n;
+		// One time round, back to the flagship, then it rests: a card that
+		// never stops changing is hard to read and harder to ignore.
+		if (next === 0) stopped = true;
+		index = next;
+	}
+
+	/**
+	 * Bring a card to the top and stop the auto-play. Every card carries its
+	 * own controls, so the one just used goes to the back with its card;
+	 * focus follows to the same control on the card that comes forward, or a
+	 * keyboard visitor would be dropped back at the top of the page.
+	 */
+	async function show(i: number) {
+		const control = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(
+			'[data-control]'
+		)?.dataset.control;
 		index = i;
 		stopped = true;
+		if (!control) return;
+		await tick();
+		stack?.querySelector<HTMLElement>(`.card[data-depth='0'] [data-control='${control}']`)?.focus();
 	}
 
 	/** One card along, either way, wrapping round at the ends. */
@@ -40,8 +58,8 @@
 
 	/** The arrow keys step through the stack while it or its controls have focus. */
 	function onkeydown(event: KeyboardEvent) {
-		if (event.key === 'ArrowLeft') step(-1);
-		else if (event.key === 'ArrowRight') step(1);
+		if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') step(-1);
+		else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') step(1);
 		else return;
 		event.preventDefault();
 	}
@@ -53,17 +71,24 @@
 <!--
 	The case studies as a stack of cards, one on top in its brand colour with
 	what Dzaky has done on it ("Dzaky is a product designer that has…"), the
-	next two peeking out behind. It deals through the stack once on its own;
-	the arrows and pills underneath pick a card, and the card on top opens its
-	case study, in the conversation, from the prepared answers.
+	next two peeking out behind. It deals through the stack once on its own.
+
+	Each card is whole: its words are one button that opens the case study
+	(stretched over the card, so the card itself is the target), and down its
+	right edge, in its own ink, a rail of previous, a pip per card and next.
+	The rail is part of the card's layout, so it travels with the card when
+	the stack shuffles.
 
 	Only the top card is in the reading and tab order. The ones behind are
-	the same buttons pushed back, so they are inert until they come forward.
+	inert until they come forward.
 -->
 <div class="showcase" role="presentation" {onkeydown}>
 	<div
 		class="stack"
+		class:playing
+		class:paused
 		role="presentation"
+		bind:this={stack}
 		onpointerenter={() => (paused = true)}
 		onpointerleave={() => (paused = false)}
 		onfocusin={() => (paused = true)}
@@ -78,15 +103,13 @@
 				accent: 'var(--accent-text)'
 			}}
 			{@const stat = study.impact?.[0]}
-			<button
-				type="button"
+			<div
 				class="card"
 				class:has-cover={study.cover}
 				data-depth={Math.min(d, 3)}
 				inert={d !== 0}
 				aria-hidden={d !== 0}
 				style="--bg: {brand.bg}; --fg: {brand.fg};"
-				onclick={() => chat.send(caseStudyPrompt(study))}
 			>
 				{#if study.cover}
 					<!-- Decorative here: the button already says what the card is. -->
@@ -100,71 +123,97 @@
 					</span>
 				{/if}
 
-				<span class="top">
-					{#if 'logos' in brand && brand.logos?.length}
-						<span class="sr-only">{brand.label}</span>
-						<span class="logos" aria-hidden="true">
-							{#each brand.logos as key (key)}
-								{#if brand.logoColour}
-									<img src={LOGOS[key].src} alt="" style={logoStyle(key, false, 1.15)} />
-								{:else}
-									<span class="mark" style={logoStyle(key, true, 1.15)}></span>
-								{/if}
-							{/each}
-						</span>
-					{:else}
-						<span class="label">{brand.label}</span>
-					{/if}
-				</span>
-
-				<span class="line">
-					<span class="lead">Dzaky is a product designer that has</span>
-					<span class="headline">{study.headline}</span>
-				</span>
-
-				<span class="foot">
-					{#if stat}
-						<span class="stat">
-							<span class="value">{stat.value}</span>
-							<span class="what">{stat.label}</span>
-						</span>
-					{/if}
-					<span class="open">
-						{study.name}
-						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-							<path d="M5 12h14m0 0-6-6m6 6-6 6" />
-						</svg>
-					</span>
-				</span>
-			</button>
-		{/each}
-	</div>
-
-	<div class="controls">
-		<button type="button" class="arrow" aria-label="Previous case study" onclick={() => step(-1)}>
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-				<path d="M15 6l-6 6 6 6" />
-			</svg>
-		</button>
-
-		<div class="pills" role="group" aria-label="Case studies">
-			{#each studies as study, i (study.slug)}
 				<button
 					type="button"
-					class="pill"
-					class:on={i === index}
-					aria-label={study.name}
-					aria-pressed={i === index}
-					onclick={() => show(i)}
-				></button>
-			{/each}
-		</div>
+					class="face"
+					data-control="face"
+					onclick={() => chat.send(caseStudyPrompt(study))}
+				>
+					<span class="top">
+						{#if 'logos' in brand && brand.logos?.length}
+							<span class="sr-only">{brand.label}</span>
+							<span class="logos" aria-hidden="true">
+								{#each brand.logos as key (key)}
+									{#if brand.logoColour}
+										<img src={LOGOS[key].src} alt="" style={logoStyle(key, false, 1.15)} />
+									{:else}
+										<span class="mark" style={logoStyle(key, true, 1.15)}></span>
+									{/if}
+								{/each}
+							</span>
+						{:else}
+							<span class="label">{brand.label}</span>
+						{/if}
+					</span>
 
-		<button type="button" class="arrow" aria-label="Next case study" onclick={() => step(1)}>
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-				<path d="M9 6l6 6-6 6" />
-			</svg>
-		</button>
+					<span class="line">
+						<span class="lead">Dzaky is a product designer that has</span>
+						<span class="headline">{study.headline}</span>
+					</span>
+
+					<span class="foot">
+						{#if stat}
+							<span class="stat">
+								<span class="value">{stat.value}</span>
+								<span class="what">{stat.label}</span>
+							</span>
+						{/if}
+						<span class="open">
+							{study.name}
+							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M5 12h14m0 0-6-6m6 6-6 6" />
+							</svg>
+						</span>
+					</span>
+				</button>
+
+				<div class="rail">
+					<button
+						type="button"
+						class="arrow"
+						data-control="prev"
+						aria-label="Previous case study"
+						onclick={() => step(-1)}
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<path d="M6 15l6-6 6 6" />
+						</svg>
+					</button>
+
+					<div class="pips" role="group" aria-label="Case studies">
+						{#each studies as other, j (other.slug)}
+							<button
+								type="button"
+								class="pip"
+								class:on={j === i}
+								data-control="pip-{j}"
+								aria-label={other.name}
+								aria-pressed={j === i}
+								onclick={() => show(j)}
+							>
+								{#if j === i}
+									<span class="vial" aria-hidden="true">
+										<span class="liquid" onanimationend={() => advance(i)}></span>
+									</span>
+								{/if}
+							</button>
+						{/each}
+					</div>
+
+					<button
+						type="button"
+						class="arrow"
+						data-control="next"
+						aria-label="Next case study"
+						onclick={() => step(1)}
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<path d="M6 9l6 6 6-6" />
+						</svg>
+					</button>
+				</div>
+			</div>
+		{/each}
 	</div>
 </div>
 
@@ -181,19 +230,20 @@
 		display: grid;
 	}
 
+	/* The words on the left, the rail on the right. */
 	.card {
 		grid-area: 1 / 1;
+		position: relative;
+		/* Never wider than the column, whatever a long label wants. */
+		min-width: 0;
 		display: grid;
-		grid-template-rows: auto 1fr auto;
-		gap: 1rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 1rem;
 		min-height: 15.5rem;
-		padding: 1.25rem 1.5rem 1.375rem;
-		border: 0;
+		padding: 1.25rem 0.625rem 1.375rem 1.5rem;
 		border-radius: 22px;
 		background: var(--bg);
 		color: var(--fg);
-		text-align: left;
-		cursor: pointer;
 		box-shadow:
 			0 1px 2px rgb(0 0 0 / 0.12),
 			0 14px 36px rgb(0 0 0 / 0.22);
@@ -246,9 +296,39 @@
 			0 20px 44px rgb(0 0 0 / 0.28);
 	}
 
-	.card:focus-visible {
+	/* The ring goes round the whole card, which is what the button opens. */
+	.card:has(.face:focus-visible) {
 		outline: 3px solid var(--focus);
 		outline-offset: 3px;
+	}
+
+	.face {
+		grid-area: 1 / 1;
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		gap: 1rem;
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.face:focus-visible {
+		outline: none;
+	}
+
+	/* Stretched over the whole card, photo included, so anywhere on it
+	   opens the case study. The rail sits above it. */
+	.face::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		border-radius: inherit;
 	}
 
 	.top {
@@ -349,37 +429,42 @@
 		transform: translateX(3px);
 	}
 
-	.controls {
+	/* The card's own controls, in its own ink, down its right edge. Above
+	   the stretched button so they take their own clicks. */
+	.rail {
+		grid-area: 1 / 2;
+		align-self: center;
+		position: relative;
+		z-index: 2;
 		display: flex;
+		flex-direction: column;
 		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		margin-top: 1rem;
+		gap: 0.25rem;
 	}
 
-	.pills {
+	.pips {
 		display: flex;
-		gap: 0.375rem;
+		flex-direction: column;
 	}
 
-	/* Quiet round buttons either side of the pills: the same weight as the
-	   page's other icon buttons, so the card stays the loudest thing. */
+	/* A soft shadow keeps the controls legible over a photo. */
 	.arrow {
 		display: inline-grid;
 		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
+		width: 1.75rem;
+		height: 1.75rem;
 		padding: 0;
-		border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+		border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent);
 		border-radius: 999px;
 		background: none;
-		color: var(--text);
+		color: inherit;
 		cursor: pointer;
+		filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.15));
 		transition: background-color 150ms ease;
 	}
 
 	.arrow:hover {
-		background: color-mix(in srgb, var(--text) 8%, transparent);
+		background: color-mix(in srgb, var(--fg) 14%, transparent);
 	}
 
 	.arrow:focus-visible {
@@ -388,91 +473,125 @@
 	}
 
 	.arrow svg {
-		width: 1.125rem;
-		height: 1.125rem;
+		width: 1rem;
+		height: 1rem;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 2;
+		stroke-width: 2.25;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
-	/* A dot per card in the page's ink, the current one solid and stretched
-	   into a bar. 24px tall to tap, though the dot itself is small. */
-	.pill {
+	/* A dot per card, this card's own solid and stretched into a bar.
+	   24px wide to tap, though the dot itself is small. */
+	.pip {
 		position: relative;
 		width: 1.5rem;
-		height: 1.5rem;
+		height: 1.375rem;
 		padding: 0;
 		border: 0;
 		background: none;
 		cursor: pointer;
-		transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
-	.pill::before {
+	.pip::before {
 		content: '';
 		position: absolute;
-		inset: 50% 0.4375rem auto;
-		height: 0.625rem;
-		translate: 0 -50%;
+		inset: 0.375rem auto;
+		left: 50%;
+		width: 0.5rem;
+		translate: -50% 0;
 		border-radius: 999px;
-		background: color-mix(in srgb, var(--text) 24%, transparent);
+		background: color-mix(in srgb, var(--fg) 40%, transparent);
+		box-shadow: 0 0 3px rgb(0 0 0 / 0.18);
 		transition: background-color 200ms ease;
 	}
 
-	.pill:hover::before {
-		background: color-mix(in srgb, var(--text) 45%, transparent);
+	.pip:hover::before {
+		background: color-mix(in srgb, var(--fg) 70%, transparent);
 	}
 
-	.pill.on::before {
-		background: var(--text);
+	/* This card's pip: an empty vial, with the liquid in it. */
+	.pip.on::before {
+		display: none;
 	}
 
-	.pill.on {
-		width: 2.75rem;
+	.vial {
+		position: absolute;
+		inset: 0.375rem auto;
+		left: 50%;
+		width: 0.5rem;
+		translate: -50% 0;
+		overflow: hidden;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--fg) 28%, transparent);
+		box-shadow: 0 0 3px rgb(0 0 0 / 0.18);
 	}
 
-	.pill:focus-visible {
+	.liquid {
+		position: absolute;
+		inset: 0;
+		background: var(--fg);
+	}
+
+	/* On the card on top, while the stack plays, the level drops from full
+	   to empty over the card's turn, then the next card is dealt. */
+	.playing .card[data-depth='0'] .liquid {
+		animation: drain 4200ms linear forwards;
+	}
+
+	.playing.paused .card[data-depth='0'] .liquid {
+		animation-play-state: paused;
+	}
+
+	@keyframes drain {
+		to {
+			translate: 0 100%;
+		}
+	}
+
+	.pip.on {
+		height: 2.5rem;
+	}
+
+	.pip:focus-visible {
 		outline: 2px solid var(--focus);
-		outline-offset: 1px;
+		outline-offset: -2px;
 		border-radius: 999px;
 	}
 
 	/* A card with a cover: the words keep the left, the picture takes the
 	   right ~40%, bleeding off the card's top, right and bottom edges and
 	   fading into the brand colour on its left, so it is part of the card
-	   rather than a photo set into it. */
+	   rather than a photo set into it. The rail sits on the picture. */
 	.card.has-cover {
 		grid-template-columns: minmax(0, 1fr) 40%;
 		column-gap: 1.5rem;
 	}
 
-	.card.has-cover > .top {
-		grid-area: 1 / 1;
+	.card.has-cover > .rail {
+		justify-self: end;
 	}
 
-	.card.has-cover > .line {
-		grid-area: 2 / 1;
+	.card.has-cover .line {
 		font-size: clamp(1.5rem, 1rem + 1.1vw, 2.125rem);
 	}
 
 	/* Half the width to work with, so the figure and the way in stack. */
-	.card.has-cover > .foot {
-		grid-area: 3 / 1;
+	.card.has-cover .foot {
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 0.625rem;
 	}
 
-	.what {
+	.card.has-cover .what {
 		white-space: nowrap;
 	}
 
 	.cover {
-		grid-area: 1 / 2 / 4 / 3;
+		grid-area: 1 / 2;
 		position: relative;
-		margin: -1.25rem -1.5rem -1.375rem 0;
+		margin: -1.25rem -0.625rem -1.375rem 0;
 		overflow: hidden;
 		border-radius: 0 22px 22px 0;
 	}
@@ -493,39 +612,10 @@
 	}
 
 	@media (max-width: 52rem) {
-		/* On a phone the picture goes across the top instead, fading down
-		   into the colour, and the words run full width beneath it. */
-		.card.has-cover {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-rows: 9.5rem auto 1fr auto;
-		}
-
-		.card.has-cover > .top {
-			grid-area: 2 / 1;
-		}
-
-		.card.has-cover > .line {
-			grid-area: 3 / 1;
-			font-size: 1.5rem;
-		}
-
-		.card.has-cover > .foot {
-			grid-area: 4 / 1;
-		}
-
-		.cover {
-			grid-area: 1 / 1;
-			margin: -1.125rem -1.25rem 0;
-			border-radius: 18px 18px 0 0;
-		}
-
-		.cover::after {
-			background: linear-gradient(0deg, var(--bg), transparent 55%);
-		}
-
 		.card {
 			min-height: 17rem;
-			padding: 1.125rem 1.25rem 1.25rem;
+			padding: 1.125rem 0.5rem 1.25rem 1.25rem;
+			column-gap: 0.75rem;
 			border-radius: 18px;
 		}
 
@@ -547,12 +637,46 @@
 			align-items: flex-start;
 			gap: 0.75rem;
 		}
+
+		/* On a phone the picture goes across the top instead, fading down
+		   into the colour; the words and the rail share the rest. */
+		.card.has-cover {
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-rows: 9.5rem auto;
+			column-gap: 0.75rem;
+		}
+
+		.card.has-cover > .face {
+			grid-area: 2 / 1;
+			margin-top: 0.75rem;
+		}
+
+		.card.has-cover > .rail {
+			grid-area: 2 / 2;
+		}
+
+		.card.has-cover .line {
+			font-size: 1.5rem;
+		}
+
+		.card.has-cover .what {
+			white-space: normal;
+		}
+
+		.cover {
+			grid-area: 1 / 1 / 2 / 3;
+			margin: -1.125rem -0.5rem 0 -1.25rem;
+			border-radius: 18px 18px 0 0;
+		}
+
+		.cover::after {
+			background: linear-gradient(0deg, var(--bg), transparent 55%);
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.card,
-		.card > *,
-		.pill {
+		.card > * {
 			transition: none;
 		}
 	}
