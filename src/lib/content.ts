@@ -379,6 +379,7 @@ export const CASE_STUDIES: CaseStudy[] = [
 		summary:
 			"An AI operating layer for Kmart's store managers. It pulls a dozen systems into one morning view, flags what needs attention, and drafts the fix for the manager to approve. In a three-store pilot, 98% of its answers were grounded in real data.",
 		org: 'Kmart',
+		client: 'Kmart Australia',
 		tagline: 'One morning view across a dozen systems, with the next move already drafted.',
 		role: 'Product lead and builder: product, design, system architecture and the build',
 		team: 'Solo for the first cycle. A backend engineer joined for the second, extending the data aggregation on top of my architecture',
@@ -616,6 +617,7 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		summary:
 			"Turns head office's visual merchandising plans into windows each store can actually set, rebuilt every morning around that store's live stock. In the pilot, stand-ins drove 85% of the window's revenue, and it sold units 39% faster than the original plan was modelled to.",
 		org: 'Kmart',
+		client: 'Kmart Australia',
 		tagline: "Head office's window plans, rebuilt every morning around each store's real stock.",
 		role: 'Product lead and builder: product, design and the build',
 		team: 'Solo, with a backend engineer on the geofencing aggregation',
