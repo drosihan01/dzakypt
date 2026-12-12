@@ -130,7 +130,12 @@
 		--read-figure: 2rem;
 		--read-quote: 1.5rem;
 		--divider-space: 3rem;
-		margin-top: 2.25rem;
+		/* The room above the title that reading mode gives it, here too: the
+		   reply's last line and the study are two things, and the study opens
+		   like a page. The same gap in both modes, so going full screen
+		   doesn't move the title. */
+		--lead-in: clamp(4rem, 12vh, 8rem);
+		padding-top: var(--lead-in);
 	}
 
 	/* Reading mode: a page of its own. Room above the title, as an article
@@ -144,8 +149,7 @@
 		--read-figure: 2.5rem;
 		--read-quote: 1.75rem;
 		--divider-space: 4rem;
-		margin-top: 0;
-		padding-block: clamp(4rem, 12vh, 8rem) 6rem;
+		padding-bottom: 6rem;
 	}
 
 	header {
@@ -359,11 +363,14 @@
 			font-size: 1.125rem;
 		}
 
+		.case {
+			--lead-in: 4rem;
+		}
+
 		.case[data-full] {
 			--read-size: 1.125rem;
 			--read-head: 1.75rem;
 			--divider-space: 3rem;
-			padding-top: 4.5rem;
 		}
 	}
 </style>
