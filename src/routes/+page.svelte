@@ -18,6 +18,22 @@
 		reading.exit();
 	});
 
+	/* How far through the study the reader is, for the line across the top in
+	   reading mode. Only the study is on the page then, so the scroller's own
+	   progress is the study's. */
+	let progress = $state(0);
+	$effect(() => {
+		const el = scroller;
+		if (!el || !reading.on) return;
+		const on = () => {
+			const room = el.scrollHeight - el.clientHeight;
+			progress = room > 0 ? Math.min(1, el.scrollTop / room) : 1;
+		};
+		on();
+		el.addEventListener('scroll', on, { passive: true });
+		return () => el.removeEventListener('scroll', on);
+	});
+
 	let drawer = $state(false);
 	let collapsed = $state(false);
 	let scroller = $state<HTMLDivElement | null>(null);
@@ -351,6 +367,8 @@
 			</div>
 
 			{#if reading.on}
+				<div class="progress" style="--progress: {progress}" aria-hidden="true"></div>
+
 				<!-- Always in reach while the bars are away, wherever the reader
 				     has scrolled to. -->
 				<button
@@ -437,6 +455,30 @@
 	.shell.reading .log > :global(:not(:has([data-full]))),
 	.shell.reading .log :global(.body > :not([data-full])) {
 		display: none;
+	}
+
+	/* The room the chat keeps for pulling a new question up the screen has
+	   nothing to do here; the study ends with its own space. */
+	.shell.reading .log {
+		padding-bottom: 0;
+	}
+
+	.shell.reading .log::after {
+		display: none;
+	}
+
+	/* A hairline across the top that fills as the study is read. */
+	.progress {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 3;
+		height: 2px;
+		background: var(--text);
+		transform: scaleX(var(--progress));
+		transform-origin: 0 50%;
+		pointer-events: none;
 	}
 
 	.leave {

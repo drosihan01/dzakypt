@@ -16,7 +16,8 @@
 		display: flex;
 		align-items: center;
 		gap: 1rem;
-		margin: 2.5rem 0;
+		/* Set by the page around it; a case study opens this up in reading mode. */
+		margin: var(--divider-space, 2.5rem) 0;
 		color: var(--text-muted);
 	}
 
