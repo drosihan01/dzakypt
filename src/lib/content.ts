@@ -801,10 +801,11 @@ But it's one window over two days, so the next step is a matched comparison acro
 			'dispenser',
 			'beverage',
 			'drinks',
-			'companion app'
+			'companion app',
+			'facial recognition'
 		],
 		summary:
-			"An in-home drinks system for Asahi, designed at Frog: a dispenser over the kitchen sink that pours anything from water to premium drinks, tailored to each person in the house, with a companion app. A fully tailored drink takes 3.2 seconds and two taps, and people said they'd pay twice the expected price.",
+			"An in-home drinks system for Asahi, designed at Frog: a dispenser over the kitchen sink that recognises who's standing at it and pours anything from water to premium drinks the way that person likes them, with a companion app. A fully tailored drink takes 3.2 seconds and two taps, and people said they'd pay twice the expected price.",
 		org: 'Frog, for Asahi',
 		tagline: 'Your drink, the way you like it, two taps from the kitchen sink.',
 		role: 'Lead product designer for the over-sink unit, with a supporting hand on the companion app: concepts, research, interaction design, the design system and rapid prototyping',
@@ -828,7 +829,7 @@ But a home drinks dispenser is a non-essential purchase. Handy access to the rig
 		decisions: [
 			{
 				title: 'One tap to your drink, the way you like it',
-				body: `Each person in the house has a profile with their usual drinks, already set to their size, carbonation and temperature. One tap pours it, and it can still be changed mid-way if they change their mind.
+				body: `The unit recognises who's at the sink by their face and brings up their profile: their usual drinks, already set to their size, carbonation and temperature. One tap pours it, and it can still be changed mid-way if they change their mind.
 
 **Tradeoff:** every setting is a chance to add friction. So customisation lives in the profile, set once, and the pour itself stays simple: personalisation as a reward, not a chore.
 
@@ -840,7 +841,7 @@ But a home drinks dispenser is a non-essential purchase. Handy access to the rig
 			},
 			{
 				title: 'Water first, the right drink at the right moment',
-				body: `Most of what a household pours is water, but the business needed the product to sell its drinks. Water is always one step away. The client's drinks are put in front of the right person in the house at the right time, rather than pushed at everyone.
+				body: `Most of what a household pours is water, but the business needed the product to sell its drinks. Water is always one step away. Because the unit knows who's in front of it, the client's drinks are put in front of the right person in the house at the right time, rather than pushed at everyone.
 
 **Payoff:** something people use all day, that still earns its keep commercially.`
 			},
