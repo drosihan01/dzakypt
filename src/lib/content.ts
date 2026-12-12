@@ -814,7 +814,7 @@ But it's one display over two days, so the next step is a fair comparison across
 		// The resume quotes the same figures. A draft until there are screens
 		// of the unit and the app.
 		slug: 'aquinox',
-		headline: 'designed a home drinks system people would pay double for',
+		headline: 'designed a touchscreen tap that knows your face',
 		brand: { label: 'Asahi', bg: '#CFE3D6', fg: '#0B2A5B', logos: ['asahi'], logoColour: true },
 		draft: true,
 		name: 'Aquinox',
