@@ -633,6 +633,67 @@ Modelled across all 368 apparel stores, that's about **52,000 store hours a year
 But it's one window over two days, so the next step is a matched comparison across a cluster of about 20 stores before anything goes to the full fleet.`
 	},
 	{
+		// His own product. Facts from him (5,000+ daily players, the control
+		// tower) and from the live game and its privacy policy. How players
+		// find it and next-day return rates still to come, plus screens.
+		slug: 'summit',
+		draft: true,
+		name: 'Summit',
+		keywords: ['summit', 'summit.party', 'trivia', 'daily game', 'game', 'reddit', 'control tower'],
+		summary:
+			'A daily trivia climb I designed, built and run on my own, with 5,000+ daily players on the web and Reddit. Some right answers are secretly duds, and a control tower behind it tunes the questions from what players do.',
+		org: 'Personal project',
+		tagline: 'A daily trivia climb with 5,000+ daily players. Name the answer, dodge the duds.',
+		role: 'Everything: game design, the build and running it day to day',
+		team: 'Solo',
+		period: '2026 – ongoing',
+		impact: [
+			{ value: '5,000+', label: 'Daily players' },
+			{ value: '2', label: 'Places to play: the web and Reddit' }
+		],
+		problem: `A daily game lives or dies on one thing: whether people come back tomorrow. That takes a puzzle that's quick to start, fair but not easy, and fresh every day.
+
+Running it alone adds a second problem. Someone has to write the questions, judge how hard they are, read every complaint and keep the whole thing healthy, and that someone is one person with a day job.`,
+		owned: [
+			'The game design: five camps, "Name a…" questions, duds and the clock',
+			'The build, on the web and on Reddit',
+			'The control tower: players, upcoming question banks, every piece of feedback and the metrics behind it'
+		],
+		decisions: [
+			{
+				title: 'Some right answers are traps',
+				body: `Each camp asks a "Name a…" question, like "Name a season", where lots of answers are correct. But some correct answers are duds: for seasons, Summer and Winter make you slip. Name a safe one to climb, and race the clock all the way to the summit.
+
+**Payoff:** easy to start, since everyone can name a season, but never obvious. Every answer is a small bet.`
+			},
+			{
+				title: 'Feedback in one tap',
+				body: `After a climb, players can say what went wrong in a tap: the question was confusing, the duds felt unfair, my answer should have counted, it was too hard. All of it lands in the control tower.
+
+**Payoff:** I hear about a bad question the day it goes out, from the people who just played it.`
+			},
+			{
+				title: 'A question bank that sorts itself',
+				body: `The control tower ranks the question bank by difficulty from how players actually do, and lines up upcoming days from it, alongside who's playing and every metric behind the game.
+
+**Payoff:** one person can keep a daily game fresh and fair without hand-tuning every question.`
+			},
+			{
+				title: 'Built to be shared',
+				body: `Every climb ends in a result worth posting, with "Can you reach the summit?" as the invite. And the game runs on Reddit as well as the web, where the community already is.
+
+**Payoff:** players bring the next players.`
+			},
+			{
+				title: 'Keep as little as possible',
+				body: `The game needs very little to run, so it keeps very little: the answers given, how far a climb got and whether the clock ended it. Hashed IP addresses are deleted after 48 hours.
+
+**Payoff:** nothing worth leaking, and nothing to explain away.`
+			}
+		],
+		outcome: `**5,000+ people play every day**, across the web and Reddit, and the control tower keeps the questions, the difficulty and the feedback loop running without a team.`
+	},
+	{
 		slug: 'aquinox',
 		draft: true,
 		name: 'Aquinox',
