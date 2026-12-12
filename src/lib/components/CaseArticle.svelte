@@ -9,6 +9,8 @@
 
 	const brand = $derived(study.brand ?? { label: study.org, bg: '', fg: '' });
 	const full = $derived(reading.slug === study.slug);
+	/** The title, word by word, so it can rise into place one word at a time. */
+	const words = $derived(studyHeadline(study).split(' '));
 	let article = $state<HTMLElement>();
 
 	/* Every word a reader would read, at 220 a minute, never under one. */
@@ -67,6 +69,7 @@
 	class="case"
 	aria-labelledby="case-{study.slug}"
 	data-full={full || undefined}
+	style="--words: {words.length}"
 	bind:this={article}
 >
 	<header>
@@ -91,7 +94,10 @@
 			</button>
 		</div>
 
-		<h3 id="case-{study.slug}">{studyHeadline(study)}</h3>
+		<h3 id="case-{study.slug}">
+			{#each words as word, i (i)}<span class="word" style="--i: {i}">{word}</span
+				>{i < words.length - 1 ? ' ' : ''}{/each}
+		</h3>
 		<p class="blurb">{study.summary}</p>
 
 		<p class="byline">
@@ -257,6 +263,86 @@
 	.end :global(.signet) {
 		width: 1.25rem;
 		height: 1.25rem;
+	}
+
+	/* The opening. The small line rises first, then the title a word at a
+	   time, each coming up out of a soft blur, then the blurb, the byline and
+	   the write-up after it; the lead picture opens from a crop (CaseBody).
+	   Reading mode plays it again under new names, since changing an
+	   animation's name is what restarts it: going full screen is turning to a
+	   new page. Nothing moves for anyone who has asked for less motion. */
+	@media (prefers-reduced-motion: no-preference) {
+		.case {
+			--ease: cubic-bezier(0.2, 0.75, 0.15, 1);
+			/* When the title's last word has started. */
+			--after-title: calc(140ms + var(--words) * 55ms);
+		}
+
+		.kicker {
+			animation: rise 600ms var(--ease) both;
+		}
+
+		.word {
+			display: inline-block;
+			animation: word 900ms var(--ease) both;
+			animation-delay: calc(140ms + var(--i) * 55ms);
+		}
+
+		.blurb {
+			animation: rise 800ms var(--ease) both;
+			animation-delay: calc(var(--after-title) + 120ms);
+		}
+
+		.byline {
+			animation: rise 800ms var(--ease) both;
+			animation-delay: calc(var(--after-title) + 240ms);
+		}
+
+		.case :global(.doc) {
+			animation: rise 900ms var(--ease) both;
+			animation-delay: calc(var(--after-title) + 360ms);
+		}
+
+		.case[data-full] .kicker,
+		.case[data-full] .blurb,
+		.case[data-full] .byline,
+		.case[data-full] :global(.doc) {
+			animation-name: rise-again;
+		}
+
+		.case[data-full] .word {
+			animation-name: word-again;
+		}
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+	}
+
+	@keyframes rise-again {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+	}
+
+	@keyframes word {
+		from {
+			opacity: 0;
+			transform: translateY(0.4em);
+			filter: blur(10px);
+		}
+	}
+
+	@keyframes word-again {
+		from {
+			opacity: 0;
+			transform: translateY(0.4em);
+			filter: blur(10px);
+		}
 	}
 
 	@media (max-width: 32rem) {

@@ -418,6 +418,72 @@
 		margin-left: calc((var(--w) - var(--col)) / 2);
 	}
 
+	/* Motion. The lead picture opens: it starts cropped in and a touch close,
+	   and settles to its full frame as the title finishes. After that, each
+	   section and picture rises into place as it scrolls into view, tied to
+	   the scroll itself where the browser can do that, and simply there where
+	   it can't. Nothing moves for anyone who has asked for less motion. */
+	@media (prefers-reduced-motion: no-preference) {
+		figure.lead img {
+			animation: open 1400ms cubic-bezier(0.2, 0.75, 0.15, 1) both;
+			animation-delay: calc(140ms + var(--words, 6) * 55ms + 300ms);
+		}
+
+		/* Again on going full screen, with the rest of the opening
+		   (CaseArticle): a new name is what restarts it. */
+		:global(.case[data-full]) figure.lead img {
+			animation-name: open-again;
+		}
+
+		@supports (animation-timeline: view()) {
+			section,
+			figure:not(.lead),
+			.impact li,
+			.facts > div {
+				animation: arrive linear both;
+				animation-timeline: view();
+				animation-range: entry 0% entry 60%;
+			}
+		}
+	}
+
+	@keyframes open {
+		from {
+			clip-path: inset(6% 8% round var(--radius-lg));
+			transform: scale(1.06);
+			opacity: 0;
+		}
+		40% {
+			opacity: 1;
+		}
+		to {
+			clip-path: inset(0 0 round var(--radius-lg));
+			transform: scale(1);
+		}
+	}
+
+	@keyframes open-again {
+		from {
+			clip-path: inset(6% 8% round var(--radius-lg));
+			transform: scale(1.06);
+			opacity: 0;
+		}
+		40% {
+			opacity: 1;
+		}
+		to {
+			clip-path: inset(0 0 round var(--radius-lg));
+			transform: scale(1);
+		}
+	}
+
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: translateY(28px);
+		}
+	}
+
 	.dev-note {
 		margin: 0 0 var(--block);
 		padding: 0.875rem 1rem;

@@ -34,4 +34,46 @@
 		width: 1rem;
 		height: 1rem;
 	}
+
+	/* As it scrolls into view the lines draw out from the signet and the
+	   signet turns into place: a small flourish at each turn of the page. */
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.divider::before,
+			.divider::after,
+			.divider :global(.mark) {
+				animation-timeline: view();
+				animation-range: entry 10% cover 45%;
+				animation-fill-mode: both;
+				animation-timing-function: cubic-bezier(0.2, 0.75, 0.15, 1);
+			}
+
+			.divider::before {
+				transform-origin: 100% 50%;
+				animation-name: draw;
+			}
+
+			.divider::after {
+				transform-origin: 0 50%;
+				animation-name: draw;
+			}
+
+			.divider :global(.mark) {
+				animation-name: turn;
+			}
+		}
+	}
+
+	@keyframes draw {
+		from {
+			transform: scaleX(0);
+		}
+	}
+
+	@keyframes turn {
+		from {
+			opacity: 0;
+			transform: rotate(-120deg) scale(0.5);
+		}
+	}
 </style>
