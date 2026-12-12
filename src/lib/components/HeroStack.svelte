@@ -162,7 +162,7 @@
 						onclick={() => step(-1)}
 					>
 						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-							<path d="M6 15l6-6 6 6" />
+							<path d="M15 6l-6 6 6 6" />
 						</svg>
 					</button>
 
@@ -194,7 +194,7 @@
 						onclick={() => step(1)}
 					>
 						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-							<path d="M6 9l6 6 6-6" />
+							<path d="M9 6l6 6-6 6" />
 						</svg>
 					</button>
 				</div>
@@ -207,7 +207,6 @@
 	.showcase {
 		/* Room above for the cards peeking out behind the top one. */
 		padding-top: 1.75rem;
-		margin-bottom: 1.25rem;
 	}
 
 	/* Every card in the same grid cell: the stack is as tall as its tallest
@@ -216,17 +215,15 @@
 		display: grid;
 	}
 
-	/* The words on the left, the rail on the right. */
 	.card {
 		grid-area: 1 / 1;
 		position: relative;
 		/* Never wider than the column, whatever a long label wants. */
 		min-width: 0;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		column-gap: 1rem;
+		grid-template-columns: minmax(0, 1fr);
 		min-height: 15.5rem;
-		padding: 1.25rem 0.625rem 1.375rem 1.5rem;
+		padding: 1.25rem 1.25rem 1.375rem 1.5rem;
 		border-radius: 22px;
 		background: var(--bg);
 		color: var(--fg);
@@ -322,6 +319,7 @@
 		align-items: center;
 		gap: 0.625rem;
 		min-height: 1.375rem;
+		padding-right: 8rem;
 	}
 
 	.label {
@@ -415,37 +413,38 @@
 		transform: translateX(3px);
 	}
 
-	/* The card's own controls, in its own ink, down its right edge. Above
-	   the stretched button so they take their own clicks. */
+	/* The card's own controls, in its own ink, across its top right corner
+	   on the brand row. Above the stretched button so they take their own
+	   clicks. */
 	.rail {
-		grid-area: 1 / 2;
-		align-self: center;
+		grid-area: 1 / 1;
+		justify-self: end;
+		align-self: start;
 		position: relative;
 		z-index: 2;
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.125rem;
+		min-height: 1.375rem;
+		margin-right: -0.25rem;
 	}
 
 	.pips {
 		display: flex;
-		flex-direction: column;
+		align-items: center;
 	}
 
-	/* A soft shadow keeps the controls legible over a photo. */
 	.arrow {
 		display: inline-grid;
 		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
+		width: 1.375rem;
+		height: 1.375rem;
 		padding: 0;
-		border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent);
+		border: 0;
 		border-radius: 999px;
 		background: none;
 		color: inherit;
 		cursor: pointer;
-		filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.15));
 		transition: background-color 150ms ease;
 	}
 
@@ -459,20 +458,20 @@
 	}
 
 	.arrow svg {
-		width: 1rem;
-		height: 1rem;
+		width: 0.8125rem;
+		height: 0.8125rem;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 2.25;
+		stroke-width: 2.5;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
-	/* A dot per card, this card's own solid and stretched into a bar.
-	   24px wide to tap, though the dot itself is small. */
+	/* A dot per card, this card's own stretched into a bar. The button is
+	   taller than the dot so it's easier to hit. */
 	.pip {
 		position: relative;
-		width: 1.5rem;
+		width: 1rem;
 		height: 1.375rem;
 		padding: 0;
 		border: 0;
@@ -483,13 +482,12 @@
 	.pip::before {
 		content: '';
 		position: absolute;
-		inset: 0.375rem auto;
-		left: 50%;
-		width: 0.5rem;
-		translate: -50% 0;
+		inset: auto 0.25rem;
+		top: 50%;
+		height: 0.375rem;
+		translate: 0 -50%;
 		border-radius: 999px;
 		background: color-mix(in srgb, var(--fg) 40%, transparent);
-		box-shadow: 0 0 3px rgb(0 0 0 / 0.18);
 		transition: background-color 200ms ease;
 	}
 
@@ -504,14 +502,13 @@
 
 	.vial {
 		position: absolute;
-		inset: 0.375rem auto;
-		left: 50%;
-		width: 0.5rem;
-		translate: -50% 0;
+		inset: auto 0.25rem;
+		top: 50%;
+		height: 0.375rem;
+		translate: 0 -50%;
 		overflow: hidden;
 		border-radius: 999px;
 		background: color-mix(in srgb, var(--fg) 28%, transparent);
-		box-shadow: 0 0 3px rgb(0 0 0 / 0.18);
 	}
 
 	.liquid {
@@ -532,12 +529,12 @@
 
 	@keyframes drain {
 		to {
-			translate: 0 100%;
+			translate: -100% 0;
 		}
 	}
 
 	.pip.on {
-		height: 2.5rem;
+		width: 1.875rem;
 	}
 
 	.pip:focus-visible {
@@ -549,8 +546,7 @@
 	@media (max-width: 52rem) {
 		.card {
 			min-height: 17rem;
-			padding: 1.125rem 0.5rem 1.25rem 1.25rem;
-			column-gap: 0.75rem;
+			padding: 1.125rem 1rem 1.25rem 1.25rem;
 			border-radius: 18px;
 		}
 

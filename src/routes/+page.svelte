@@ -594,8 +594,9 @@
 		min-height: var(--tail, 0px);
 	}
 
+	/* The card stack sits close over the composer: one group, not two. */
 	.welcome {
-		padding-bottom: 1.5rem;
+		padding-bottom: 0.25rem;
 	}
 
 	/* The one piece of real display type in the app, so it gets the serif.
