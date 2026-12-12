@@ -140,7 +140,6 @@
 					type="button"
 					class="pill"
 					class:on={i === index}
-					style="--bg: {study.brand?.bg ?? 'var(--accent)'};"
 					aria-label={study.name}
 					aria-pressed={i === index}
 					onclick={() => show(i)}
@@ -382,9 +381,8 @@
 		stroke-linejoin: round;
 	}
 
-	/* A dot of each brand's colour, the current one stretched into a bar.
-	   The ring keeps the dark brands visible on the dark page. 24px tall to
-	   tap, though the dot itself is small. */
+	/* A dot per card in the page's ink, the current one solid and stretched
+	   into a bar. 24px tall to tap, though the dot itself is small. */
 	.pill {
 		position: relative;
 		width: 1.5rem;
@@ -403,8 +401,16 @@
 		height: 0.625rem;
 		translate: 0 -50%;
 		border-radius: 999px;
-		background: var(--bg);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
+		background: color-mix(in srgb, var(--text) 24%, transparent);
+		transition: background-color 200ms ease;
+	}
+
+	.pill:hover::before {
+		background: color-mix(in srgb, var(--text) 45%, transparent);
+	}
+
+	.pill.on::before {
+		background: var(--text);
 	}
 
 	.pill.on {
