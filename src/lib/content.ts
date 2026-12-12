@@ -386,7 +386,7 @@ export const CASE_STUDIES: CaseStudy[] = [
 		impact: [
 			{ value: '98.1%', label: 'Answers grounded in real data' },
 			{ value: '82%', label: 'Judgement calls answered with a clear recommendation' },
-			{ value: '$0.9–1.9M', label: 'Modelled yearly rostering savings' }
+			{ value: '~$4M', label: 'Direct value a year, valued with Finance' }
 		],
 		problem: `A store manager's day started with 45 to 60 minutes in the back office, logging into five Power BI dashboard suites and seven operational tools: rostering, StoreNet, Outlook, training, freight manifests and task portals. Only then did they have a picture of the day.
 
@@ -436,7 +436,7 @@ Instead, a loop: **see** what needs attention, **ask** why, **act** on a drafted
 		],
 		outcome: `Piloted across **three stores with 12 managers**. They asked 271 questions, which took 1,625 lookups to answer: about six systems per question, which is exactly the stitching managers used to do by hand. **98.1%** of answers were grounded, **82%** of judgement questions got a clear recommendation, and nearly 40% of conversations went on to a follow-up, almost all after a good answer. Of 46 workflow runs, 45 completed.
 
-With Analytics & Insights and Store Operations Finance, reactive rostering alone was modelled at **$0.9M to $1.9M a year** across 269 stores. Finance set the rules: manager time saved is supporting evidence, not cash. Only rostering changes that actually remove or move paid hours count.
+The final valuation, built with Analytics & Insights and Store Operations Finance, put Manager Assist at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting tools like End Optimiser actually used in stores. Reactive rostering alone was worth $0.9M to $1.9M a year across 269 stores. Finance set the rules: manager time saved is supporting evidence, not cash. Only rostering changes that actually remove or move paid hours count.
 
 The business bought in hard: rather than launching new store tools and platforms as more separate systems, it now wants them delivered through Manager Assist. The pilot became the platform.
 
