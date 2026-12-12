@@ -109,9 +109,9 @@
 	.ghost,
 	.pick {
 		grid-area: 1 / 1;
-		/* Sits on the bottom of the reserved space, a steady distance above
-		   the composer whichever line is showing. */
-		align-self: end;
+		/* Sits at the top of the reserved space, right under the signet;
+		   a shorter line leaves the room below it. */
+		align-self: start;
 		text-wrap: balance;
 	}
 
