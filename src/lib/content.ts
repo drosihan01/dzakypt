@@ -158,7 +158,7 @@ export const RESUME: Resume = {
 				'Agents for Retail Frontliners: Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
 				'Agents for Retail Frontliners: Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor research and testing with 45+ team members.',
 				'Agents for Retail Frontliners: Owned the interaction model, conversation design and front end alongside a backend engineer and a PM, and built the knowledge base by parsing 120+ legacy PDFs and decks into retrievable content.',
-				"EVM Studio: Led product, design and the build of a tool that rebuilds head office window plans every morning around each store's live stock. In the pilot, stand-ins drove 85% of window revenue and units sold 39% faster than planned; modelled at ~$4M a year across 368 stores."
+				"EVM Studio: Led product, design and the build of a tool that rebuilds head office's in-store display plans every morning around each store's live stock. In the pilot, stand-ins drove 85% of display revenue and units sold 39% faster than planned; modelled at ~$4M a year across 368 stores."
 			]
 		},
 		{
@@ -726,7 +726,7 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		// Victor (backend engineer) built. Still a draft until
 		// there are screens of the wall builder and the task cards.
 		slug: 'evm-studio',
-		headline: 'made store windows sell 39% faster than planned',
+		headline: 'made store displays sell 39% faster than planned',
 		brand: {
 			label: 'Kmart and Target',
 			bg: '#F3EEE6',
@@ -766,7 +766,7 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 			{ value: '+39%', label: 'Faster sales than the original plan' },
 			{ value: '~$4M', label: 'Savings a year, modelled across 368 stores' }
 		],
-		problem: `Walk into a Kmart or Target and the first things you see are the displays: the windows, the big wall facing the entrance, the feature tables. In clothing, these spots sell the most. Each season, head office designs how they should look and sends every store the plan as a 40+ page PDF, drawn as if every store had every item in every size.
+		problem: `Walk into the clothing section of a Kmart or Target and the first things you see are the displays: the big feature walls and tables where clothes are styled together into outfits. These spots sell the most. Each season, head office designs how they should look and sends every store the plan as a 40+ page PDF, drawn as if every store had every item in every size.
 
 They don't. At the pilot store, only **18 of 32** planned womenswear styles had enough sizes to put out as designed. So staff hunted the stockroom with handheld scanners, guessed at substitutes, or waited for the mid-week delivery, leaving the best spots in the store half-empty through the busiest days of a new range.
 
@@ -803,11 +803,11 @@ Underneath that, four teams plan each range in four different places: the team p
 **Payoff:** what head office intended is finally what ends up on the wall.`
 			}
 		],
-		outcome: `Tested on one womenswear window at one store. Stand-ins drove **85%** of the window's sales and **87%** of the items sold. The window sold items **39% faster** than the original plan was forecast to. Spots that would normally have sat empty sold stock on both the day the stand-ins went up and the day the originals went back.
+		outcome: `Tested on one womenswear display wall at one store. Stand-ins drove **85%** of the display's sales and **87%** of the items sold. The display sold items **39% faster** than the original plan was forecast to. Spots that would normally have sat empty sold stock on both the day the stand-ins went up and the day the originals went back.
 
 Modelled across all 368 clothing stores, that's about **52,000 staff hours a year** back on the shop floor (roughly $2M) and around **$2M a year** less lost to markdowns, the discounts needed to clear unsold stock: about **$4M a year** before counting a single extra sale.
 
-But it's one window over two days, so the next step is a fair comparison across a group of about 20 similar stores before it goes to every store.`
+But it's one display over two days, so the next step is a fair comparison across a group of about 20 similar stores before it goes to every store.`
 	},
 	{
 		// From his Frog case study deck (Jun – Sep 2024); cleared by him to use.
