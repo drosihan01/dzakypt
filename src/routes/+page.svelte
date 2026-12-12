@@ -391,6 +391,12 @@
 					{/if}
 				</div>
 			</div>
+
+			{#if chat.isEmpty}
+				<footer class="legal">
+					<a href="/privacy">Privacy policy</a>
+				</footer>
+			{/if}
 		</main>
 	</div>
 </div>
@@ -568,10 +574,31 @@
 	}
 
 	.stage {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		flex: 1;
 		min-height: 0;
+	}
+
+	/* The small print, pinned to the foot of the empty screen. */
+	.legal {
+		position: absolute;
+		inset: auto 0 1rem;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		text-align: center;
+	}
+
+	.legal a {
+		color: var(--text-muted);
+		text-decoration: none;
+	}
+
+	.legal a:hover {
+		color: var(--text);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	/* Empty state: heading and composer sit together in the middle, the way
@@ -744,6 +771,17 @@
 
 		.dock .column {
 			padding-inline: 0.75rem;
+		}
+
+		/* The composer is on the floor here, so the link sits just under it. */
+		.stage.blank .dock {
+			padding-bottom: 0.25rem;
+		}
+
+		.legal {
+			position: static;
+			flex: none;
+			padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 		}
 	}
 </style>

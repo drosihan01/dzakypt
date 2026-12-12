@@ -4,6 +4,25 @@
 	import { PANEL_LINKS } from '#lib/content.js';
 	import { trapfocus } from '#lib/trapfocus.js';
 
+	/** An outline icon for each topic, drawn on a 24px grid like the header's. */
+	const ICONS: Record<string, string[]> = {
+		'Case studies': ['M12 3.5 3.5 8l8.5 4.5L20.5 8z', 'm3.5 12 8.5 4.5 8.5-4.5', 'm3.5 16 8.5 4.5 8.5-4.5'],
+		Resume: [
+			'M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z',
+			'M14 3.5V8h4.5',
+			'M9 12.5h6M9 16h4'
+		],
+		Contact: [
+			'M5.5 5.5h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z',
+			'm4 7.5 8 5.5 8-5.5'
+		],
+		'Book a call': [
+			'M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
+			'M3.5 10h17M8 3v4M16 3v4'
+		],
+		About: ['M12 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', 'M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5']
+	};
+
 	let {
 		open = false,
 		collapsed = false,
@@ -125,6 +144,11 @@
 		{#each PANEL_LINKS as link (link.label)}
 			<li>
 				<button type="button" class="item" onclick={() => ask(link.prompt)}>
+					{#if ICONS[link.label]}
+						<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							{#each ICONS[link.label] as d (d)}<path {d} />{/each}
+						</svg>
+					{/if}
 					{link.label}
 				</button>
 			</li>
@@ -246,6 +270,25 @@
 	.topics {
 		flex: none;
 		padding: 0 0.5rem 0.5rem;
+	}
+
+	.topics .item {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		width: 100%;
+	}
+
+	.glyph {
+		flex: none;
+		width: 1.125rem;
+		height: 1.125rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.7;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		color: var(--text-muted);
 	}
 
 	.list {

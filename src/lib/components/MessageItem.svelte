@@ -60,9 +60,9 @@
 				{/if}
 
 				{#if message.artifact && message.done}
-					{#if message.artifact.kind === 'case'}
-						<!-- A case study reads at the column's width; only its
-						     pictures break out (CaseBody). -->
+					{#if message.artifact.kind === 'case' || message.artifact.kind === 'resume'}
+						<!-- A case study and the resume read at the column's width;
+						     only a study's pictures break out (CaseBody). -->
 						<Artifact artifact={message.artifact} />
 					{:else}
 						<div class="wide">
