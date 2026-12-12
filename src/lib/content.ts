@@ -350,15 +350,97 @@ export const CASE_STUDIES: CaseStudy[] = [
 	// it is left out, not bracketed — this is what recruiters read.
 	// ---------------------------------------------------------------------
 	{
-		slug: 'frontline-agents',
+		// His flagship, so it leads the list and answers "show me an interesting
+		// case study". From his project write-up, kept public-safe: no internal
+		// links, store numbers, repo names or staff names; percentages and
+		// rounded estimates only (cleared by him). `role` and `owned` are drafts
+		// for him to confirm. A draft until there are screens of the Control
+		// Centre, the drawer and the trigger cards.
+		slug: 'manager-assist',
 		draft: true,
-		name: 'Agents for Retail Frontliners',
+		name: 'Manager Assist',
 		keywords: [
 			// Not a description of the work — it is how the first quick prompt
 			// reaches this study. Strong keywords count triple, so "show me an
 			// interesting case study" opens this one rather than scoring 1 on the
 			// projects index for "case study".
 			'interesting',
+			'manager assist',
+			'mai',
+			'store manager',
+			'store managers',
+			'control centre',
+			'operating layer',
+			'decant',
+			'rostering',
+			'roster'
+		],
+		summary:
+			"An AI operating layer for Kmart's store managers. It pulls a dozen systems into one morning view, flags what needs attention, and drafts the fix for the manager to approve. In a three-store pilot, 98% of its answers were grounded in real data.",
+		org: 'Kmart',
+		tagline: 'One morning view across a dozen systems, with the next move already drafted.',
+		role: 'Product designer',
+		team: 'Innovation team, with data engineering, technology specialists and store operations',
+		impact: [
+			{ value: '98.1%', label: 'Answers grounded in real data' },
+			{ value: '82%', label: 'Judgement calls answered with a clear recommendation' },
+			{ value: '$0.9–1.9M', label: 'Modelled yearly rostering savings' }
+		],
+		problem: `A store manager's day started with 45 to 60 minutes in the back office, logging into five Power BI dashboard suites and seven operational tools: rostering, StoreNet, Outlook, training, freight manifests and task portals. Only then did they have a picture of the day.
+
+The systems didn't line up. Sales were live, tasks hourly, wages daily. To know whether tonight's dock was over-rostered, a manager had to check the distribution centre's carton manifest against the evening shifts by hand.
+
+And every dashboard reported yesterday. Working out why it happened and what to do about it was left to the manager, in time that should have been spent on the floor with the team and customers.`,
+		owned: [
+			'The product framing: an operating layer, not a chatbot or another dashboard',
+			'The experience: the Control Centre, the side drawer and composer, and the workflows',
+			'Field testing with 12 managers across three pilot stores, and the pivots that came out of it'
+		],
+		decisions: [
+			{
+				title: 'Not "ChatGPT for Kmart", not another dashboard',
+				body: `We ruled out two easy answers early. An open prompt box makes managers guess what to ask and invites made-up maths. An AI summary bolted onto existing charts just adds clutter to screens that already overwhelm.
+
+Instead, a loop: **see** what needs attention, **ask** why, **act** on a drafted fix.`
+			},
+			{
+				title: 'Compute first, narrate second',
+				body: `The model never does the maths. Wages, roster gaps and carry-over are calculated in deterministic code, and the model only explains the results. Missing data shows as "Unavailable", never as a zero that looks real.
+
+**Payoff:** 98.1% of answers were grounded. The five that weren't misjudged the assistant's own limits or permissions; none got a number wrong.`
+			},
+			{
+				title: 'Six slots, worst first',
+				body: `The home screen caps the watchlist at six. A manager pins the two or three numbers they care about, and the assistant fills the rest with whatever is going wrong today. Below that, actions are ranked worst first, each with its cause, where the data came from, how fresh it is, and a one-tap next step.
+
+**Payoff:** a manager sees what matters before scrolling, instead of hunting through carousels.`
+			},
+			{
+				title: 'Four levels of help, earned in order',
+				body: `Inform, then guide, then prepare, then execute. The assistant reports, then recommends, then drafts the roster change or the huddle script, and a manager approves it. Writing changes straight into the rostering system is the last level, not the first.
+
+**Payoff:** managers stay accountable, and the assistant earns each level of trust before it gets the next.`
+			},
+			{
+				title: 'Follow what managers actually did',
+				body: `The pilot overturned three assumptions:
+
+- **They look forward, not back.** Questions were about tomorrow's freight and tonight's closing roster, not yesterday's sales. The Control Centre became a 24 to 48 hour planner.
+- **Nobody pressed the workflow buttons.** None of the 46 workflow runs started from a button. Managers pasted in the prompt templates we'd written instead, including one 28,000-character decant plan, 11 times. So workflows became cards that appear on their own when the data lands, like the moment a manifest arrives.
+- **Two roles, two screens.** Store managers plan at a desk; duty managers spend 90% of a shift on the floor. That split into a desktop hub and a tap-first mobile card deck.`
+			}
+		],
+		outcome: `Piloted across **three stores with 12 managers**. They asked 271 questions, which took 1,625 lookups to answer: about six systems per question, which is exactly the stitching managers used to do by hand. **98.1%** of answers were grounded, **82%** of judgement questions got a clear recommendation, and nearly 40% of conversations went on to a follow-up, almost all after a good answer. Of 46 workflow runs, 45 completed.
+
+With Analytics & Insights and Store Operations Finance, reactive rostering alone was modelled at **$0.9M to $1.9M a year** across 269 stores. Finance set the rules: manager time saved is supporting evidence, not cash. Only rostering changes that actually remove or move paid hours count.
+
+Next: record whether managers accept, change or reject each recommendation; replace pasted prompts with cards that trigger themselves; keep individual staff records out of conversations; and move from drafting changes to making them.`
+	},
+	{
+		slug: 'frontline-agents',
+		draft: true,
+		name: 'Agents for Retail Frontliners',
+		keywords: [
 			'kmart',
 			'voice',
 			'voice ai',
