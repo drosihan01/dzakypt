@@ -105,24 +105,11 @@
 			{@const stat = study.impact?.[0]}
 			<div
 				class="card"
-				class:has-cover={study.cover}
 				data-depth={Math.min(d, 3)}
 				inert={d !== 0}
 				aria-hidden={d !== 0}
 				style="--bg: {brand.bg}; --fg: {brand.fg};"
 			>
-				{#if study.cover}
-					<!-- Decorative here: the button already says what the card is. -->
-					<span class="cover">
-						<img
-							src={study.cover.src}
-							alt=""
-							loading="lazy"
-							style:object-position={study.cover.focus ?? 'center'}
-						/>
-					</span>
-				{/if}
-
 				<button
 					type="button"
 					class="face"
@@ -321,8 +308,8 @@
 		outline: none;
 	}
 
-	/* Stretched over the whole card, photo included, so anywhere on it
-	   opens the case study. The rail sits above it. */
+	/* Stretched over the whole card, so anywhere on it opens the case
+	   study. The rail sits above it. */
 	.face::after {
 		content: '';
 		position: absolute;
@@ -560,57 +547,6 @@
 		border-radius: 999px;
 	}
 
-	/* A card with a cover: the words keep the left, the picture takes the
-	   right ~40%, bleeding off the card's top, right and bottom edges and
-	   fading into the brand colour on its left, so it is part of the card
-	   rather than a photo set into it. The rail sits on the picture. */
-	.card.has-cover {
-		grid-template-columns: minmax(0, 1fr) 40%;
-		column-gap: 1.5rem;
-	}
-
-	.card.has-cover > .rail {
-		justify-self: end;
-	}
-
-	.card.has-cover .line {
-		font-size: clamp(1.5rem, 1rem + 1.1vw, 2.125rem);
-	}
-
-	/* Half the width to work with, so the figure and the way in stack. */
-	.card.has-cover .foot {
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.625rem;
-	}
-
-	.card.has-cover .what {
-		white-space: nowrap;
-	}
-
-	.cover {
-		grid-area: 1 / 2;
-		position: relative;
-		margin: -1.25rem -0.625rem -1.375rem 0;
-		overflow: hidden;
-		border-radius: 0 22px 22px 0;
-	}
-
-	.cover img {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.cover::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(90deg, var(--bg), transparent 40%);
-	}
-
 	@media (max-width: 52rem) {
 		.card {
 			min-height: 17rem;
@@ -636,41 +572,6 @@
 			flex-direction: column;
 			align-items: flex-start;
 			gap: 0.75rem;
-		}
-
-		/* On a phone the picture goes across the top instead, fading down
-		   into the colour; the words and the rail share the rest. */
-		.card.has-cover {
-			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-rows: 9.5rem auto;
-			column-gap: 0.75rem;
-		}
-
-		.card.has-cover > .face {
-			grid-area: 2 / 1;
-			margin-top: 0.75rem;
-		}
-
-		.card.has-cover > .rail {
-			grid-area: 2 / 2;
-		}
-
-		.card.has-cover .line {
-			font-size: 1.5rem;
-		}
-
-		.card.has-cover .what {
-			white-space: normal;
-		}
-
-		.cover {
-			grid-area: 1 / 1 / 2 / 3;
-			margin: -1.125rem -0.5rem 0 -1.25rem;
-			border-radius: 18px 18px 0 0;
-		}
-
-		.cover::after {
-			background: linear-gradient(0deg, var(--bg), transparent 55%);
 		}
 	}
 

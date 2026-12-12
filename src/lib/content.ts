@@ -288,12 +288,6 @@ export interface Image {
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
 	caption?: string;
-	/**
-	 * Where to keep in frame when the image is cropped, as a CSS
-	 * object-position: on the home-screen card the cover is cut to a tall
-	 * strip, so point this at the subject (a phone in a hand, say).
-	 */
-	focus?: string;
 }
 
 export interface CaseStudy {
@@ -612,8 +606,7 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		cover: {
 			src: '/work/frontline-floor.jpg',
 			alt: 'A team member on the shop floor holds a phone running the assistant. They asked "Where are yellow sweaters?" and it answered with the closest matching products, each with its keycode and where it sits in the store.',
-			caption: 'Asked out loud on the floor, answered with where to find it.',
-			focus: '52% 42%'
+			caption: 'Asked out loud on the floor, answered with where to find it.'
 		}
 	},
 	{
