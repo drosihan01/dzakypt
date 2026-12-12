@@ -210,9 +210,6 @@
 		border-radius: 22px;
 		background: var(--bg);
 		color: var(--fg);
-		box-shadow:
-			0 1px 2px rgb(0 0 0 / 0.12),
-			0 14px 36px rgb(0 0 0 / 0.22);
 		/* A hairline in the card's own ink, so the pale cards still have an
 		   edge on a white page. */
 		outline: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
@@ -220,8 +217,7 @@
 		transform-origin: 50% 0;
 		transition:
 			transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1),
-			opacity 360ms ease,
-			box-shadow 200ms ease;
+			opacity 360ms ease;
 	}
 
 	/* Behind the top card only its edge shows, so its contents stay hidden:
@@ -257,9 +253,6 @@
 
 	.card[data-depth='0']:hover {
 		transform: translateY(-3px);
-		box-shadow:
-			0 1px 2px rgb(0 0 0 / 0.12),
-			0 20px 44px rgb(0 0 0 / 0.28);
 	}
 
 	/* The ring goes round the whole card, which is what the button opens. */
