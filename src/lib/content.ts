@@ -243,10 +243,10 @@ export const PERSONAL = {
 			label: 'summit.party',
 			href: 'https://summit.party',
 			/** The tile's one line. */
-			note: 'A daily trivia climb. Name the answer, dodge the duds.',
+			note: 'A daily trivia climb with 5,000+ daily players. Name the answer, dodge the duds.',
 			/** What the agent knows about it, so it can explain the game. */
 			about:
-				'a daily trivia game he runs. Each day is a new expedition up five camps; each camp asks a "Name a…" question, like "Name a season", and some correct answers are secretly duds (there, Summer and Winter): name one and you slip. Beat the clock with safe answers all the way to the summit, then share how high you got'
+				'a daily trivia game he runs, with 5,000+ daily players. Each day is a new expedition up five camps; each camp asks a "Name a…" question, like "Name a season", and some correct answers are secretly duds (there, Summer and Winter): name one and you slip. Beat the clock with safe answers all the way to the summit, then share how high you got'
 		},
 		{
 			label: 'r/SummitParty',
@@ -502,13 +502,20 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		]
 	},
 	{
-		// Early draft: the problem and his role, from his own description. Dates,
-		// team, what he owned, decisions and outcome to come.
+		// From Dzaky's project write-up. Kept public-safe on purpose: no internal
+		// links, warehouse table names, store numbers or exact sales figures.
+		// Percentages and rounded estimates are cleared by him. The ~$4M uses
+		// only the labour and markdown drivers of his model, whose arithmetic
+		// checks out; the recovered-sales driver doesn't, so it is left out.
+		// He led and built it all, except the geofencing aggregation, which
+		// Victor (backend engineer) built. Still a draft until
+		// there are screens of the wall builder and the task cards.
 		slug: 'evm-studio',
 		draft: true,
 		name: 'EVM Studio',
 		keywords: [
 			'evm',
+			'easy visual merchandising',
 			'visual merchandising',
 			'merchandising',
 			'planogram',
@@ -516,21 +523,64 @@ The result that mattered most was who used it. Service Desk, the role with the l
 			'apparel',
 			'clothing',
 			'garment',
+			'window',
+			'substitution',
 			'store layout',
 			'miro'
 		],
 		summary:
-			'One workspace where merchandising, design and visual merchandising plan a range together, connected to real stock and real store dimensions.',
+			"Turns head office's visual merchandising plans into windows each store can actually set, rebuilt every morning around that store's live stock. In the pilot, stand-ins drove 85% of the window's revenue, and it sold units 39% faster than the original plan was modelled to.",
 		org: 'Kmart',
-		tagline: 'Range planning, garment design and store layouts in one connected workspace.',
-		role: 'Product lead, working across product management and design',
-		problem: `A range passes through four teams, and none of them work in the same place. Merchandising plans in Spaceman. Design works in its own garment software. Visual merchandising lays out displays in Illustrator and Publisher. Supply chain sits outside all of it. And the store teams who actually build the displays get a PDF at the end.
+		tagline: "Head office's window plans, rebuilt every morning around each store's real stock.",
+		role: 'Product lead and builder: product, design and the build',
+		team: 'Solo, with a backend engineer on the geofencing aggregation',
+		impact: [
+			{ value: '85%', label: 'Window revenue from stand-ins' },
+			{ value: '+39%', label: 'Unit sales vs the original plan' },
+			{ value: '~$4M', label: 'Modelled yearly savings, 368 stores' }
+		],
+		problem: `Windows, focal walls and feature fixtures in apparel sell the most, and the plans for them came from head office as 40+ page PDFs, designed as if every store had perfect stock.
 
-So nobody shares one up-to-date version, and every store gets the same plan whether or not it fits its space or its stock.
+They don't. At the pilot store, only **18 of 32** planned womenswear styles had enough sizes to set as designed. So teams hunted the backroom with handheld scanners, guessed at substitutes, or waited for the mid-week delivery, leaving the best spots in the store half-dressed through the busiest days of a launch.
 
-EVM Studio puts the plans and designs in one shared workspace, connected to stock and to each store's real dimensions. Each store gets a plan tailored to it, and everyone can see how it will look in the store before anything ships.`,
-		owned: [],
-		decisions: []
+Underneath that, four teams plan a range in four places. Merchandising works in Spaceman, design in its own garment software, visual merchandising in Illustrator and Publisher, and supply chain sits outside all of it. The store gets the PDF at the end.`,
+		owned: [
+			'Product direction, from framing the problem to the store pilot',
+			'The rules that turn expert merchandising judgement into checks the system can run',
+			'The store experience: photo task cards, sent where store teams already work',
+			'The build itself: a serverless app on Cloudflare with a Gemini model, fed by live store stock and sales data'
+		],
+		decisions: [
+			{
+				title: 'Rules decide what fits, AI decides what looks good',
+				body: `Hard checks go first. Anything out of stock, short on sizes or physically too big for the fixture is ruled out before the AI sees it. Only then does the model judge colour, silhouette and outfit balance.
+
+**Payoff:** the AI can't put a garment on the wall that isn't in the store. It only ever chooses between things that are.`
+			},
+			{
+				title: 'Stand-ins, not gaps',
+				body: `A product counts as settable only with at least two units in each size band, and a window passes only when 70% of it is settable. Below that, stand-ins fill the gaps in a fixed order: the same style in another colour first, then an equivalent cut, a coordinating piece, a proven best seller, and finally the best visual match.
+
+**Payoff:** the window goes up on Monday instead of waiting for stock. The top seller on the pilot wall was a stand-in, at 18% of the window's revenue.`
+			},
+			{
+				title: 'Swap back when the stock lands',
+				body: `The system keeps a running record of what's actually hanging. When a delivery brings the planned garment back above size depth, the store gets a task to put the original back.
+
+**Payoff:** stores sell from day one and still end up on the designer's plan, instead of choosing one or the other.`
+			},
+			{
+				title: 'Send tasks where staff already work',
+				body: `Store teams won't log into a separate AI tool in the middle of a changeover. So the instructions go out as photo task cards in the store task system they already use, not as another app.
+
+**Payoff:** it closed the loop between head office's intent and what goes on the wall.`
+			}
+		],
+		outcome: `Piloted on one womenswear window at one store. Stand-ins drove **85%** of the window's revenue and **87%** of units sold. The window sold units **39% faster** than the original plan was modelled to. Positions that would normally have sat empty sold stock on both the stand-in day and the swap-back day.
+
+Modelled across all 368 apparel stores, that's about **52,000 store hours a year** back on the floor (roughly $2M) and around **$2M a year** in avoided markdowns: about **$4M a year** before counting a single extra sale.
+
+But it's one window over two days, so the next step is a matched comparison across a cluster of about 20 stores before anything goes to the full fleet.`
 	},
 	{
 		slug: 'aquinox',
@@ -689,7 +739,7 @@ export const TOPICS: Topic[] = [
 - Based in **Melbourne, Australia**.
 - I make music as **LUGIALAZERR**.${releaseLine()}
 - Training casually for an **Ironman**, which mostly means finding out how early I can get up.
-- I made [summit.party](https://summit.party), a daily trivia climb: five "Name a…" questions, where some right answers are secretly duds that send you sliding back down. Play it there or on [r/SummitParty](https://www.reddit.com/r/SummitParty/). Built purely for fun.
+- I made [summit.party](https://summit.party), a daily trivia climb with **5,000+ daily players**: five "Name a…" questions, where some right answers are secretly duds that send you sliding back down. Play it there or on [r/SummitParty](https://www.reddit.com/r/SummitParty/). Built purely for fun.
 
 Ask me about the work and I'll go deep.`;
 		}
