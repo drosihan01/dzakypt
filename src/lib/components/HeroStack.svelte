@@ -99,8 +99,7 @@
 			{@const brand = study.brand ?? {
 				label: study.org,
 				bg: 'var(--accent)',
-				fg: 'var(--accent-text)',
-				accent: 'var(--accent-text)'
+				fg: 'var(--accent-text)'
 			}}
 			{@const stat = study.impact?.[0]}
 			<div

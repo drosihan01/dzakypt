@@ -341,21 +341,20 @@ export interface CaseStudy {
 	 */
 	draft?: boolean;
 	/**
-	 * The card on the home screen: a solid brand colour standing in for a
-	 * thumbnail. `label` is the short name on the card, `fg` must read on
-	 * `bg` at 4.5:1, and `accent` is the small flourish (the card number).
-	 */
-	/**
-	 * Finishes "Dzaky has …" in the home screen's heading, which cycles
-	 * through the case studies while their cards rise out of the hand below.
-	 * Keep it to one line on a laptop, and to facts the case study states.
+	 * Finishes "Dzaky is a product designer that has …" on the case study's
+	 * card on the home screen. Keep it short, and to facts the case study
+	 * states.
 	 */
 	headline?: string;
+	/**
+	 * The card on the home screen: a solid brand colour standing in for a
+	 * thumbnail. `label` is the brand's name (what a screen reader hears when
+	 * logos stand in for it), and `fg` must read on `bg` at 4.5:1.
+	 */
 	brand?: {
 		label: string;
 		bg: string;
 		fg: string;
-		accent: string;
 		/** Logos shown in place of the label, drawn in `fg` unless `logoColour`. */
 		logos?: BrandLogo[];
 		/** Keep the logos' own colours: only on pale cards, where they read. */
@@ -383,7 +382,7 @@ export const CASE_STUDIES: CaseStudy[] = [
 		// Centre, the drawer and the trigger cards.
 		slug: 'manager-assist',
 		headline: 'built AI worth ~$4M a year',
-		brand: { label: 'Kmart and Target', bg: '#A0102A', fg: '#FFFFFF', accent: '#FFD1D9', logos: ['kmart', 'target'] },
+		brand: { label: 'Kmart and Target', bg: '#A0102A', fg: '#FFFFFF', logos: ['kmart', 'target'] },
 		draft: true,
 		name: 'Manager Assist',
 		keywords: [
@@ -403,7 +402,7 @@ export const CASE_STUDIES: CaseStudy[] = [
 			'roster'
 		],
 		summary:
-			"An AI operating layer for store managers at Kmart and Target. It pulls a dozen systems into one morning view, flags what needs attention, and drafts the fix for the manager to approve. In a three-store pilot, 98% of its answers were grounded in real data.",
+			'An AI operating layer for store managers at Kmart and Target. It pulls a dozen systems into one morning view, flags what needs attention, and drafts the fix for the manager to approve. In a three-store pilot, 98% of its answers were grounded in real data.',
 		org: 'Kmart and Target',
 		client: 'Kmart Group (Kmart and Target)',
 		tagline: 'One morning view across a dozen systems, with the next move already drafted.',
@@ -474,15 +473,27 @@ Next: record whether managers accept, change or reject each recommendation; repl
 		// Dates, what was hard, any number past downloads and screens to come.
 		slug: 'maruti-suzuki',
 		headline: 'designed tolling, parking and car configurators',
-		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', accent: '#9DB7FF', logos: ['suzuki'] },
+		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', logos: ['suzuki'] },
 		draft: true,
 		name: 'Maruti Suzuki',
-		keywords: ['maruti', 'maruti suzuki', 'suzuki', 'nexa', 'fastag', 'india', 'configurator', 'car', 'parking', 'dealer'],
+		keywords: [
+			'maruti',
+			'maruti suzuki',
+			'suzuki',
+			'nexa',
+			'fastag',
+			'india',
+			'configurator',
+			'car',
+			'parking',
+			'dealer'
+		],
 		summary:
 			"Features for the Maruti Suzuki app, the companion app for India's largest carmaker with 1M+ downloads on Android, plus the whole car configurator line for NEXA, its premium range.",
 		org: 'Frog, for Maruti Suzuki',
 		client: 'Maruti Suzuki',
-		tagline: "India's largest carmaker: tolls, parking and dealers in the app, and NEXA's car configurator.",
+		tagline:
+			"India's largest carmaker: tolls, parking and dealers in the app, and NEXA's car configurator.",
 		role: 'Product designer, owning four features',
 		team: 'Part of a larger Frog squad',
 		impact: [{ value: '1M+', label: 'Android downloads' }],
@@ -502,7 +513,7 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 	{
 		slug: 'frontline-agents',
 		headline: 'put voice AI in 300+ stores',
-		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', accent: '#E4002B', logos: ['kmart', 'target'] },
+		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', logos: ['kmart', 'target'] },
 		draft: true,
 		name: 'Agents for Retail Frontliners',
 		keywords: [
@@ -615,7 +626,7 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		// find it and next-day return rates still to come, plus screens.
 		slug: 'summit',
 		headline: 'made a game with 5,000+ daily players',
-		brand: { label: 'Summit', bg: '#141F38', fg: '#F5ECD9', accent: '#E8603C' },
+		brand: { label: 'Summit', bg: '#141F38', fg: '#F5ECD9' },
 		draft: true,
 		name: 'Summit',
 		keywords: ['summit', 'summit.party', 'trivia', 'daily game', 'game', 'reddit', 'control tower'],
@@ -683,12 +694,11 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		// Victor (backend engineer) built. Still a draft until
 		// there are screens of the wall builder and the task cards.
 		slug: 'evm-studio',
-		headline: "made store windows sell what's in stock",
+		headline: 'made store windows sell 39% faster than planned',
 		brand: {
 			label: 'Kmart and Target',
 			bg: '#F3EEE6',
 			fg: '#1A1A1A',
-			accent: '#E4002B',
 			logos: ['kmart', 'target'],
 			logoColour: true
 		},
@@ -767,7 +777,7 @@ But it's one window over two days, so the next step is a matched comparison acro
 	{
 		slug: 'aquinox',
 		headline: 'designed a connected device for Asahi',
-		brand: { label: 'Asahi', bg: '#D3D7DC', fg: '#0B2A5B', accent: '#C8102E', logos: ['asahi'], logoColour: true },
+		brand: { label: 'Asahi', bg: '#D3D7DC', fg: '#0B2A5B', logos: ['asahi'], logoColour: true },
 		draft: true,
 		name: 'Aquinox',
 		keywords: ['aquinox', 'asahi', 'connected', 'hardware', 'device'],
@@ -856,7 +866,9 @@ function caseStudyTopic(study: CaseStudy): Topic {
 
 /** "Four", not "4", at the start of a sentence. */
 function countWord(n: number) {
-	return ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n] ?? String(n);
+	return (
+		['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n] ?? String(n)
+	);
 }
 
 /** Asking to talk goes straight to the calendar rather than the contact list. */
@@ -1185,7 +1197,9 @@ export function caseStudyPrompt(study: CaseStudy) {
 
 /** A prompt as it would be typed: no case, quotes or closing punctuation. */
 function bare(text: string) {
-	return plain(text).replace(/[\s?.!]+$/, '').trim();
+	return plain(text)
+		.replace(/[\s?.!]+$/, '')
+		.trim();
 }
 
 export function wantsLive(text: string): boolean {
