@@ -551,45 +551,6 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		}
 	},
 	{
-		slug: 'motion-to-dismiss',
-		draft: true,
-		name: 'Motion to Dismiss',
-		// No bare 'ember' (it is inside "remember", "November") and no bare 'motion'
-		// ("motion design" is a skills question). `name` already contributes
-		// 'motion to dismiss' as a strong keyword.
-		keywords: ['ember ai', 'gibson dunn', 'gibson', 'legal', 'law firm', 'litigation', 'dismiss', 'documents'],
-		summary:
-			'Document classification, multi-level objection review and drafting, folded into one guided workflow for Gibson Dunn.',
-		org: 'Ember AI',
-		tagline: 'Classification, objection review and drafting as one guided legal workflow.',
-		role: 'Product designer',
-		client: 'Gibson Dunn, through Ember AI',
-		period: '2026 – ongoing',
-		problem: `A Motion to Dismiss is assembled rather than written. You classify what's in the document set, work objections at several levels, then draft against whatever survives. Each is a different kind of attention, and when they live in separate tools, the state of a matter ends up held in someone's head and in a folder structure.`,
-		outcome: `Client review cycles compressed, and far less is lost between design and build: the prototype is the specification, so there's no second translation step. The work is ongoing.`,
-		owned: [
-			'End-to-end design across classification, objection review and drafting',
-			'Functional prototypes in code, used as the specification',
-			'Design decisions with the client, run as async walkthroughs'
-		],
-		decisions: [
-			{
-				title: 'One workflow, not three tools',
-				body: `Classification, objection review and drafting are designed as one guided workflow rather than three products. Each stage hands the next enough context that nobody has to re-establish where they are.`
-			},
-			{
-				title: 'Prototype in code, not in Figma',
-				body: `It's a content-heavy application, so most of the real design problem is density and hierarchy under actual documents. A four-hundred-page matter behaves nothing like a Figma frame, and the interaction decisions that matter only surface at real volume.
-
-**Payoff:** the prototype is the specification, so nothing is lost translating design into build.`
-			},
-			{
-				title: 'Walkthroughs, not decks',
-				body: `Nuanced decisions go to the client as async walkthroughs instead of slide decks, so they review the real behaviour rather than a picture of it.`
-			}
-		]
-	},
-	{
 		// From Dzaky's project write-up. Kept public-safe on purpose: no internal
 		// links, warehouse table names, store numbers or exact sales figures.
 		// Percentages and rounded estimates are cleared by him. The ~$4M uses
@@ -979,9 +940,9 @@ This site's mine too: SvelteKit on Cloudflare.`
 
 - **End to end.** Strategy and research up front, interaction and UI through the middle, then working prototypes and close work with engineering until it's live. You're not hiring a hand-off.
 - **Prototypes in code.** Decisions get made on real data, and engineering gets the thing, not a description of it.
-- **Proven where it's hard.** A voice AI assistant live in 300+ Kmart stores. An AI legal workflow for Gibson Dunn. Two years at Frog on Asahi, Suzuki, Star Casino and Western Power.
+- **Proven where it's hard.** An AI operating layer for Kmart store managers, valued at about $4M a year. A voice AI assistant live in 300+ Kmart stores. Two years at Frog on Asahi, Suzuki, Star Casino and Western Power.
 
-Ask about Kmart, Gibson Dunn or Asahi and I'll tell you what was actually hard about it.`
+Ask about Manager Assist, the voice assistant or Aquinox and I'll tell you what was actually hard about it.`
 	},
 	{
 		id: 'contact',
