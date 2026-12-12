@@ -81,12 +81,25 @@
 			<button
 				type="button"
 				class="card"
+				class:has-cover={study.cover}
 				data-depth={Math.min(d, 3)}
 				inert={d !== 0}
 				aria-hidden={d !== 0}
 				style="--bg: {brand.bg}; --fg: {brand.fg};"
 				onclick={() => chat.send(caseStudyPrompt(study))}
 			>
+				{#if study.cover}
+					<!-- Decorative here: the button already says what the card is. -->
+					<span class="cover">
+						<img
+							src={study.cover.src}
+							alt=""
+							loading="lazy"
+							style:object-position={study.cover.focus ?? 'center'}
+						/>
+					</span>
+				{/if}
+
 				<span class="top">
 					{#if 'logos' in brand && brand.logos?.length}
 						<span class="sr-only">{brand.label}</span>
@@ -426,7 +439,90 @@
 		border-radius: 999px;
 	}
 
+	/* A card with a cover: the words keep the left, the picture takes the
+	   right ~40%, bleeding off the card's top, right and bottom edges and
+	   fading into the brand colour on its left, so it is part of the card
+	   rather than a photo set into it. */
+	.card.has-cover {
+		grid-template-columns: minmax(0, 1fr) 40%;
+		column-gap: 1.5rem;
+	}
+
+	.card.has-cover > .top {
+		grid-area: 1 / 1;
+	}
+
+	.card.has-cover > .line {
+		grid-area: 2 / 1;
+		font-size: clamp(1.5rem, 1rem + 1.1vw, 2.125rem);
+	}
+
+	/* Half the width to work with, so the figure and the way in stack. */
+	.card.has-cover > .foot {
+		grid-area: 3 / 1;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.625rem;
+	}
+
+	.what {
+		white-space: nowrap;
+	}
+
+	.cover {
+		grid-area: 1 / 2 / 4 / 3;
+		position: relative;
+		margin: -1.25rem -1.5rem -1.375rem 0;
+		overflow: hidden;
+		border-radius: 0 22px 22px 0;
+	}
+
+	.cover img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.cover::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, var(--bg), transparent 40%);
+	}
+
 	@media (max-width: 52rem) {
+		/* On a phone the picture goes across the top instead, fading down
+		   into the colour, and the words run full width beneath it. */
+		.card.has-cover {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: 9.5rem auto 1fr auto;
+		}
+
+		.card.has-cover > .top {
+			grid-area: 2 / 1;
+		}
+
+		.card.has-cover > .line {
+			grid-area: 3 / 1;
+			font-size: 1.5rem;
+		}
+
+		.card.has-cover > .foot {
+			grid-area: 4 / 1;
+		}
+
+		.cover {
+			grid-area: 1 / 1;
+			margin: -1.125rem -1.25rem 0;
+			border-radius: 18px 18px 0 0;
+		}
+
+		.cover::after {
+			background: linear-gradient(0deg, var(--bg), transparent 55%);
+		}
+
 		.card {
 			min-height: 17rem;
 			padding: 1.125rem 1.25rem 1.25rem;
