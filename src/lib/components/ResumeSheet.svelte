@@ -1,6 +1,13 @@
 <script lang="ts">
 	import { RESUME } from '#lib/content.js';
 
+	/** A bullet led by its project's name ("Manager Assist: …"), split so the
+	    name can be set in bold. Anything else comes back whole. */
+	function lead(point: string): [string, string] | [null, string] {
+		const m = /^([^:]{2,40}): (.+)$/s.exec(point);
+		return m ? [m[1], m[2]] : [null, point];
+	}
+
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -103,7 +110,11 @@
 					{#if job.points?.length}
 						<ul>
 							{#each job.points as point (point)}
-								<li>{point}</li>
+								{@const [project, text] = lead(point)}
+								<li>
+									{#if project}<strong class="project">{project}:</strong>{/if}
+									{text}
+								</li>
 							{/each}
 						</ul>
 					{/if}
@@ -315,6 +326,10 @@
 
 	li {
 		margin-top: 0.25rem;
+	}
+
+	.project {
+		font-weight: 600;
 	}
 
 	dl {

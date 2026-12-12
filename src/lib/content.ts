@@ -143,19 +143,22 @@ export const RESUME: Resume = {
 		{ label: 'dzakypt.com', href: 'https://dzakypt.com' },
 		{ label: 'linkedin.com/in/dzakyarosihan', href: 'https://www.linkedin.com/in/dzakyarosihan' }
 	],
-	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from discovery to shipped product across AI, enterprise, consumer and connected hardware. Leads design of a voice-first AI assistant live in 300+ Kmart stores, prototypes in code and partners with engineering through launch.`,
+	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from discovery to shipped product across AI, enterprise, consumer and connected hardware. At Kmart Group, built Manager Assist, an AI operating layer for store managers valued at ~$4M a year, and led design of a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
 	experience: [
 		{
 			title: 'Senior Product Designer',
 			org: 'Kmart Group (Kmart and Target)',
 			period: 'Mar 2025 – Present',
+			// One run of bullets per project, each led by the project's name as
+			// the portfolio uses it ("Name: …"); the resume sets the name in
+			// bold. Figures only as the case studies state them.
 			points: [
-				'Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
-				'Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor design and testing with 45+ team members.',
-				'Built the knowledge base from scratch, turning 120+ legacy PDFs and decks into atomic, retrievable content through a purpose-built parser.',
-				'Owned the interaction model, conversation design and front-end build, partnering with a backend engineer and a PM.',
-				'Designed for the real floor: a two-channel VoIP setup that runs alongside radio comms, and text input as an accessible alternative to voice.',
-				'Drove adoption in the most demanding role: Service Desk became one of the heaviest user groups, validating the case for tenure-independent knowledge.'
+				'Manager Assist: Led product, design, system architecture and the build of an AI operating layer for store managers that pulls a dozen systems into one morning view and drafts the next move for the manager to approve. Valued with Finance at ~$4M a year in direct value and ~$24M in value it unlocks.',
+				'Manager Assist: Piloted with 12 managers across three stores: 98.1% of answers grounded in real data and 82% of judgement calls answered with a clear recommendation. The business now wants new store tools delivered through it.',
+				'Agents for Retail Frontliners: Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
+				'Agents for Retail Frontliners: Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor research and testing with 45+ team members.',
+				'Agents for Retail Frontliners: Owned the interaction model, conversation design and front end alongside a backend engineer and a PM, and built the knowledge base by parsing 120+ legacy PDFs and decks into retrievable content.',
+				"EVM Studio: Led product, design and the build of a tool that rebuilds head office window plans every morning around each store's live stock. In the pilot, stand-ins drove 85% of window revenue and units sold 39% faster than planned; modelled at ~$4M a year across 368 stores."
 			]
 		},
 		{
