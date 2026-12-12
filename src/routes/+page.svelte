@@ -3,8 +3,8 @@
 	import Composer from '#lib/components/Composer.svelte';
 	import FollowUps from '#lib/components/FollowUps.svelte';
 	import MessageItem from '#lib/components/MessageItem.svelte';
-	import CaseDeck from '#lib/components/CaseDeck.svelte';
-	import Headline from '#lib/components/Headline.svelte';
+	import HeroStack from '#lib/components/HeroStack.svelte';
+	import { PROFILE } from '#lib/content.js';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
 	import { fade } from 'svelte/transition';
@@ -310,10 +310,9 @@
 				<div class="column">
 					{#if chat.isEmpty}
 						<section class="welcome" aria-labelledby="welcome-heading">
-							<Headline id="welcome-heading" />
-							<!-- The hand sits right under the heading, which is always
-							     talking about one of its cards. -->
-							<CaseDeck />
+							<!-- The visible headline is on the card: "Dzaky has…". -->
+							<h2 id="welcome-heading" class="sr-only">{PROFILE.greeting}</h2>
+							<HeroStack />
 						</section>
 					{:else}
 						<!--

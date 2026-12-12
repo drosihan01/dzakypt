@@ -2,23 +2,8 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { chat } from '#lib/chat.svelte.js';
 	import { spotlight } from '#lib/spotlight.svelte.js';
-	import { CASE_STUDIES, caseStudyPrompt, type BrandLogo } from '#lib/content.js';
-	import kmart from '#lib/assets/logos/kmart.svg';
-	import target from '#lib/assets/logos/target.svg';
-	import suzuki from '#lib/assets/logos/suzuki.svg';
-	import asahi from '#lib/assets/logos/asahi.svg';
-
-	/**
-	 * Each logo's file, its width over its height (from its viewBox) and how
-	 * tall it sits on the card. Heights are set by eye so the marks look the
-	 * same size: a square bullseye needs more height than a long wordmark.
-	 */
-	const LOGOS: Record<BrandLogo, { src: string; ratio: number; h: string }> = {
-		kmart: { src: kmart, ratio: 593.9 / 180.5, h: '1.125rem' },
-		target: { src: target, ratio: 55.8 / 55.5, h: '1rem' },
-		suzuki: { src: suzuki, ratio: 144 / 28, h: '0.9375rem' },
-		asahi: { src: asahi, ratio: 251.354 / 97.977, h: '1.375rem' }
-	};
+	import { CASE_STUDIES, caseStudyPrompt } from '#lib/content.js';
+	import { LOGOS, logoStyle } from '#lib/logos.js';
 
 	/**
 	 * Where each card sits in the hand. The middle of the fan is zero; cards
@@ -53,16 +38,6 @@
 		const inset = parseFloat(getComputedStyle(deck).paddingLeft) || 0;
 		deck.scrollTo({ left: card.offsetLeft - inset, behavior: still.current ? 'auto' : 'smooth' });
 	});
-
-	/**
-	 * A logo's size, and for the masked ones its file. The URL is quoted:
-	 * small SVGs are inlined as data URLs, which break bare inside url().
-	 */
-	function logoStyle(key: BrandLogo, mask: boolean) {
-		const { src, ratio, h } = LOGOS[key];
-		const size = `height: ${h}; width: calc(${h} * ${ratio});`;
-		return mask ? `${size} --logo: url("${src}");` : size;
-	}
 </script>
 
 <!--
