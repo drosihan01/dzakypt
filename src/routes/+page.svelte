@@ -4,6 +4,7 @@
 	import FollowUps from '#lib/components/FollowUps.svelte';
 	import MessageItem from '#lib/components/MessageItem.svelte';
 	import PromptList from '#lib/components/PromptList.svelte';
+	import CaseDeck from '#lib/components/CaseDeck.svelte';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
 	import { PROFILE } from '#lib/content.js';
@@ -318,6 +319,7 @@
 							<h2 id="welcome-heading">{PROFILE.greeting}</h2>
 							{#if narrow.current}
 								<PromptList />
+								<CaseDeck />
 							{/if}
 						</section>
 					{:else}
@@ -371,6 +373,7 @@
 					<!-- Narrow screens show the suggestions under the greeting instead. -->
 					{#if chat.isEmpty && !narrow.current}
 						<PromptList />
+						<CaseDeck />
 					{/if}
 				</div>
 			</div>
