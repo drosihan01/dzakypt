@@ -173,10 +173,11 @@ export const RESUME: Resume = {
 			title: 'Product Designer',
 			org: 'Frog',
 			period: 'Mar 2023 – Mar 2025',
-			summary: 'Clients: Asahi, Suzuki, Star Casino, Western Power, Stockland.',
+			summary: 'Clients: Asahi, Maruti Suzuki, Star Casino, Western Power, Stockland.',
 			points: [
 				'Led the end-to-end experience for Aquinox, a connected hardware and software product for Asahi: 45% faster selection, 20% less product waste and 2x perceived value in concept testing.',
-				'Designed consumer and utility platforms at scale: Suzuki mobility (1M+ downloads), a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
+				"Owned FASTag tolling, parking and the dealer locator in the app for Maruti Suzuki, India's largest carmaker (1M+ downloads), plus NEXA's entire car configurator line.",
+				'Designed consumer and utility platforms at scale: a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
 				"Designed Stockland's shopping-centre websites."
 			]
 		},
@@ -443,6 +444,35 @@ The business bought in hard: rather than launching new store tools and platforms
 Next: record whether managers accept, change or reject each recommendation; replace pasted prompts with cards that trigger themselves; keep individual staff records out of conversations; and move from drafting changes to making them.`
 	},
 	{
+		// From Dzaky: part of a larger Frog squad; he owned FASTag, parking and
+		// the dealer locator in the app, and NEXA's whole configurator line.
+		// Dates, what was hard, any number past downloads and screens to come.
+		slug: 'maruti-suzuki',
+		draft: true,
+		name: 'Maruti Suzuki',
+		keywords: ['maruti', 'maruti suzuki', 'suzuki', 'nexa', 'fastag', 'india', 'configurator', 'car', 'parking', 'dealer'],
+		summary:
+			"Features for the Maruti Suzuki app, the companion app for India's largest carmaker with 1M+ downloads on Android, plus the whole car configurator line for NEXA, its premium range.",
+		org: 'Frog, for Maruti Suzuki',
+		client: 'Maruti Suzuki',
+		tagline: "India's largest carmaker: tolls, parking and dealers in the app, and NEXA's car configurator.",
+		role: 'Product designer, owning four features',
+		team: 'Part of a larger Frog squad',
+		impact: [{ value: '1M+', label: 'Android downloads' }],
+		problem: `Two pieces of work for India's largest carmaker.
+
+In the Maruti Suzuki app, I owned the features that follow the car out of the driveway: **FASTag**, India's electronic toll system, where a tag on the windscreen pays tolls automatically; **parking**; and the **dealership locator**.
+
+And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premium range and dealer network, where buyers build the car they want before they ever visit a showroom.`,
+		owned: [
+			'FASTag tolling in the Maruti Suzuki app',
+			'Parking',
+			'The dealership locator',
+			"NEXA's entire car configurator line"
+		],
+		decisions: []
+	},
+	{
 		slug: 'frontline-agents',
 		draft: true,
 		name: 'Agents for Retail Frontliners',
@@ -551,6 +581,68 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		}
 	},
 	{
+		// His own product. Facts from him (5,000+ daily players, the control
+		// tower) and from the live game and its privacy policy. How players
+		// find it and next-day return rates still to come, plus screens.
+		slug: 'summit',
+		draft: true,
+		name: 'Summit',
+		keywords: ['summit', 'summit.party', 'trivia', 'daily game', 'game', 'reddit', 'control tower'],
+		summary:
+			'A daily trivia climb I designed, built and run on my own, with 5,000+ daily players on the web and Reddit. Some right answers are secretly duds, and a control tower I built shows me every player, question and piece of feedback.',
+		org: 'Personal project',
+		tagline: 'A daily trivia climb with 5,000+ daily players. Name the answer, dodge the duds.',
+		role: 'Everything: game design, the build and running it day to day',
+		team: 'Solo',
+		period: '2026 – ongoing',
+		impact: [
+			{ value: '5,000+', label: 'Daily players' },
+			{ value: '2', label: 'Places to play: the web and Reddit' }
+		],
+		problem: `A daily game lives or dies on one thing: whether people come back tomorrow. That takes a puzzle that's quick to start, fair but not easy, and fresh every day.
+
+Running it alone adds a second problem. Someone has to write the questions, judge how hard they are, read every complaint and keep the whole thing healthy, and that someone is one person with a day job.`,
+		owned: [
+			'The game design: five camps, "Name a…" questions, duds and the clock',
+			'The build, on the web and on Reddit',
+			'The control tower: an observability dashboard for players, upcoming question banks, feedback and every metric',
+			'A question bank that groups itself by difficulty'
+		],
+		decisions: [
+			{
+				title: 'Some right answers are traps',
+				body: `Each camp asks a "Name a…" question, like "Name a season", where lots of answers are correct. But some correct answers are duds: for seasons, Summer and Winter make you slip. Name a safe one to climb, and race the clock all the way to the summit.
+
+**Payoff:** easy to start, since everyone can name a season, but never obvious. Every answer is a small bet.`
+			},
+			{
+				title: 'Feedback in one tap',
+				body: `After a climb, players can say what went wrong in a tap: the question was confusing, the duds felt unfair, my answer should have counted, it was too hard. All of it lands in the control tower.
+
+**Payoff:** I hear about a bad question the day it goes out, from the people who just played it.`
+			},
+			{
+				title: 'A control tower for a team of one',
+				body: `An observability dashboard for the whole game: who's playing, the question banks coming up, every piece of feedback and every metric behind it. Underneath, the question bank groups itself by difficulty, so upcoming days are lined up without hand-sorting.
+
+**Payoff:** one person can see the game's health at a glance and keep it fresh and fair without a team.`
+			},
+			{
+				title: 'Built to be shared',
+				body: `Every climb ends in a result worth posting, with "Can you reach the summit?" as the invite. And the game runs on Reddit as well as the web, where the community already is.
+
+**Payoff:** players bring the next players.`
+			},
+			{
+				title: 'Keep as little as possible',
+				body: `The game needs very little to run, so it keeps very little: the answers given, how far a climb got and whether the clock ended it. Hashed IP addresses are deleted after 48 hours.
+
+**Payoff:** nothing worth leaking, and nothing to explain away.`
+			}
+		],
+		outcome: `**5,000+ people play every day**, across the web and Reddit, and the control tower lets one person watch the players, the questions and the feedback without a team.`
+	},
+	{
 		// From Dzaky's project write-up. Kept public-safe on purpose: no internal
 		// links, warehouse table names, store numbers or exact sales figures.
 		// Percentages and rounded estimates are cleared by him. The ~$4M uses
@@ -631,68 +723,6 @@ Underneath that, four teams plan a range in four places. Merchandising works in 
 Modelled across all 368 apparel stores, that's about **52,000 store hours a year** back on the floor (roughly $2M) and around **$2M a year** in avoided markdowns: about **$4M a year** before counting a single extra sale.
 
 But it's one window over two days, so the next step is a matched comparison across a cluster of about 20 stores before anything goes to the full fleet.`
-	},
-	{
-		// His own product. Facts from him (5,000+ daily players, the control
-		// tower) and from the live game and its privacy policy. How players
-		// find it and next-day return rates still to come, plus screens.
-		slug: 'summit',
-		draft: true,
-		name: 'Summit',
-		keywords: ['summit', 'summit.party', 'trivia', 'daily game', 'game', 'reddit', 'control tower'],
-		summary:
-			'A daily trivia climb I designed, built and run on my own, with 5,000+ daily players on the web and Reddit. Some right answers are secretly duds, and a control tower I built shows me every player, question and piece of feedback.',
-		org: 'Personal project',
-		tagline: 'A daily trivia climb with 5,000+ daily players. Name the answer, dodge the duds.',
-		role: 'Everything: game design, the build and running it day to day',
-		team: 'Solo',
-		period: '2026 – ongoing',
-		impact: [
-			{ value: '5,000+', label: 'Daily players' },
-			{ value: '2', label: 'Places to play: the web and Reddit' }
-		],
-		problem: `A daily game lives or dies on one thing: whether people come back tomorrow. That takes a puzzle that's quick to start, fair but not easy, and fresh every day.
-
-Running it alone adds a second problem. Someone has to write the questions, judge how hard they are, read every complaint and keep the whole thing healthy, and that someone is one person with a day job.`,
-		owned: [
-			'The game design: five camps, "Name a…" questions, duds and the clock',
-			'The build, on the web and on Reddit',
-			'The control tower: an observability dashboard for players, upcoming question banks, feedback and every metric',
-			'A question bank that groups itself by difficulty'
-		],
-		decisions: [
-			{
-				title: 'Some right answers are traps',
-				body: `Each camp asks a "Name a…" question, like "Name a season", where lots of answers are correct. But some correct answers are duds: for seasons, Summer and Winter make you slip. Name a safe one to climb, and race the clock all the way to the summit.
-
-**Payoff:** easy to start, since everyone can name a season, but never obvious. Every answer is a small bet.`
-			},
-			{
-				title: 'Feedback in one tap',
-				body: `After a climb, players can say what went wrong in a tap: the question was confusing, the duds felt unfair, my answer should have counted, it was too hard. All of it lands in the control tower.
-
-**Payoff:** I hear about a bad question the day it goes out, from the people who just played it.`
-			},
-			{
-				title: 'A control tower for a team of one',
-				body: `An observability dashboard for the whole game: who's playing, the question banks coming up, every piece of feedback and every metric behind it. Underneath, the question bank groups itself by difficulty, so upcoming days are lined up without hand-sorting.
-
-**Payoff:** one person can see the game's health at a glance and keep it fresh and fair without a team.`
-			},
-			{
-				title: 'Built to be shared',
-				body: `Every climb ends in a result worth posting, with "Can you reach the summit?" as the invite. And the game runs on Reddit as well as the web, where the community already is.
-
-**Payoff:** players bring the next players.`
-			},
-			{
-				title: 'Keep as little as possible',
-				body: `The game needs very little to run, so it keeps very little: the answers given, how far a climb got and whether the clock ended it. Hashed IP addresses are deleted after 48 hours.
-
-**Payoff:** nothing worth leaking, and nothing to explain away.`
-			}
-		],
-		outcome: `**5,000+ people play every day**, across the web and Reddit, and the control tower lets one person watch the players, the questions and the feedback without a team.`
 	},
 	{
 		slug: 'aquinox',
@@ -873,7 +903,7 @@ Ask me about the work and I'll go deep.`;
 		],
 		// The Frog clients that did not get their own card still need somewhere
 		// to land, and 'frog' itself means the agency, not one project.
-		strongKeywords: ['suzuki', 'star casino', 'western power', 'stockland', 'frog'],
+		strongKeywords: ['star casino', 'western power', 'stockland', 'frog'],
 		reasoning: `Big-picture question. Show the cards and let them pick; every case study in full would never get read.`,
 		steps: [
 			{
@@ -893,7 +923,7 @@ Ask me about the work and I'll go deep.`;
 		// part they cannot: the work that never got a card of its own.
 		reply: `${countWord(CASE_STUDIES.length)} worth a look. Pick one and I'll walk you through it.
 
-Also from my time at Frog: Suzuki's mobility app (1M+ downloads), self-serve sign-up for Star Casino (50,000+ guests a year), outage reporting for Western Power (2.6M residents) and Stockland's shopping-centre sites.`
+Also from my time at Frog: self-serve sign-up for Star Casino (50,000+ guests a year), outage reporting for Western Power (2.6M residents) and Stockland's shopping-centre sites.`
 	},
 	{
 		id: 'skills',
@@ -1002,7 +1032,7 @@ This site's mine too: SvelteKit on Cloudflare.`
 
 - **End to end.** Strategy and research up front, interaction and UI through the middle, then working prototypes and close work with engineering until it's live. You're not hiring a hand-off.
 - **Prototypes in code.** Decisions get made on real data, and engineering gets the thing, not a description of it.
-- **Proven where it's hard.** An AI operating layer for Kmart store managers, valued at about $4M a year. A voice AI assistant live in 300+ Kmart stores. Two years at Frog on Asahi, Suzuki, Star Casino and Western Power.
+- **Proven where it's hard.** An AI operating layer for Kmart store managers, valued at about $4M a year. A voice AI assistant live in 300+ Kmart stores. Two years at Frog on Asahi, Maruti Suzuki, Star Casino and Western Power.
 
 Ask about Manager Assist, the voice assistant or Aquinox and I'll tell you what was actually hard about it.`
 	},

@@ -217,6 +217,11 @@
 		list-style: none;
 	}
 
+	/* A lone figure keeps a tile's width rather than stretching. */
+	.impact[data-n='1'] {
+		grid-template-columns: minmax(0, 14rem);
+	}
+
 	.impact[data-n='2'] {
 		grid-template-columns: repeat(2, 1fr);
 	}
