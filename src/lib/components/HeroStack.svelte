@@ -290,22 +290,25 @@
 		gap: 1rem;
 	}
 
+	/* The figure is the proof, so it is the biggest thing on the card after
+	   the headline, with what it measures sitting on its baseline. */
 	.stat {
 		display: flex;
 		align-items: baseline;
-		gap: 0.5rem;
+		gap: 0.625rem;
 		min-width: 0;
 	}
 
 	.value {
-		font-size: 1.375rem;
+		font-size: clamp(2.25rem, 1.6rem + 1.2vw, 2.875rem);
 		font-weight: 700;
-		letter-spacing: -0.02em;
-		line-height: 1;
+		letter-spacing: -0.03em;
+		line-height: 0.9;
 	}
 
 	.what {
-		font-size: 0.8125rem;
+		font-size: 1rem;
+		font-weight: 500;
 		opacity: 0.85;
 	}
 
@@ -432,6 +435,14 @@
 
 		.line {
 			font-size: 1.625rem;
+		}
+
+		.value {
+			font-size: 2.25rem;
+		}
+
+		.what {
+			font-size: 0.9375rem;
 		}
 
 		/* No room for the stat and the name side by side: stacked. */
