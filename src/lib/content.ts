@@ -496,7 +496,7 @@ Next: track whether managers accept, change or reject each suggestion; replace c
 		// the dealer locator in the app, and NEXA's whole configurator line.
 		// Dates, what was hard, any number past downloads and screens to come.
 		slug: 'maruti-suzuki',
-		headline: "designed for India's largest carmaker",
+		headline: 'designed for a car app with 1M+ downloads',
 		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', logos: ['suzuki'] },
 		draft: true,
 		name: 'Maruti Suzuki',
@@ -536,7 +536,7 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 	},
 	{
 		slug: 'frontline-agents',
-		headline: 'put voice AI in 300+ stores',
+		headline: 'gave 30,000 store staff an AI they can talk to',
 		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', logos: ['target', 'kmart'] },
 		draft: true,
 		name: 'Agents for Retail Frontliners',
