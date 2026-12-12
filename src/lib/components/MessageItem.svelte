@@ -60,7 +60,9 @@
 				{/if}
 
 				{#if message.artifact && message.done}
-					<Artifact artifact={message.artifact} />
+					<div class="wide">
+						<Artifact artifact={message.artifact} />
+					</div>
 				{/if}
 
 				{#if message.done}
@@ -140,6 +142,18 @@
 	.body {
 		min-width: 0;
 		flex: 1;
+	}
+
+	/* Cards break out of the reading column and run the width of the chat
+	   pane, less the column's own gutter, centred on the column. Text stays at
+	   reading width; a card can use the room. Capped so a very wide screen
+	   doesn't stretch a card past what reads as one thing. */
+	.wide {
+		--w: min(80rem, 100cqw - 2 * var(--gutter, 1rem));
+		width: var(--w);
+		margin-left: calc((100% - var(--w)) / 2);
+		/* Cards lay themselves out by the room they actually get. */
+		container: answer / inline-size;
 	}
 
 	.actions {

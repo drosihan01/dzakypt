@@ -5,7 +5,7 @@
 	const out = releaseIsOut();
 </script>
 
-<div class="panels">
+<div class="panels" style="--links: {PERSONAL.links.length}">
 	<section class="music" aria-labelledby="about-music">
 		<h3 id="about-music">Music</h3>
 
@@ -58,6 +58,19 @@
 		display: grid;
 		gap: 0.5rem;
 		margin-top: 0.875rem;
+	}
+
+	/* With room, side by side: the player on the left, the links stacked
+	   beside it and sharing its height. */
+	@container answer (min-width: 40rem) {
+		.panels {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			grid-auto-rows: 1fr;
+		}
+
+		.music {
+			grid-row: span var(--links);
+		}
 	}
 
 	.music {

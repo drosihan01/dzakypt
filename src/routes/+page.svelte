@@ -558,12 +558,15 @@
 		overflow-y: auto;
 	}
 
+	/* A size container, so cards in an answer can measure the whole pane and
+	   run wider than the text column (see .wide in MessageItem). */
 	.scroll {
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		padding-block: 1rem 0;
+		container-type: inline-size;
 	}
 
 	.stage.blank .scroll {
@@ -572,10 +575,11 @@
 	}
 
 	.column {
+		--gutter: 1rem;
 		width: 100%;
 		max-width: var(--measure);
 		margin-inline: auto;
-		padding-inline: 1rem;
+		padding-inline: var(--gutter);
 	}
 
 	.log {
@@ -672,7 +676,7 @@
 
 		/* 20px reading margin for the greeting and the transcript. */
 		.column {
-			padding-inline: 1.25rem;
+			--gutter: 1.25rem;
 		}
 
 		.welcome {
