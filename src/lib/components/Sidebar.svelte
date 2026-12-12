@@ -266,8 +266,8 @@
 
 	.brand :global(.signet) {
 		flex: none;
-		width: 1.125rem;
-		height: 1.125rem;
+		width: 0.875rem;
+		height: 0.875rem;
 	}
 
 	.brand:hover {

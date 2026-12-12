@@ -97,7 +97,7 @@
 		</p>
 	</header>
 
-	<CaseBody {study} level={page ? 2 : 4} />
+	<CaseBody {study} level={page ? 2 : 4} anchors={page} />
 
 	<!-- The end, marked the way a magazine closes a piece. -->
 	<div class="end" aria-hidden="true"><Signet class="signet" /></div>

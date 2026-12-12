@@ -1,3 +1,21 @@
+<script lang="ts" module>
+	import type { CaseStudy as Study } from '#lib/content.js';
+
+	/**
+	 * The sections a study's write-up has, in order, with the anchor each
+	 * gets on its own page: what the page's contents list jumps between.
+	 * Mirrors the conditions in the markup below.
+	 */
+	export function caseSections(study: Study) {
+		return [
+			{ id: 'problem', label: 'The problem' },
+			...(study.owned.length ? [{ id: 'owned', label: 'What I owned' }] : []),
+			...(study.decisions.length ? [{ id: 'decisions', label: 'Key decisions' }] : []),
+			...(study.outcome ? [{ id: 'outcome', label: 'Outcome' }] : [])
+		];
+	}
+</script>
+
 <script lang="ts">
 	import Divider from './Divider.svelte';
 	import Markdown from './Markdown.svelte';
@@ -6,8 +24,12 @@
 	let {
 		study,
 		/** Heading level to start at, so sections nest under the study's title. */
-		level = 4
-	}: { study: CaseStudy; level?: number } = $props();
+		level = 4,
+		/** On the study's own page, sections carry ids to jump to. In the
+		    chat they don't, since a study can be there more than once. */
+		anchors = false
+	}: { study: CaseStudy; level?: number; anchors?: boolean } = $props();
+	const anchor = (id: string) => (anchors ? id : undefined);
 	/** One level under the section headings, for each decision's title. */
 	const sublevel = $derived(Math.min(level + 1, 6));
 	/** "01", "02"…: the calls read as a numbered run, the way an essay's parts do. */
@@ -93,14 +115,14 @@
 	</dl>
 
 	<Divider />
-	<section>
+	<section id={anchor('problem')}>
 		<svelte:element this={`h${level}`} class="sub">The problem</svelte:element>
 		<div class="prose"><Markdown text={study.problem} /></div>
 	</section>
 
 	{#if study.owned.length}
 		<Divider />
-		<section>
+		<section id={anchor('owned')}>
 			<svelte:element this={`h${level}`} class="sub">What I owned</svelte:element>
 			<ul class="owned">
 				{#each study.owned as item (item)}
@@ -112,7 +134,7 @@
 
 	{#if study.decisions.length}
 		<Divider />
-		<section>
+		<section id={anchor('decisions')}>
 			<svelte:element this={`h${level}`} class="sub">Key decisions</svelte:element>
 			{#each study.decisions as decision, i (decision.title)}
 				<div class="decision">
@@ -142,7 +164,7 @@
 
 	{#if study.outcome || study.quotes?.length || study.note}
 		<Divider />
-		<section>
+		<section id={study.outcome ? anchor('outcome') : undefined}>
 			{#if study.outcome}
 				<svelte:element this={`h${level}`} class="sub">Outcome</svelte:element>
 				<div class="prose"><Markdown text={study.outcome} /></div>
