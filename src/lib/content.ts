@@ -341,6 +341,11 @@ export interface CaseStudy {
 	 */
 	draft?: boolean;
 	/**
+	 * Kept here but off the site entirely: not listed, not matched, and not
+	 * something the live agent can read. For a study waiting on its screens.
+	 */
+	hidden?: boolean;
+	/**
 	 * Finishes "Dzaky is a product designer that has …" on the case study's
 	 * card on the home screen. Keep it short, and to facts the case study
 	 * states.
@@ -364,7 +369,7 @@ export interface CaseStudy {
 
 export type BrandLogo = 'kmart' | 'target' | 'suzuki' | 'asahi';
 
-export const CASE_STUDIES: CaseStudy[] = [
+const ALL_CASE_STUDIES: CaseStudy[] = [
 	// ---------------------------------------------------------------------
 	// Every number, date, role and client here is real, drawn from Dzaky's own
 	// case study and resume. Structured the way design hiring managers at big
@@ -625,8 +630,10 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		// tower) and from the live game and its privacy policy. How players
 		// find it and next-day return rates still to come, plus screens.
 		slug: 'summit',
-		// Off the home-screen cards until there are control tower screens to
-		// show. To bring it back: headline: 'made a game with 5,000+ daily players',
+		// Off the site until there are control tower screens to show. To bring
+		// it back, drop `hidden` (its card line was 'made a game with 5,000+
+		// daily players').
+		hidden: true,
 		brand: { label: 'Summit', bg: '#141F38', fg: '#F5ECD9' },
 		draft: true,
 		name: 'Summit',
@@ -812,6 +819,9 @@ But it's one window over two days, so the next step is a matched comparison acro
 		]
 	}
 ];
+
+/** The case studies on the site: everything but the hidden ones. */
+export const CASE_STUDIES = ALL_CASE_STUDIES.filter((study) => !study.hidden);
 
 export interface Topic {
 	id: string;
