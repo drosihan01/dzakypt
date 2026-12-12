@@ -12,8 +12,8 @@
 	let index = $state(0);
 	/** Pointing at or focused on the card: hold still while it's read. */
 	let paused = $state(false);
-	/** Been all the way round once, or the visitor picked one: stay put. */
-	let stopped = $state(false);
+	/** Cards dealt on their own since the visitor last picked one. */
+	let turns = $state(0);
 
 	let stack = $state<HTMLDivElement>();
 	const still = new MediaQuery('prefers-reduced-motion: reduce');
@@ -25,19 +25,19 @@
 	 * up from there, and the vial and the timing can never disagree. With
 	 * reduced motion there is no drain, so nothing moves on its own.
 	 */
-	const playing = $derived(!stopped && !still.current);
+	// One lap of the stack, back to where it started, then it rests: a card
+	// that never stops changing is hard to read and harder to ignore. Picking
+	// a card starts a fresh lap from there.
+	const playing = $derived(turns < n && !still.current);
 
 	function advance(i: number) {
 		if (i !== index || !playing) return;
-		const next = (index + 1) % n;
-		// One time round, back to the flagship, then it rests: a card that
-		// never stops changing is hard to read and harder to ignore.
-		if (next === 0) stopped = true;
-		index = next;
+		index = (index + 1) % n;
+		turns += 1;
 	}
 
 	/**
-	 * Bring a card to the top and stop the auto-play. Every card carries its
+	 * Bring a card to the top; its vial starts draining from full. Every card carries its
 	 * own controls, so the one just used goes to the back with its card;
 	 * focus follows to the same control on the card that comes forward, or a
 	 * keyboard visitor would be dropped back at the top of the page.
@@ -47,7 +47,7 @@
 			'[data-control]'
 		)?.dataset.control;
 		index = i;
-		stopped = true;
+		turns = 0;
 		if (!control) return;
 		await tick();
 		stack?.querySelector<HTMLElement>(`.card[data-depth='0'] [data-control='${control}']`)?.focus();
