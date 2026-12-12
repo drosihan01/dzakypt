@@ -1,6 +1,22 @@
 <script lang="ts">
 	import { chat } from '#lib/chat.svelte.js';
-	import { CASE_STUDIES, caseStudyPrompt } from '#lib/content.js';
+	import { CASE_STUDIES, caseStudyPrompt, type BrandLogo } from '#lib/content.js';
+	import kmart from '#lib/assets/logos/kmart.svg';
+	import target from '#lib/assets/logos/target.svg';
+	import suzuki from '#lib/assets/logos/suzuki.svg';
+	import asahi from '#lib/assets/logos/asahi.svg';
+
+	/**
+	 * Each logo's file, its width over its height (from its viewBox) and how
+	 * tall it sits on the card. Heights are set by eye so the marks look the
+	 * same size: a square bullseye needs more height than a long wordmark.
+	 */
+	const LOGOS: Record<BrandLogo, { src: string; ratio: number; h: string }> = {
+		kmart: { src: kmart, ratio: 593.9 / 180.5, h: '1.125rem' },
+		target: { src: target, ratio: 55.8 / 55.5, h: '1rem' },
+		suzuki: { src: suzuki, ratio: 144 / 28, h: '0.9375rem' },
+		asahi: { src: asahi, ratio: 251.354 / 97.977, h: '1.375rem' }
+	};
 
 	/**
 	 * Where each card sits in the hand. The middle of the fan is zero; cards
@@ -17,6 +33,16 @@
 	}
 
 	const number = (i: number) => String(i + 1).padStart(2, '0');
+
+	/**
+	 * A logo's size, and for the masked ones its file. The URL is quoted:
+	 * small SVGs are inlined as data URLs, which break bare inside url().
+	 */
+	function logoStyle(key: BrandLogo, mask: boolean) {
+		const { src, ratio, h } = LOGOS[key];
+		const size = `height: ${h}; width: calc(${h} * ${ratio});`;
+		return mask ? `${size} --logo: url("${src}");` : size;
+	}
 </script>
 
 <!--
@@ -45,7 +71,27 @@
 					<!-- Name first in the reading order, so a screen reader hears
 					     what the card is before its figure. Laid out at the foot. -->
 					<span class="name">{study.name}</span>
-					<span class="top"><span class="no" aria-hidden="true">{number(i)}</span>{brand.label}</span>
+					<span class="top">
+						<span class="no" aria-hidden="true">{number(i)}</span>
+						{#if 'logos' in brand && brand.logos?.length}
+							<!-- The label is still what a screen reader hears; the
+							     logos are only how it looks. Pale cards keep the
+							     brand's own colours, the rest draw the logo in the
+							     card's ink through a mask. -->
+							<span class="sr-only">{brand.label}</span>
+							<span class="logos" aria-hidden="true">
+								{#each brand.logos as key (key)}
+									{#if brand.logoColour}
+										<img src={LOGOS[key].src} alt="" style={logoStyle(key, false)} />
+									{:else}
+										<span class="mark" style={logoStyle(key, true)}></span>
+									{/if}
+								{/each}
+							</span>
+						{:else}
+							{brand.label}
+						{/if}
+					</span>
 					{#if stat}
 						<span class="stat">
 							<span class="value">{stat.value}</span>
@@ -159,6 +205,25 @@
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
+	}
+
+	.logos {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		/* Optically on the number's baseline rather than its box. */
+		margin-top: -0.125rem;
+	}
+
+	.logos img,
+	.mark {
+		display: block;
+		flex: none;
+	}
+
+	.mark {
+		background: currentColor;
+		mask: var(--logo) center / contain no-repeat;
 	}
 
 	.no {

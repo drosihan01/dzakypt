@@ -147,7 +147,7 @@ export const RESUME: Resume = {
 	experience: [
 		{
 			title: 'Senior Product Designer',
-			org: 'Kmart Australia',
+			org: 'Kmart Group (Kmart and Target)',
 			period: 'Mar 2025 – Present',
 			points: [
 				'Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
@@ -345,8 +345,19 @@ export interface CaseStudy {
 	 * thumbnail. `label` is the short name on the card, `fg` must read on
 	 * `bg` at 4.5:1, and `accent` is the small flourish (the card number).
 	 */
-	brand?: { label: string; bg: string; fg: string; accent: string };
+	brand?: {
+		label: string;
+		bg: string;
+		fg: string;
+		accent: string;
+		/** Logos shown in place of the label, drawn in `fg` unless `logoColour`. */
+		logos?: BrandLogo[];
+		/** Keep the logos' own colours: only on pale cards, where they read. */
+		logoColour?: boolean;
+	};
 }
+
+export type BrandLogo = 'kmart' | 'target' | 'suzuki' | 'asahi';
 
 export const CASE_STUDIES: CaseStudy[] = [
 	// ---------------------------------------------------------------------
@@ -365,7 +376,7 @@ export const CASE_STUDIES: CaseStudy[] = [
 		// his architecture and data mapping. A draft until there are screens of the Control
 		// Centre, the drawer and the trigger cards.
 		slug: 'manager-assist',
-		brand: { label: 'Kmart', bg: '#E4002B', fg: '#FFFFFF', accent: '#FFD1D9' },
+		brand: { label: 'Kmart and Target', bg: '#E4002B', fg: '#FFFFFF', accent: '#FFD1D9', logos: ['kmart', 'target'] },
 		draft: true,
 		name: 'Manager Assist',
 		keywords: [
@@ -385,9 +396,9 @@ export const CASE_STUDIES: CaseStudy[] = [
 			'roster'
 		],
 		summary:
-			"An AI operating layer for Kmart's store managers. It pulls a dozen systems into one morning view, flags what needs attention, and drafts the fix for the manager to approve. In a three-store pilot, 98% of its answers were grounded in real data.",
-		org: 'Kmart',
-		client: 'Kmart Australia',
+			"An AI operating layer for store managers at Kmart and Target. It pulls a dozen systems into one morning view, flags what needs attention, and drafts the fix for the manager to approve. In a three-store pilot, 98% of its answers were grounded in real data.",
+		org: 'Kmart and Target',
+		client: 'Kmart Group (Kmart and Target)',
 		tagline: 'One morning view across a dozen systems, with the next move already drafted.',
 		role: 'Product lead and builder: product, design, system architecture and the build',
 		team: 'Solo for the first cycle. A backend engineer joined for the second, extending the data aggregation on top of my architecture',
@@ -455,7 +466,7 @@ Next: record whether managers accept, change or reject each recommendation; repl
 		// the dealer locator in the app, and NEXA's whole configurator line.
 		// Dates, what was hard, any number past downloads and screens to come.
 		slug: 'maruti-suzuki',
-		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', accent: '#9DB7FF' },
+		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', accent: '#9DB7FF', logos: ['suzuki'] },
 		draft: true,
 		name: 'Maruti Suzuki',
 		keywords: ['maruti', 'maruti suzuki', 'suzuki', 'nexa', 'fastag', 'india', 'configurator', 'car', 'parking', 'dealer'],
@@ -482,7 +493,7 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 	},
 	{
 		slug: 'frontline-agents',
-		brand: { label: 'Kmart', bg: '#141414', fg: '#FFFFFF', accent: '#E4002B' },
+		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', accent: '#E4002B', logos: ['kmart', 'target'] },
 		draft: true,
 		name: 'Agents for Retail Frontliners',
 		keywords: [
@@ -501,11 +512,11 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 		],
 		summary:
 			'A voice-first AI assistant that gives store teams instant, sourced answers mid-task. Live across 300+ stores and 30,000 team members.',
-		org: 'Kmart',
+		org: 'Kmart and Target',
 		tagline: 'Voice-first AI that gives store teams sourced answers mid-task.',
 		role: 'Design engineer',
 		team: 'With a backend engineer and a PM',
-		client: 'Kmart Australia',
+		client: 'Kmart Group (Kmart and Target)',
 		period: 'Jul – Dec 2025',
 		impact: [
 			{ value: '300+', label: 'Stores live' },
@@ -662,7 +673,14 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		// Victor (backend engineer) built. Still a draft until
 		// there are screens of the wall builder and the task cards.
 		slug: 'evm-studio',
-		brand: { label: 'Kmart', bg: '#F3EEE6', fg: '#1A1A1A', accent: '#E4002B' },
+		brand: {
+			label: 'Kmart and Target',
+			bg: '#F3EEE6',
+			fg: '#1A1A1A',
+			accent: '#E4002B',
+			logos: ['kmart', 'target'],
+			logoColour: true
+		},
 		draft: true,
 		name: 'EVM Studio',
 		keywords: [
@@ -682,8 +700,8 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		],
 		summary:
 			"Turns head office's visual merchandising plans into windows each store can actually set, rebuilt every morning around that store's live stock. In the pilot, stand-ins drove 85% of the window's revenue, and it sold units 39% faster than the original plan was modelled to.",
-		org: 'Kmart',
-		client: 'Kmart Australia',
+		org: 'Kmart and Target',
+		client: 'Kmart Group (Kmart and Target)',
 		tagline: "Head office's window plans, rebuilt every morning around each store's real stock.",
 		role: 'Product lead and builder: product, design and the build',
 		team: 'Solo, with a backend engineer on the geofencing aggregation',
@@ -737,7 +755,7 @@ But it's one window over two days, so the next step is a matched comparison acro
 	},
 	{
 		slug: 'aquinox',
-		brand: { label: 'Asahi', bg: '#D3D7DC', fg: '#0B2A5B', accent: '#C8102E' },
+		brand: { label: 'Asahi', bg: '#D3D7DC', fg: '#0B2A5B', accent: '#C8102E', logos: ['asahi'], logoColour: true },
 		draft: true,
 		name: 'Aquinox',
 		keywords: ['aquinox', 'asahi', 'connected', 'hardware', 'device'],
@@ -1044,7 +1062,7 @@ This site's mine too: SvelteKit on Cloudflare.`
 
 - **End to end.** Strategy and research up front, interaction and UI through the middle, then working prototypes and close work with engineering until it's live. You're not hiring a hand-off.
 - **Prototypes in code.** Decisions get made on real data, and engineering gets the thing, not a description of it.
-- **Proven where it's hard.** An AI operating layer for Kmart store managers, valued at about $4M a year. A voice AI assistant live in 300+ Kmart stores. Two years at Frog on Asahi, Maruti Suzuki, Star Casino and Western Power.
+- **Proven where it's hard.** An AI operating layer for Kmart and Target store managers, valued at about $4M a year. A voice AI assistant live in 300+ Kmart stores. Two years at Frog on Asahi, Maruti Suzuki, Star Casino and Western Power.
 
 Ask about Manager Assist, the voice assistant or Aquinox and I'll tell you what was actually hard about it.`
 	},
