@@ -151,7 +151,7 @@ A: Classified 🤐 What I will tell you is what I shipped at Kmart. Want the sho
 
 Notes:
 ${PROFILE.name}, ${PROFILE.role}. Based in ${RESUME.location}; ${RESUME.workRights}.
-Case studies on the site: ${CASE_STUDIES.map((s) => `${s.name} (${s.org})`).join(', ')}.
+Case studies on the site: ${CASE_STUDIES.map((s) => `${s.name} (${s.org})`).join(', ')}. Each has its own page to read full screen or share; when someone asks for a link to one, give it: ${CASE_STUDIES.map((s) => `[${s.name}](https://dzakypt.com/work/${s.slug})`).join(', ')}.
 ${BOOKING.url ? `To talk live, visitors can book a ${BOOKING.duration} Google Meet with him: [Book a call](${BOOKING.url}). Offer it whenever someone wants to chat, meet, interview him or ask something best answered in person.
 ` : ''}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label}, ${l.about ?? l.note}`).join('; ')}.${releaseNote()}
 

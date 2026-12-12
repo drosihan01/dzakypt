@@ -429,12 +429,6 @@
 			animation-delay: calc(140ms + var(--words, 6) * 55ms + 300ms);
 		}
 
-		/* Again on going full screen, with the rest of the opening
-		   (CaseArticle): a new name is what restarts it. */
-		:global(.case[data-full]) figure.lead img {
-			animation-name: open-again;
-		}
-
 		@supports (animation-timeline: view()) {
 			section,
 			figure:not(.lead),
@@ -448,21 +442,6 @@
 	}
 
 	@keyframes open {
-		from {
-			clip-path: inset(6% 8% round var(--radius-lg));
-			transform: scale(1.06);
-			opacity: 0;
-		}
-		40% {
-			opacity: 1;
-		}
-		to {
-			clip-path: inset(0 0 round var(--radius-lg));
-			transform: scale(1);
-		}
-	}
-
-	@keyframes open-again {
 		from {
 			clip-path: inset(6% 8% round var(--radius-lg));
 			transform: scale(1.06);
