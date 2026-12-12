@@ -345,6 +345,12 @@ export interface CaseStudy {
 	 * thumbnail. `label` is the short name on the card, `fg` must read on
 	 * `bg` at 4.5:1, and `accent` is the small flourish (the card number).
 	 */
+	/**
+	 * Finishes "Dzaky has …" in the home screen's heading, which cycles
+	 * through the case studies while their cards rise out of the hand below.
+	 * Keep it to one line on a laptop, and to facts the case study states.
+	 */
+	headline?: string;
 	brand?: {
 		label: string;
 		bg: string;
@@ -376,6 +382,7 @@ export const CASE_STUDIES: CaseStudy[] = [
 		// his architecture and data mapping. A draft until there are screens of the Control
 		// Centre, the drawer and the trigger cards.
 		slug: 'manager-assist',
+		headline: 'built AI worth ~$4M a year',
 		brand: { label: 'Kmart and Target', bg: '#E4002B', fg: '#FFFFFF', accent: '#FFD1D9', logos: ['kmart', 'target'] },
 		draft: true,
 		name: 'Manager Assist',
@@ -466,6 +473,7 @@ Next: record whether managers accept, change or reject each recommendation; repl
 		// the dealer locator in the app, and NEXA's whole configurator line.
 		// Dates, what was hard, any number past downloads and screens to come.
 		slug: 'maruti-suzuki',
+		headline: "designed for India's largest carmaker",
 		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', accent: '#9DB7FF', logos: ['suzuki'] },
 		draft: true,
 		name: 'Maruti Suzuki',
@@ -493,6 +501,7 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 	},
 	{
 		slug: 'frontline-agents',
+		headline: 'put voice AI in 300+ stores',
 		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', accent: '#E4002B', logos: ['kmart', 'target'] },
 		draft: true,
 		name: 'Agents for Retail Frontliners',
@@ -605,6 +614,7 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		// tower) and from the live game and its privacy policy. How players
 		// find it and next-day return rates still to come, plus screens.
 		slug: 'summit',
+		headline: 'made a game with 5,000+ daily players',
 		brand: { label: 'Summit', bg: '#141F38', fg: '#F5ECD9', accent: '#E8603C' },
 		draft: true,
 		name: 'Summit',
@@ -673,6 +683,7 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		// Victor (backend engineer) built. Still a draft until
 		// there are screens of the wall builder and the task cards.
 		slug: 'evm-studio',
+		headline: "made store windows sell what's in stock",
 		brand: {
 			label: 'Kmart and Target',
 			bg: '#F3EEE6',
@@ -755,6 +766,7 @@ But it's one window over two days, so the next step is a matched comparison acro
 	},
 	{
 		slug: 'aquinox',
+		headline: 'designed a connected device for Asahi',
 		brand: { label: 'Asahi', bg: '#D3D7DC', fg: '#0B2A5B', accent: '#C8102E', logos: ['asahi'], logoColour: true },
 		draft: true,
 		name: 'Aquinox',

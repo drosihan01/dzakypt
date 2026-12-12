@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { MediaQuery } from 'svelte/reactivity';
 	import { chat } from '#lib/chat.svelte.js';
+	import { spotlight } from '#lib/spotlight.svelte.js';
 	import { CASE_STUDIES, caseStudyPrompt, type BrandLogo } from '#lib/content.js';
 	import kmart from '#lib/assets/logos/kmart.svg';
 	import target from '#lib/assets/logos/target.svg';
@@ -35,6 +37,24 @@
 	const number = (i: number) => String(i + 1).padStart(2, '0');
 
 	/**
+	 * On a phone the hand is a row you swipe, so the card the heading names
+	 * can be off-screen: the row glides to it. Only while the heading is
+	 * cycling on its own; once a visitor touches the row it is theirs.
+	 */
+	let deck = $state<HTMLUListElement>();
+	const narrow = new MediaQuery('max-width: 52rem');
+	const still = new MediaQuery('prefers-reduced-motion: reduce');
+
+	$effect(() => {
+		const slug = spotlight.slug;
+		if (!deck || !narrow.current || spotlight.held || spotlight.stopped) return;
+		const card = deck.querySelector<HTMLElement>(`[data-slug="${slug}"]`);
+		if (!card) return;
+		const inset = parseFloat(getComputedStyle(deck).paddingLeft) || 0;
+		deck.scrollTo({ left: card.offsetLeft - inset, behavior: still.current ? 'auto' : 'smooth' });
+	});
+
+	/**
 	 * A logo's size, and for the masked ones its file. The URL is quoted:
 	 * small SVGs are inlined as data URLs, which break bare inside url().
 	 */
@@ -55,9 +75,17 @@
 	Buttons, not links: there is no page to go to, the answer comes here.
 -->
 <section class="hand" aria-labelledby="hand-label">
-	<p class="hint" id="hand-label">Pick a card, any card</p>
+	<!-- The heading above already points at the cards, so this only names
+	     the list for screen readers. -->
+	<p class="sr-only" id="hand-label">Case studies: pick a card, any card</p>
 
-	<ul class="deck" style="--gaps: {n - 1};">
+	<ul
+		class="deck"
+		style="--gaps: {n - 1};"
+		bind:this={deck}
+		onpointerdown={() => spotlight.stop()}
+		onwheel={() => spotlight.stop()}
+	>
 		{#each CASE_STUDIES as study, i (study.slug)}
 			{@const brand = study.brand ?? {
 				label: study.org,
@@ -66,7 +94,17 @@
 				accent: 'var(--accent-text)'
 			}}
 			{@const stat = study.impact?.[0]}
-			<li style="{place(i)} --bg: {brand.bg}; --fg: {brand.fg}; --flourish: {brand.accent};">
+			<!-- The card the heading is talking about rises a little; pointing at
+			     a card makes the heading talk about it instead. -->
+			<li
+				data-slug={study.slug}
+				class:spot={spotlight.slug === study.slug}
+				style="{place(i)} --bg: {brand.bg}; --fg: {brand.fg}; --flourish: {brand.accent};"
+				onpointerenter={() => spotlight.hold(study.slug)}
+				onpointerleave={() => spotlight.release()}
+				onfocusin={() => spotlight.hold(study.slug)}
+				onfocusout={() => spotlight.release()}
+			>
 				<button type="button" class="card" onclick={() => chat.send(caseStudyPrompt(study))}>
 					<!-- Name first in the reading order, so a screen reader hears
 					     what the card is before its figure. Laid out at the foot. -->
@@ -106,16 +144,9 @@
 
 <style>
 	.hand {
-		margin-top: 1.75rem;
+		margin-top: 0.75rem;
 	}
 
-	.hint {
-		margin: 0 0 0.25rem;
-		font-family: var(--font-display);
-		font-size: 1rem;
-		text-align: center;
-		color: var(--text-muted);
-	}
 
 	.deck {
 		/* Cards step apart by as much as the column allows, up to the point
@@ -155,6 +186,12 @@
 			opacity: 0;
 			transform: translate(0, 4rem) rotate(0deg);
 		}
+	}
+
+	/* Named in the heading: nudged up, enough to find it in the hand. It stays
+	   in its place in the stack, so it never covers its neighbour's figure. */
+	li.spot {
+		transform: translate(calc(var(--o) * var(--step)), calc(var(--y) - 1rem)) rotate(calc(var(--r) * 0.4));
 	}
 
 	/* Drawn out of the hand: up, straight and on top. */
@@ -268,9 +305,6 @@
 			margin-top: 1.5rem;
 		}
 
-		.hint {
-			text-align: left;
-		}
 
 		.deck {
 			display: flex;
@@ -300,9 +334,10 @@
 			transform-origin: 50% 50%;
 		}
 
+		li.spot,
 		li:hover,
 		li:focus-within {
-			transform: rotate(0deg) translateY(-0.25rem);
+			transform: rotate(0deg) translateY(-0.375rem);
 		}
 
 		.card {

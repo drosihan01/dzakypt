@@ -3,12 +3,10 @@
 	import Composer from '#lib/components/Composer.svelte';
 	import FollowUps from '#lib/components/FollowUps.svelte';
 	import MessageItem from '#lib/components/MessageItem.svelte';
-	import PromptList from '#lib/components/PromptList.svelte';
 	import CaseDeck from '#lib/components/CaseDeck.svelte';
+	import Headline from '#lib/components/Headline.svelte';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
-	import { PROFILE } from '#lib/content.js';
-	import { MediaQuery } from 'svelte/reactivity';
 	import { fade } from 'svelte/transition';
 
 	const RAIL_KEY = 'dzakypt:rail';
@@ -77,10 +75,6 @@
 			bottom: chat.isEmpty ? 0 : (dock?.offsetHeight ?? 0)
 		};
 	}
-
-	/* On a phone the suggestions sit with the greeting in the middle of the
-	   screen; wider, they hang under the composer. Same breakpoint as the CSS. */
-	const narrow = new MediaQuery('max-width: 52rem');
 
 	$effect(() => {
 		chat.restore();
@@ -316,11 +310,10 @@
 				<div class="column">
 					{#if chat.isEmpty}
 						<section class="welcome" aria-labelledby="welcome-heading">
-							<h2 id="welcome-heading">{PROFILE.greeting}</h2>
-							{#if narrow.current}
-								<PromptList />
-								<CaseDeck />
-							{/if}
+							<Headline id="welcome-heading" />
+							<!-- The hand sits right under the heading, which is always
+							     talking about one of its cards. -->
+							<CaseDeck />
 						</section>
 					{:else}
 						<!--
@@ -364,16 +357,9 @@
 
 					<Composer />
 
-					<!-- Once there are answers to doubt. On the empty screen the
-					     suggestions sit here instead. -->
+					<!-- Once there are answers to doubt. -->
 					{#if !chat.isEmpty}
 						<p class="caveat">AI can make mistakes. Check anything important with Dzaky.</p>
-					{/if}
-
-					<!-- Narrow screens show the suggestions under the greeting instead. -->
-					{#if chat.isEmpty && !narrow.current}
-						<PromptList />
-						<CaseDeck />
 					{/if}
 				</div>
 			</div>
@@ -561,13 +547,16 @@
 		min-height: 0;
 	}
 
-	/* Empty state: greeting and composer sit together in the middle, the way
-	   Claude, ChatGPT and Grok all open — but nudged above the true centre.
-	   Optical centre sits higher than geometric centre, and the prompt list
-	   hanging below the composer weights the group downward. */
+	/* Empty state: heading, hand of cards and composer sit together in the
+	   middle, the way Claude, ChatGPT and Grok all open — but nudged above the
+	   true centre, where the eye puts it. */
 	.stage.blank {
-		justify-content: center;
+		justify-content: safe center;
 		padding-bottom: 6vh;
+		/* Heading, hand of cards and composer can outgrow a short
+		   laptop screen: then the whole group scrolls rather than squashing
+		   the hand down onto the composer. `safe` keeps the top reachable. */
+		overflow-y: auto;
 	}
 
 	.scroll {
@@ -579,7 +568,7 @@
 	}
 
 	.stage.blank .scroll {
-		flex: 0 1 auto;
+		flex: none;
 		overflow: visible;
 	}
 
@@ -619,7 +608,7 @@
 	   that suited the old sans pinches it. `pretty` keeps the last line off an
 	   orphan; `balance` was actively worse, evening the lines by breaking the
 	   compound noun. */
-	.welcome h2 {
+	.welcome :global(h2) {
 		max-width: 46rem;
 		margin: 0 auto;
 		text-align: center;
@@ -633,7 +622,7 @@
 		font-family: var(--font-display);
 		/* The whole line is a name and a title now, so it runs smaller than
 		   the old two-word invitation to stay on one line on a laptop. */
-		font-size: clamp(2rem, 1.25rem + 1.6vw, 2.5rem);
+		font-size: clamp(1.625rem, 1rem + 1.1vw, 2rem);
 		font-weight: 400;
 		line-height: 1.15;
 		/* On a phone it takes two lines; balanced, they come out even. */
@@ -688,14 +677,11 @@
 
 		/* Full width of the column rather than the composer's inset: on a
 		   phone this is the whole screen's headline. */
-		.welcome h2 {
+		.welcome :global(h2) {
 			padding-inline: 0;
-			font-size: 2rem;
+			font-size: 1.75rem;
 		}
 
-		.welcome :global(.prompts) {
-			margin-top: 1.25rem;
-		}
 
 		/* Docked: a 12px gutter each side and 8px off the floor, or the home
 		   indicator's inset where there is one. The composer's pill is slimmer
