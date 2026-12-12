@@ -42,7 +42,7 @@
 
 <!--
 	The case studies as a stack of cards, one on top in its brand colour with
-	what Dzaky has done on it, the next two peeking out behind. It deals
+	what Dzaky has done on it ("Dzaky is a product designer that has…"), the next two peeking out behind. It deals
 	through the stack once on its own; the pills underneath pick a card, and
 	the card on top opens its case study, in the conversation, from the
 	prepared answers.
@@ -96,7 +96,7 @@
 				</span>
 
 				<span class="line">
-					<span class="lead">Dzaky has</span>
+					<span class="lead">Dzaky is a product designer that has</span>
 					<span class="headline">{study.headline}</span>
 				</span>
 
