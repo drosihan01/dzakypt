@@ -4,6 +4,7 @@
 	import MessageItem from '#lib/components/MessageItem.svelte';
 	import Headline from '#lib/components/Headline.svelte';
 	import PromptList from '#lib/components/PromptList.svelte';
+	import ComposerRing from '#lib/components/ComposerRing.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
@@ -378,7 +379,9 @@
 						</button>
 					{/if}
 
-					<Composer />
+					<!-- On the home screen a ring round the composer times the
+					     heading and the suggestions. -->
+					<ComposerRing on={chat.isEmpty}><Composer /></ComposerRing>
 
 					<!-- Once there are answers to doubt. On the empty screen the
 					     suggestions sit here instead. -->

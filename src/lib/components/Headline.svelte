@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { MediaQuery } from 'svelte/reactivity';
 	import { chat } from '#lib/chat.svelte.js';
+	import { rotation } from '#lib/rotation.svelte.js';
 	import { CASE_STUDIES, PROFILE, caseStudyPrompt, type CaseStudy } from '#lib/content.js';
 	import BrandMark from './BrandMark.svelte';
 
@@ -12,39 +12,36 @@
 	const studies = CASE_STUDIES.filter((study) => study.headline);
 	const n = studies.length;
 
-	/** How long a line holds, and the fade between one and the next. */
-	const HOLD_MS = 3800;
+	/** The fade between one line and the next. */
 	const SWAP_MS = 260;
 
-	let index = $state(0);
+	/** The line on show, which follows the home screen's clock (the ring). */
+	let index = $state(rotation.lap % n);
 	/** False while the impact line is fading out, before the next one fades in. */
 	let shown = $state(true);
-	/** Pointing at or tabbed onto the heading: hold the line that's on it. */
-	let hovered = $state(false);
-	let focused = $state(false);
 
 	const study = $derived(studies[index]);
-	const still = new MediaQuery('prefers-reduced-motion: reduce');
 
-	// Keeps cycling for as long as the page is open. Each change restarts the
-	// clock, so a line held under the pointer gets a full turn once it leaves.
+	// Each lap of the ring moves the heading on: fade out, swap, fade in.
 	$effect(() => {
-		void index;
-		if (hovered || focused || still.current || n < 2) return;
-		let swap: ReturnType<typeof setTimeout>;
-		const timer = setTimeout(() => {
-			shown = false;
-			swap = setTimeout(() => {
-				index = (index + 1) % n;
-				shown = true;
-			}, SWAP_MS);
-		}, HOLD_MS);
+		const next = rotation.lap % n;
+		if (next === index) return;
+		shown = false;
+		const swap = setTimeout(() => {
+			index = next;
+			shown = true;
+		}, SWAP_MS);
 		return () => {
-			clearTimeout(timer);
 			clearTimeout(swap);
 			// Teardown can land mid-fade. Don't leave the line invisible.
 			shown = true;
 		};
+	});
+
+	// Pointing at or tabbed onto the heading holds the clock.
+	$effect(() => () => {
+		rotation.hold('heading', false);
+		rotation.hold('heading-focus', false);
 	});
 
 	/** The last word rides with the info mark, so the mark never wraps alone. */
@@ -92,10 +89,10 @@
 <h2
 	{id}
 	class="headline"
-	onpointerenter={() => (hovered = true)}
-	onpointerleave={() => (hovered = false)}
-	onfocusin={() => (focused = true)}
-	onfocusout={() => (focused = false)}
+	onpointerenter={() => rotation.hold('heading', true)}
+	onpointerleave={() => rotation.hold('heading', false)}
+	onfocusin={() => rotation.hold('heading-focus', true)}
+	onfocusout={() => rotation.hold('heading-focus', false)}
 >
 	<span class="sr-only">{PROFILE.greeting}</span>
 	{#each studies as ghost (ghost.slug)}

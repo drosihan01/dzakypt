@@ -1,29 +1,18 @@
 <script lang="ts">
 	import { chat } from '#lib/chat.svelte.js';
 	import { PROMPT_BATCHES } from '#lib/content.js';
+	import { rotation } from '#lib/rotation.svelte.js';
 
-	/** How long a batch holds before the next one takes its place. */
-	const HOLD_MS = 7000;
 	/** The fade-out, which has to finish before the next batch starts falling. */
 	const EXIT_MS = 150;
 
-	let batch = $state(0);
+	const count = PROMPT_BATCHES.length;
+	/** The batch on show, which follows the home screen's clock (the ring). */
+	let batch = $state(rotation.lap % count);
 	/** False while a batch is on its way out, and before the first one arrives. */
 	let shown = $state(false);
-	/** True while a pointer or the keyboard is on the list. */
-	let held = $state(false);
-	/** True when the visitor has asked for less motion. */
-	let still = $state(false);
 
 	const prompts = $derived(PROMPT_BATCHES[batch] ?? []);
-
-	$effect(() => {
-		const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-		const read = () => (still = mq.matches);
-		read();
-		mq.addEventListener('change', read);
-		return () => mq.removeEventListener('change', read);
-	});
 
 	/* The opening cascade. The hidden state has to reach the screen before the
 	   class comes off, or the browser folds both into one frame and there is no
@@ -33,26 +22,28 @@
 		return () => cancelAnimationFrame(frame);
 	});
 
-	/* The rotation. Paused while anyone is pointing at or tabbing through the
-	   list — text that changes under a reader is the whole hazard WCAG 2.2.2 is
-	   about — and off altogether under reduced motion, where the swap would be
-	   an instant cut rather than a movement. */
+	/* The rotation: each lap of the ring round the composer brings the next
+	   batch. Pointing at or tabbing through the list holds the clock — text
+	   that changes under a reader is the whole hazard WCAG 2.2.2 is about —
+	   and under reduced motion the ring doesn't run, so nothing changes. */
 	$effect(() => {
-		if (PROMPT_BATCHES.length < 2 || held || still) return;
-		let swap: ReturnType<typeof setTimeout>;
-		const tick = setInterval(() => {
-			shown = false;
-			swap = setTimeout(() => {
-				batch = (batch + 1) % PROMPT_BATCHES.length;
-				shown = true;
-			}, EXIT_MS);
-		}, HOLD_MS);
+		const next = rotation.lap % count;
+		if (next === batch) return;
+		shown = false;
+		const swap = setTimeout(() => {
+			batch = next;
+			shown = true;
+		}, EXIT_MS);
 		return () => {
-			clearInterval(tick);
 			clearTimeout(swap);
 			// Teardown can land mid-fade. Don't leave the list invisible.
 			shown = true;
 		};
+	});
+
+	$effect(() => () => {
+		rotation.hold('prompts', false);
+		rotation.hold('prompts-focus', false);
 	});
 </script>
 
@@ -62,10 +53,10 @@
 <ul
 	class="prompts"
 	aria-label="Suggested questions"
-	onpointerenter={() => (held = true)}
-	onpointerleave={() => (held = false)}
-	onfocusin={() => (held = true)}
-	onfocusout={() => (held = false)}
+	onpointerenter={() => rotation.hold('prompts', true)}
+	onpointerleave={() => rotation.hold('prompts', false)}
+	onfocusin={() => rotation.hold('prompts-focus', true)}
+	onfocusout={() => rotation.hold('prompts-focus', false)}
 >
 	{#each prompts as prompt, i (i)}
 		<li class="slot" class:out={!shown} style="--i: {i}">
