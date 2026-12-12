@@ -383,7 +383,7 @@ export const CASE_STUDIES: CaseStudy[] = [
 		// Centre, the drawer and the trigger cards.
 		slug: 'manager-assist',
 		headline: 'built AI worth ~$4M a year',
-		brand: { label: 'Kmart and Target', bg: '#E4002B', fg: '#FFFFFF', accent: '#FFD1D9', logos: ['kmart', 'target'] },
+		brand: { label: 'Kmart and Target', bg: '#A0102A', fg: '#FFFFFF', accent: '#FFD1D9', logos: ['kmart', 'target'] },
 		draft: true,
 		name: 'Manager Assist',
 		keywords: [
