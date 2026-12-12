@@ -625,7 +625,8 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		// tower) and from the live game and its privacy policy. How players
 		// find it and next-day return rates still to come, plus screens.
 		slug: 'summit',
-		headline: 'made a game with 5,000+ daily players',
+		// Off the home-screen cards until there are control tower screens to
+		// show. To bring it back: headline: 'made a game with 5,000+ daily players',
 		brand: { label: 'Summit', bg: '#141F38', fg: '#F5ECD9' },
 		draft: true,
 		name: 'Summit',
