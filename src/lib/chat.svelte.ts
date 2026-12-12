@@ -1,5 +1,6 @@
 import { FALLBACK, RESUME, matchTopic, wantsLive, type Topic } from './content.js';
 import type { Artifact, Conversation, Message, Source, StepIcon, ToolCall } from './types.js';
+import { beacon, tracking, visitorName } from './visitor.js';
 
 const STREAM_MS = 22;
 const THINK_MS = 30;
@@ -180,8 +181,14 @@ class ChatStore {
 		// (instant, exact, free); anything typed goes to the live agent, with the
 		// prepared answer it matches as the fallback.
 		const topic = matchTopic(content);
-		if (wantsLive(content)) this.#runLive(conversation, content, topic);
-		else this.#run(conversation, topic);
+		if (wantsLive(content)) {
+			this.#runLive(conversation, content, topic);
+		} else {
+			// Typed questions are logged by the server with their answer; a tap
+			// never reaches it, so it is logged from here.
+			beacon({ kind: 'tap', question: content, topic: topic.id, chat: conversation.title });
+			this.#run(conversation, topic);
+		}
 	}
 
 	/**
@@ -205,6 +212,9 @@ class ChatStore {
 		if (!message) return;
 		message.rating = value;
 		this.#persist();
+		const messages = this.active!.messages;
+		const asked = messages.slice(0, messages.indexOf(message)).findLast((m) => m.role === 'user');
+		beacon({ kind: 'rate', outcome: value ?? 'cleared', question: asked?.content, chat: this.active!.title });
 	}
 
 	/** Interrupt a run, keeping whatever already arrived. */
@@ -290,7 +300,15 @@ class ChatStore {
 			const res = await fetch('/api/ask', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ question, history, searchesLeft: searchesLeft() }),
+				body: JSON.stringify({
+					question,
+					history,
+					searchesLeft: searchesLeft(),
+					// For the visitor log; `track: false` keeps the question out of it.
+					track: tracking(),
+					visitor: tracking() ? visitorName() : undefined,
+					chat: conversation.title
+				}),
 				signal: abort.signal
 			});
 			if (res.status === 429) {

@@ -5,6 +5,7 @@
 	import Headline from '#lib/components/Headline.svelte';
 	import PromptList from '#lib/components/PromptList.svelte';
 	import ComposerRing from '#lib/components/ComposerRing.svelte';
+	import PrivacyPolicy from '#lib/components/PrivacyPolicy.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
@@ -406,8 +407,7 @@
 </div>
 
 
-<!-- A placeholder until the policy itself is written. Escape, the button or
-     a click on the backdrop closes it. -->
+<!-- Escape, the button or a click on the backdrop closes it. -->
 <dialog
 	class="policy"
 	aria-labelledby="policy-title"
@@ -416,7 +416,9 @@
 >
 	<div class="sheet">
 		<h2 id="policy-title">Privacy policy</h2>
-		<p>This is a placeholder. The full policy is on its way.</p>
+		<div class="body">
+			<PrivacyPolicy />
+		</div>
 		<form method="dialog">
 			<button class="done">Close</button>
 		</form>
@@ -627,7 +629,7 @@
 	}
 
 	.policy {
-		width: min(28rem, calc(100vw - 2rem));
+		width: min(32rem, calc(100vw - 2rem));
 		padding: 0;
 		border: 1px solid var(--border);
 		border-radius: 20px;
@@ -658,8 +660,21 @@
 		}
 	}
 
+	/* Title and Close stay put; the policy between them scrolls. */
 	.sheet {
+		display: flex;
+		flex-direction: column;
+		max-height: min(44rem, calc(100dvh - 3rem));
 		padding: 1.5rem 1.5rem 1.25rem;
+	}
+
+	.sheet .body {
+		min-height: 0;
+		margin: 0 -1.5rem 1rem;
+		padding: 0 1.5rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
 	}
 
 	.sheet h2 {
@@ -667,11 +682,6 @@
 		font-family: var(--font-display);
 		font-size: 1.5rem;
 		font-weight: 400;
-	}
-
-	.sheet p {
-		margin: 0 0 1.25rem;
-		color: var(--text-muted);
 	}
 
 	.sheet form {

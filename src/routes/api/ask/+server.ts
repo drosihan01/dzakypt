@@ -19,6 +19,7 @@
  * a per-visitor rate limit, hard caps on what a request may carry, and a cap
  * on how many model calls one answer may make.
  */
+import { env } from 'cloudflare:workers';
 import { GEMINI_API_KEY, GEMINI_MODEL } from '$app/env/private';
 import {
 	createRunner,
@@ -29,6 +30,7 @@ import {
 	TOOL_STEPS,
 	type Source
 } from '#lib/server/agent.js';
+import { field, track } from '#lib/server/track.js';
 import type { RequestHandler } from './$types';
 
 /**
@@ -81,12 +83,15 @@ function spendSearch(ip: string) {
 
 type Turn = { role: 'user' | 'assistant'; content: string };
 
-function parse(body: unknown): { question: string; history: Turn[]; searchesLeft: number } | null {
+function parse(body: unknown) {
 	if (!body || typeof body !== 'object') return null;
-	const { question, history, searchesLeft } = body as {
+	const { question, history, searchesLeft, visitor, chat, track } = body as {
 		question?: unknown;
 		history?: unknown;
 		searchesLeft?: unknown;
+		visitor?: unknown;
+		chat?: unknown;
+		track?: unknown;
 	};
 	if (typeof question !== 'string') return null;
 	const q = question.trim();
@@ -103,7 +108,16 @@ function parse(body: unknown): { question: string; history: Turn[]; searchesLeft
 		.slice(-MAX_HISTORY)
 		.map((t) => ({ role: t.role, content: t.content.slice(0, MAX_TURN) }));
 	const left = typeof searchesLeft === 'number' && Number.isFinite(searchesLeft) ? Math.floor(searchesLeft) : 0;
-	return { question: q, history: clean, searchesLeft: Math.max(0, Math.min(left, SEARCHES_PER_DAY)) };
+	return {
+		question: q,
+		history: clean,
+		searchesLeft: Math.max(0, Math.min(left, SEARCHES_PER_DAY)),
+		// For the visitor log: whether to log at all (logging switched off, or
+		// Global Privacy Control), the made-up name, and which chat this is.
+		logged: track !== false,
+		visitor: field(visitor, 60),
+		chat: field(chat, 80)
+	};
 }
 
 /** Earlier turns ride along as context in the one new message: the runner is
@@ -116,33 +130,44 @@ function compose({ question, history }: { question: string; history: Turn[] }) {
 	return `Conversation so far:\n${transcript}\n\nVisitor's new question: ${question}`;
 }
 
-export const POST: RequestHandler = async ({ request, platform, getClientAddress }) => {
+export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	const json = (status: number, code: string) =>
 		new Response(JSON.stringify({ type: 'error', code }) + '\n', {
 			status,
 			headers: { 'content-type': 'application/x-ndjson' }
 		});
 
-	const apiKey = platform?.env?.GEMINI_API_KEY ?? GEMINI_API_KEY;
+	const apiKey = env.GEMINI_API_KEY ?? GEMINI_API_KEY;
 	if (!apiKey) return json(503, 'unavailable');
-
-	const ip = request.headers.get('cf-connecting-ip') ?? getClientAddress();
-	const limiter = platform?.env?.ASK_LIMIT;
-	if (limiter) {
-		const { success } = await limiter.limit({ key: ip });
-		if (!success) return json(429, 'rate_limited');
-	}
-	if (!allowLocally(ip)) return json(429, 'rate_limited');
 
 	const input = parse(await request.json().catch(() => null));
 	if (!input) return json(400, 'failed');
+	const started = Date.now();
+	const log = (outcome: string, extra: { answer?: string; tools?: string } = {}) =>
+		input.logged &&
+		track(request, {
+			kind: 'ask',
+			visitor: input.visitor,
+			chat: input.chat,
+			question: input.question,
+			outcome,
+			ms: Date.now() - started,
+			...extra
+		});
+
+	const ip = request.headers.get('cf-connecting-ip') ?? getClientAddress();
+	const limiter = env.ASK_LIMIT;
+	let allowed = true;
+	if (limiter) allowed = (await limiter.limit({ key: ip })).success;
+	// Not logged: a script hammering the endpoint would fill the table.
+	if (!allowed || !allowLocally(ip)) return json(429, 'rate_limited');
 
 	// What the tools produce mid-run (web sources, a panel, a search spent) is
 	// held until their step completes, then sent with it, so the transcript
 	// always sees the step before what came of it.
 	let sources: Source[] = [];
 	const pending: object[] = [];
-	const runner = createRunner(apiKey, platform?.env?.GEMINI_MODEL ?? GEMINI_MODEL ?? DEFAULT_MODEL, {
+	const runner = createRunner(apiKey, env.GEMINI_MODEL ?? GEMINI_MODEL ?? DEFAULT_MODEL, {
 		searchesLeft: searchesLeft(ip, input.searchesLeft),
 		onSources: (found) => (sources = found),
 		onPanel: (artifact) => pending.push({ type: 'artifact', artifact }),
@@ -160,6 +185,10 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 			// all of it. Track what was sent so the final one never doubles it.
 			let streamedThisTurn = false;
 			const open = new Map<string, string>();
+			// What the visitor got, for the log.
+			let answer = '';
+			const tools: string[] = [];
+			let outcome = 'answered';
 
 			try {
 				const events = runner.runEphemeral({
@@ -177,6 +206,7 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 							const name = part.functionCall.name ?? '';
 							const args = (part.functionCall.args ?? {}) as Record<string, unknown>;
 							const step = TOOL_STEPS[name];
+							tools.push(name);
 							const id = part.functionCall.id ?? `${name}-${open.size}`;
 							open.set(name, id);
 							send({
@@ -211,7 +241,10 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 
 					const emit = () => {
 						if (thought) send({ type: 'thought', text: thought });
-						if (text) send({ type: 'text', text });
+						if (text) {
+							send({ type: 'text', text });
+							answer += text;
+						}
 					};
 					if (event.partial) {
 						streamedThisTurn = true;
@@ -230,8 +263,11 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 				const status = (err as { status?: number })?.status;
 				console.error('ask failed', status, err instanceof Error ? err.message : err);
 				send({ type: 'error', code: status === 429 ? 'rate_limited' : 'failed' });
+				outcome = status === 429 ? 'rate_limited' : 'error';
 			} finally {
 				controller.close();
+				if (request.signal.aborted) outcome = 'stopped';
+				log(outcome, { answer, tools: tools.join(',') });
 			}
 		}
 	});

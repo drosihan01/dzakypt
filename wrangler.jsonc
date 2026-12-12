@@ -15,6 +15,15 @@
 	"observability": {
 		"enabled": true
 	},
+	// What visitors ask and do, under a made-up name like "Amazing Otter". The
+	// privacy policy on the home screen lists every field. Schema in migrations/.
+	"d1_databases": [
+		{
+			"binding": "ANALYTICS",
+			"database_name": "dzakypt-analytics",
+			"database_id": "251815ff-d9c9-44ae-8bc5-9477064fdff4"
+		}
+	],
 	// Per-visitor limit on /api/ask, keyed by IP: every call spends Gemini
 	// quota. Set above anything a person typing reaches, so it only stops
 	// scripts. The endpoint keeps a per-isolate limiter of the same size behind it.
