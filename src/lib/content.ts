@@ -407,73 +407,89 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 			'operating layer',
 			'decant',
 			'rostering',
-			'roster'
+			'roster',
+			'workflows',
+			'watchlist'
 		],
+		// Written for the general public, not retail insiders: plain words for
+		// the store's jobs (no "decant", "dock", "rostered", "manifest"), and no
+		// internal tool or team names. Facts and numbers as he gave them, plus
+		// his Cycle 17 keynote (overview layout, workflows, devices, origin).
 		summary:
-			'An AI operating layer for store managers at Kmart and Target. It pulls a dozen systems into one morning view, flags what needs attention, and drafts the fix for the manager to approve. In a three-store pilot, 98% of its answers were grounded in real data.',
+			'An AI assistant for Kmart and Target store managers. Instead of checking a dozen separate systems every morning, a manager opens one screen that shows what needs attention and drafts what to do about it, ready for them to approve. In a three-store pilot, 98% of its answers were backed by real store data.',
 		org: 'Kmart and Target',
 		client: 'Kmart Group (Kmart and Target)',
-		tagline: 'One morning view across a dozen systems, with the next move already drafted.',
+		tagline: "Everything a store manager needs to know each morning, on one screen, with the next step already worked out.",
 		role: 'Product lead and builder: product, design, system architecture and the build',
-		team: 'Solo for the first cycle. A backend engineer joined for the second, extending the data aggregation on top of my architecture',
+		team: 'Solo at first. A backend engineer joined for the second phase and extended how it pulls in data, building on my architecture',
 		impact: [
-			{ value: '98.1%', label: 'Answers grounded in real data' },
-			{ value: '82%', label: 'Judgement calls answered with a clear recommendation' },
-			{ value: '~$4M', label: 'Direct value a year, valued with Finance' }
+			{ value: '98.1%', label: 'Answers backed by real store data' },
+			{ value: '82%', label: 'Judgement calls that got a clear recommendation' },
+			{ value: '~$4M', label: 'Value a year, as calculated with the finance team' }
 		],
-		problem: `A store manager's day started with 45 to 60 minutes in the back office, logging into five Power BI dashboard suites and seven operational tools: rostering, StoreNet, Outlook, training, freight manifests and task portals. Only then did they have a picture of the day.
+		problem: `Kmart and Target are household names in Australia: big discount stores selling everything from clothes to kitchenware, across hundreds of locations. Each one is run by a store manager, who is responsible for all of it: the team and their shifts, the deliveries arriving from the warehouse, what's on the shelves, and how the store is selling.
 
-The systems didn't line up. Sales were live, tasks hourly, wages daily. To know whether tonight's dock was over-rostered, a manager had to check the distribution centre's carton manifest against the evening shifts by hand.
+Before they could run their store each day, a store manager spent 45 to 60 minutes in the back office logging into about a dozen separate systems: five sets of sales and performance reports, plus the tools for staff schedules, tasks, training, email and deliveries. Only then did they have a picture of the day.
 
-And every dashboard reported yesterday. Working out why it happened and what to do about it was left to the manager, in time that should have been spent on the floor with the team and customers.`,
+None of these systems talked to each other, and they updated at different speeds: sales live, tasks hourly, wages once a day. Answering a simple question, like whether too many people were scheduled to unload tonight's delivery, meant checking the warehouse's delivery list against the evening shifts by hand.
+
+And every report showed what happened yesterday. Working out why, and what to do about it, was left to the manager, in time that should have gone to their team and customers on the shop floor.`,
 		owned: [
-			'The product framing: an operating layer, not a chatbot or another dashboard',
-			'The system architecture: deterministic calculation underneath, the model explaining on top',
-			'Reverse-engineering the reporting logic behind the dashboards, so the assistant uses the same numbers head office does',
-			'The experience: the Control Centre, the side drawer and composer, and the workflows',
-			'The build, and field testing with 12 managers across three pilot stores'
+			'The idea: one layer over the store\'s existing systems, rather than a chatbot or yet another dashboard',
+			'How it works underneath: ordinary code does every calculation and the AI only explains the results. It\'s built in parts, so the same assistant runs on the store computer, a tablet, a phone or a handheld scanner',
+			'Working out exactly how the company\'s reports calculate their numbers, so the assistant gives the same figures head office sees',
+			'The design: the overview screen, the chat beside it, and the workflows',
+			'Building it, and testing it in person with 12 managers across three stores'
 		],
 		decisions: [
 			{
 				title: 'Not "ChatGPT for Kmart", not another dashboard',
-				body: `We ruled out two easy answers early. An open prompt box makes managers guess what to ask and invites made-up maths. An AI summary bolted onto existing charts just adds clutter to screens that already overwhelm.
+				body: `It started as a rough prototype on ChatGPT, which proved managers wanted the help. Turning it into a real product meant ruling out two easy answers. A blank chat box makes managers guess what to ask, and an AI left to do the maths will sometimes make numbers up. An AI summary added on top of the existing charts would only clutter screens that already overwhelm.
 
-Instead, a loop: **see** what needs attention, **ask** why, **act** on a drafted fix.`
+Instead, a simple loop: **see** what needs attention, **ask** why, **act** on a suggested fix.`
 			},
 			{
-				title: 'Compute first, narrate second',
-				body: `The model never does the maths. Wages, roster gaps and carry-over are calculated in deterministic code, and the model only explains the results. Missing data shows as "Unavailable", never as a zero that looks real.
+				title: 'The AI never does the maths',
+				body: `Wages, staffing gaps and unfinished work are calculated by ordinary code, and the AI only explains the results. If some data is missing, it says "Unavailable" rather than showing a zero that looks real.
 
-**Payoff:** 98.1% of answers were grounded. The five that weren't misjudged the assistant's own limits or permissions; none got a number wrong.`
+**Payoff:** 98.1% of answers were backed by real data. The five that weren't came from the assistant misjudging what it could see or do; none got a number wrong.`
 			},
 			{
-				title: 'Six slots, worst first',
-				body: `The home screen caps the watchlist at six. A manager pins the two or three numbers they care about, and the assistant fills the rest with whatever is going wrong today. Below that, actions are ranked worst first, each with its cause, where the data came from, how fresh it is, and a one-tap next step.
+				title: 'What matters most, first',
+				body: `The overview screen opens with a watchlist of up to six numbers. A manager pins the two or three they care about, and the assistant fills the rest with whatever is going wrong today. Next to it, a panel links each big number to the day-to-day work most likely behind it, and picks the three things to deal with first.
 
-**Payoff:** a manager sees what matters before scrolling, instead of hunting through carousels.`
+Below that come actions sorted worst first, each with its cause, where the data came from, how up to date it is and a one-tap next step, then the day's tasks and store announcements. Tap anything and the chat beside it explains, without leaving the screen.
+
+**Payoff:** a manager sees what matters straight away, instead of hunting through screen after screen.`
 			},
 			{
 				title: 'Four levels of help, earned in order',
-				body: `Inform, then guide, then prepare, then execute. The assistant reports, then recommends, then drafts the roster change or the huddle script, and a manager approves it. Writing changes straight into the rostering system is the last level, not the first.
+				body: `Inform, then guide, then prepare, then do. First the assistant reports what's happening, then it recommends what to do, then it drafts the change itself, like a shift change or a script for the team's morning huddle, for the manager to approve. Making changes directly in the scheduling system comes last, not first.
 
-**Payoff:** managers stay accountable, and the assistant earns each level of trust before it gets the next.`
+**Payoff:** managers stay in charge, and the assistant earns each level of trust before it gets the next.`
+			},
+			{
+				title: 'Workflows managers write and share',
+				body: `Knowing what matters is half the job; the other half is doing something about it. Workflows are step-by-step tools for the jobs that take the most thinking, built with store managers: spotting who needs training, suggesting display changes that lift sales, and planning how many people to put on unpacking the day's delivery, based on who's working and what's arriving, down to the expected time per pallet.
+
+Managers can also build their own, save them and share them with every other manager using the assistant, so a better way of working in one store doesn't stay there.`
 			},
 			{
 				title: 'Follow what managers actually did',
 				body: `The pilot overturned three assumptions:
 
-- **They look forward, not back.** Questions were about tomorrow's freight and tonight's closing roster, not yesterday's sales. The Control Centre became a 24 to 48 hour planner.
-- **Nobody pressed the workflow buttons.** None of the 46 workflow runs started from a button. Managers pasted in the prompt templates we'd written instead, including one 28,000-character decant plan, 11 times. So workflows became cards that appear on their own when the data lands, like the moment a manifest arrives.
-- **Two roles, two screens.** Store managers plan at a desk; duty managers spend 90% of a shift on the floor. That split into a desktop hub and a tap-first mobile card deck.`
+- **They look ahead, not back.** Managers asked about tomorrow's delivery and tonight's closing shift, not yesterday's sales. So the overview became a planner for the next day or two.
+- **Nobody pressed the workflow buttons.** None of the 46 workflow runs started from a button. Managers copied and pasted the ready-made instructions we'd written for the AI instead, including one 28,000-character plan for unpacking deliveries, used 11 times. So workflows became cards that appear on their own when the data arrives, like the moment the delivery list comes in.
+- **Two jobs, two screens.** Store managers plan at a desk; the managers running each shift spend 90% of it on the shop floor. So it split into a desktop hub and a quick-tap card deck for phones.`
 			}
 		],
-		outcome: `Piloted across **three stores with 12 managers**. They asked 271 questions, which took 1,625 lookups to answer: about six systems per question, which is exactly the stitching managers used to do by hand. **98.1%** of answers were grounded, **82%** of judgement questions got a clear recommendation, and nearly 40% of conversations went on to a follow-up, almost all after a good answer. Of 46 workflow runs, 45 completed.
+		outcome: `Tested in **three stores with 12 managers**. They asked 271 questions, and answering them took 1,625 lookups: about six systems per question, exactly the stitching-together managers used to do by hand. **98.1%** of answers were backed by real data, **82%** of questions that needed a judgement call got a clear recommendation, and nearly 40% of conversations carried on with a follow-up question, almost always after a good answer. Of 46 workflow runs, 45 finished.
 
-The final valuation, built with Analytics & Insights and Store Operations Finance, put Manager Assist at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting tools like End Optimiser actually used in stores. Reactive rostering alone was worth $0.9M to $1.9M a year across 269 stores. Finance set the rules: manager time saved is supporting evidence, not cash. Only rostering changes that actually remove or move paid hours count.
+The company's data and finance teams valued Manager Assist at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting existing planning tools actually used in stores. Better staff scheduling alone was worth $0.9M to $1.9M a year across 269 stores. Finance set strict rules: time a manager saves is supporting evidence, not money. Only schedule changes that actually cut or move paid hours count.
 
-The business bought in hard: rather than launching new store tools and platforms as more separate systems, it now wants them delivered through Manager Assist. The pilot became the platform.
+The business bought in hard: instead of launching new store tools as more separate systems, it now wants them delivered through Manager Assist. The pilot became the platform.
 
-Next: record whether managers accept, change or reject each recommendation; replace pasted prompts with cards that trigger themselves; keep individual staff records out of conversations; and move from drafting changes to making them.`
+Next: track whether managers accept, change or reject each suggestion; replace copied-and-pasted instructions with cards that appear on their own; keep individual staff records out of conversations; and move from drafting changes to making them.`
 	},
 	{
 		// From Dzaky: part of a larger Frog squad; he owned FASTag, parking and
