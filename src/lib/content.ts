@@ -814,7 +814,8 @@ But it's one display over two days, so the next step is a fair comparison across
 		// The resume quotes the same figures. A draft until there are screens
 		// of the unit and the app.
 		slug: 'aquinox',
-		headline: 'designed a touchscreen tap that knows your face',
+		// The one playful line among serious ones: each beat tops the last.
+		headline: 'designed a tap… that has a touchscreen?… and facial recognition?!',
 		brand: { label: 'Asahi', bg: '#CFE3D6', fg: '#0B2A5B', logos: ['asahi'], logoColour: true },
 		draft: true,
 		name: 'Aquinox',
