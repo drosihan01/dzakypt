@@ -4,7 +4,6 @@
 	import MessageItem from '#lib/components/MessageItem.svelte';
 	import Headline from '#lib/components/Headline.svelte';
 	import PromptList from '#lib/components/PromptList.svelte';
-	import Signet from '#lib/components/Signet.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
@@ -334,7 +333,6 @@
 				<div class="column">
 					{#if chat.isEmpty}
 						<section class="welcome" aria-labelledby="welcome-heading">
-							<span class="crest" aria-hidden="true"><Signet /></span>
 							<Headline id="welcome-heading" />
 							{#if narrow.current}
 								<PromptList />
@@ -748,21 +746,6 @@
 
 	.welcome {
 		padding-bottom: 1.5rem;
-	}
-
-	/* The signet, small, over the heading. */
-	.crest {
-		display: block;
-		width: 1.5rem;
-		height: 1.5rem;
-		margin: 0 auto 1rem;
-		color: var(--text);
-	}
-
-	.crest :global(svg) {
-		display: block;
-		width: 100%;
-		height: 100%;
 	}
 
 	/* The one piece of real display type in the app, so it gets the serif.

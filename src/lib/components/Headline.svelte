@@ -2,6 +2,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { chat } from '#lib/chat.svelte.js';
 	import { CASE_STUDIES, PROFILE, caseStudyPrompt, type CaseStudy } from '#lib/content.js';
+	import BrandMark from './BrandMark.svelte';
 
 	let { id }: { id: string } = $props();
 
@@ -79,6 +80,15 @@
 	heading is always as tall as the longest one and nothing below it jumps
 	when the line changes.
 -->
+<!-- Whose work the line is about: the client's logo, changing with it. -->
+<div class="crest" aria-hidden="true">
+	{#each studies as each, i (each.slug)}
+		{#if each.brand}
+			<span class="logo" class:on={i === index && shown}><BrandMark brand={each.brand} scale={1.3} mono /></span>
+		{/if}
+	{/each}
+</div>
+
 <h2
 	{id}
 	class="headline"
@@ -102,6 +112,31 @@
 </h2>
 
 <style>
+	.crest {
+		display: grid;
+		place-items: center;
+		height: 1.75rem;
+		margin-bottom: 1rem;
+		color: var(--text);
+	}
+
+	.logo {
+		grid-area: 1 / 1;
+		opacity: 0;
+		filter: blur(4px);
+		transform: scale(0.96);
+		transition:
+			opacity 260ms ease,
+			filter 260ms ease,
+			transform 260ms ease;
+	}
+
+	.logo.on {
+		opacity: 1;
+		filter: none;
+		transform: none;
+	}
+
 	.headline {
 		display: grid;
 	}
@@ -187,8 +222,10 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.impact.out {
+		.impact.out,
+		.logo {
 			filter: none;
+			transform: none;
 		}
 	}
 </style>
