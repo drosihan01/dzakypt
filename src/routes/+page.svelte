@@ -632,7 +632,11 @@
 	/* The composer needs room under it to stop reading as stuck to the bottom
 	   edge — nothing follows it, so that gap is the whole margin. `max` keeps it
 	   clear of the home indicator on phones, where the inset is larger. */
+	/* Above the page, so a card's shadow falls behind the composer rather than
+	   across it. */
 	.dock {
+		position: relative;
+		z-index: 1;
 		flex: none;
 		padding-block: 0.5rem 1.5rem;
 		padding-bottom: max(1.5rem, env(safe-area-inset-bottom));

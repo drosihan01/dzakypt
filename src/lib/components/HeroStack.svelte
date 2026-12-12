@@ -187,6 +187,9 @@
 	.showcase {
 		/* Room above for the cards peeking out behind the top one. */
 		padding-top: 1.75rem;
+		/* The cards' z-indexes order them against each other only, never
+		   against the composer below. */
+		isolation: isolate;
 	}
 
 	/* Every card in the same grid cell: the stack is as tall as its tallest
