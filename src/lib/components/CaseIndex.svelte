@@ -1,62 +1,61 @@
 <script lang="ts">
 	import { chat } from '#lib/chat.svelte.js';
 	import { CASE_STUDIES, caseStudyPrompt } from '#lib/content.js';
-	import Signet from './Signet.svelte';
+	import BrandMark from './BrandMark.svelte';
 
-	/** "Stores live" reads as "300+ stores live" once it follows its figure.
-	    Only the first letter drops, so "Projected ROI" keeps its acronym. */
-	const lower = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
+	/** The home card's headline finishes "Dzaky has…"; on its own it needs a capital. */
+	const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 </script>
 
 <!--
-	Built to be scanned in a few seconds by someone with a stack of portfolios:
-	who it was for, what it is, what it did, and what it looks like.
+	The same brand cards as the home screen, laid out side by side so all of
+	them can be scanned at once: who it was for (the logo), what it did (the
+	headline and the figure) and what it's called. The first study is the
+	strongest, so it runs the full width; the rest pair up below it.
 
-	The image sits on the right at a size where it can actually be read. A study
-	with no image yet gets the signet on a quiet tile instead of a letter, so
-	the three cards keep one rhythm and the gap reads as deliberate. Drop a
-	`cover` into the study in content.ts and it replaces the tile.
-
-	Each card is one button, not a card with a link inside it. The whole thing
-	is the target, which is both the larger hit area and the honest one: there
-	is nothing else on a card to click.
-
-	Clicking asks the question rather than opening a panel, so picking a study
-	from the index and typing its name reach the same place: a turn in the
-	transcript carrying the case-study artefact.
+	Each card is one button. Clicking asks the question rather than opening a
+	panel, so picking a study here and typing its name reach the same place: a
+	turn in the transcript carrying the case-study artefact.
 -->
 <ul class="index" aria-label="Case studies">
 	{#each CASE_STUDIES as study (study.slug)}
+		{@const brand = study.brand ?? {
+			label: study.org,
+			bg: 'var(--accent)',
+			fg: 'var(--accent-text)'
+		}}
+		{@const stat = study.impact?.[0]}
 		<li>
-			<button type="button" onclick={() => chat.send(caseStudyPrompt(study))}>
-				<span class="detail">
+			<button
+				type="button"
+				class="card"
+				style="--bg: {brand.bg}; --fg: {brand.fg};"
+				onclick={() => chat.send(caseStudyPrompt(study))}
+			>
+				<span class="top">
+					<BrandMark {brand} scale={1} />
 					<span class="meta">
-						{[study.org, study.period].filter(Boolean).join(' · ')}
 						{#if study.draft}<span class="draft">In progress</span>{/if}
+						{study.period}
 					</span>
-					<span class="name">{study.name}</span>
-					<span class="tagline">{study.tagline}</span>
-					{#if study.impact?.length}
-						<span class="figures">
-							{#each study.impact.slice(0, 2) as stat (stat.label)}
-								<span class="figure"><b>{stat.value}</b> {lower(stat.label)}</span>
-							{/each}
-						</span>
-					{/if}
 				</span>
 
-				{#if study.cover}
-					<!-- Decorative here: the text beside it already says what this
-					     is, and the cover's own description is read in full once the
-					     study is open. -->
-					<span class="media">
-						<img src={study.cover.src} alt="" loading="lazy" />
+				<span class="headline">{capital(study.headline ?? study.tagline)}</span>
+
+				<span class="foot">
+					{#if stat}
+						<span class="stat">
+							<span class="value">{stat.value}</span>
+							<span class="what">{stat.label}</span>
+						</span>
+					{/if}
+					<span class="open">
+						{study.name}
+						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<path d="M5 12h14m0 0-6-6m6 6-6 6" />
+						</svg>
 					</span>
-				{:else}
-					<span class="media empty" aria-hidden="true">
-						<Signet class="mark" />
-					</span>
-				{/if}
+				</span>
 			</button>
 		</li>
 	{/each}
@@ -65,161 +64,185 @@
 <style>
 	.index {
 		display: grid;
-		gap: 0.5rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
 		margin: 0.875rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	button {
+	li {
 		display: grid;
-		grid-template-columns: 1fr 12rem;
-		grid-template-areas: 'detail media';
-		align-items: center;
-		gap: 1.25rem;
-		width: 100%;
-		padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-lg);
+		min-width: 0;
+	}
+
+	li:first-child {
+		grid-column: 1 / -1;
+	}
+
+	.card {
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		gap: 1rem;
+		min-height: 12.5rem;
+		padding: 1.125rem 1.25rem 1.25rem;
+		border: 0;
+		border-radius: 18px;
 		background: var(--bg);
-		color: inherit;
+		color: var(--fg);
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
+		/* A hairline in the card's own ink, so the pale cards still have an
+		   edge on a white page. */
+		outline: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+		outline-offset: -1px;
+		box-shadow:
+			0 1px 2px rgb(0 0 0 / 0.1),
+			0 8px 22px rgb(0 0 0 / 0.14);
 		transition:
-			background 120ms ease,
-			border-color 120ms ease;
+			transform 200ms ease,
+			box-shadow 200ms ease;
 	}
 
-	button:hover {
-		background: var(--surface);
-		border-color: var(--border-strong);
+	.card:hover {
+		transform: translateY(-2px);
+		box-shadow:
+			0 1px 2px rgb(0 0 0 / 0.12),
+			0 14px 32px rgb(0 0 0 / 0.22);
 	}
 
-	.detail {
-		grid-area: detail;
-		display: grid;
-		min-width: 0;
-		padding-block: 0.25rem;
+	.card:focus-visible {
+		outline: 3px solid var(--focus);
+		outline-offset: 3px;
 	}
 
-	/* Company first: it is the word a recruiter's eye looks for. */
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		min-height: 1.375rem;
+	}
+
 	.meta {
-		margin-bottom: 0.25rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
 		font-size: 0.8125rem;
-		color: var(--text-muted);
+		font-weight: 500;
+		opacity: 0.8;
+		white-space: nowrap;
 	}
 
 	/* Outlined rather than filled: a status, not a call to action. */
 	.draft {
-		display: inline-block;
-		margin-left: 0.375rem;
 		padding: 0 0.5rem;
-		border: 1px solid var(--border-strong);
+		border: 1px solid color-mix(in srgb, var(--fg) 45%, transparent);
 		border-radius: 999px;
 		font-size: 0.75rem;
 		line-height: 1.25rem;
-		color: var(--text-muted);
-		white-space: nowrap;
 	}
 
-	.name {
+	.headline {
+		align-self: center;
 		font-family: var(--font-display);
-		font-size: 1.25rem;
-		line-height: 1.25;
+		font-size: 1.5rem;
+		line-height: 1.15;
+		text-wrap: balance;
 	}
 
-	.tagline {
-		margin-top: 0.125rem;
-		font-size: 0.9375rem;
-		line-height: 1.45;
-		color: var(--text-muted);
+	li:first-child .headline {
+		font-size: clamp(1.625rem, 1.2rem + 0.9vw, 2rem);
 	}
 
-	/* The results, as figures: value in the text colour and weight, its label
-	   muted after it, so the numbers carry the row at a glance. */
-	.figures {
+	.foot {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
-		margin-top: 0.625rem;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.75rem 1rem;
+	}
+
+	/* The figure, big, with what it measures on its baseline: the same proof
+	   the home card leads with. */
+	.stat {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	.value {
+		font-size: 1.875rem;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 0.9;
+	}
+
+	li:first-child .value {
+		font-size: 2.25rem;
+	}
+
+	.what {
 		font-size: 0.875rem;
-		color: var(--text-muted);
+		font-weight: 500;
+		opacity: 0.85;
 	}
 
-	.figure b {
+	.open {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		font-size: 0.8125rem;
 		font-weight: 600;
-		color: var(--text);
 	}
 
-	/* 16:10, the shape of a screen, so a UI cover crops the least. */
-	.media {
-		grid-area: media;
-		display: block;
-		aspect-ratio: 16 / 10;
-		overflow: hidden;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
+	.open svg {
+		width: 1rem;
+		height: 1rem;
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: transform 200ms ease;
 	}
 
-	.media img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		/* UI reads from the top left, so that is the part worth keeping. */
-		object-position: left top;
-		transition: transform 300ms ease;
-	}
-
-	button:hover .media img {
-		transform: scale(1.03);
-	}
-
-	.empty {
-		display: grid;
-		place-items: center;
-		color: var(--text-muted);
-	}
-
-	.empty :global(.mark) {
-		width: 1.75rem;
-		height: 1.75rem;
-		opacity: 0.5;
+	.card:hover .open svg {
+		transform: translateX(3px);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.media img,
-		button:hover .media img {
+		.card,
+		.open svg {
 			transition: none;
+		}
+
+		.card:hover {
 			transform: none;
 		}
 	}
 
-	/* A phone has no room beside the text, so a real image moves on top and
-	   runs the card's full width. The signet tile goes: a wide banner with
-	   nothing in it would only push the study down the screen. */
-	@media (max-width: 30rem) {
-		button {
-			grid-template-columns: 1fr;
-			grid-template-areas:
-				'media'
-				'detail';
-			gap: 0.75rem;
-			padding: 0.5rem 0.5rem 0.875rem;
+	/* A phone has room for one card across. */
+	@media (max-width: 36rem) {
+		.index {
+			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.detail {
-			padding: 0 0.5rem;
+		.card {
+			min-height: 11rem;
 		}
 
-		.name {
-			font-size: 1.125rem;
+		.headline,
+		li:first-child .headline {
+			font-size: 1.5rem;
 		}
 
-		.empty {
-			display: none;
+		.value,
+		li:first-child .value {
+			font-size: 1.875rem;
 		}
 	}
 </style>

@@ -3,7 +3,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { chat } from '#lib/chat.svelte.js';
 	import { CASE_STUDIES, caseStudyPrompt } from '#lib/content.js';
-	import { LOGOS, logoStyle } from '#lib/logos.js';
+	import BrandMark from './BrandMark.svelte';
 
 	/** The case studies with a headline, in the case-study list's order. */
 	const studies = CASE_STUDIES.filter((study) => study.headline);
@@ -110,22 +110,7 @@
 					data-control="face"
 					onclick={() => chat.send(caseStudyPrompt(study))}
 				>
-					<span class="top">
-						{#if 'logos' in brand && brand.logos?.length}
-							<span class="sr-only">{brand.label}</span>
-							<span class="logos" aria-hidden="true">
-								{#each brand.logos as key (key)}
-									{#if brand.logoColour}
-										<img src={LOGOS[key].src} alt="" style={logoStyle(key, false, 1.15)} />
-									{:else}
-										<span class="mark" style={logoStyle(key, true, 1.15)}></span>
-									{/if}
-								{/each}
-							</span>
-						{:else}
-							<span class="label">{brand.label}</span>
-						{/if}
-					</span>
+					<span class="top"><BrandMark {brand} /></span>
 
 					<span class="line">
 						<span class="lead">Dzaky is a product designer that has</span>
@@ -315,30 +300,6 @@
 		gap: 0.625rem;
 		min-height: 1.375rem;
 		padding-right: 8rem;
-	}
-
-	.label {
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-	}
-
-	.logos {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.logos img,
-	.mark {
-		display: block;
-		flex: none;
-	}
-
-	.mark {
-		background: currentColor;
-		mask: var(--logo) center / contain no-repeat;
 	}
 
 	.line {
