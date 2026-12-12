@@ -35,22 +35,32 @@
 		stopped = true;
 	}
 
+	/** One card along, either way, wrapping round at the ends. */
+	const step = (by: number) => show((index + by + n) % n);
+
+	/** The arrow keys step through the stack while it or its controls have focus. */
+	function onkeydown(event: KeyboardEvent) {
+		if (event.key === 'ArrowLeft') step(-1);
+		else if (event.key === 'ArrowRight') step(1);
+		else return;
+		event.preventDefault();
+	}
+
 	/** How far back in the stack a card sits: 0 is the one on top. */
 	const depth = (i: number) => (i - index + n) % n;
-	const number = (i: number) => String(i + 1).padStart(2, '0');
 </script>
 
 <!--
 	The case studies as a stack of cards, one on top in its brand colour with
-	what Dzaky has done on it ("Dzaky is a product designer that has…"), the next two peeking out behind. It deals
-	through the stack once on its own; the pills underneath pick a card, and
-	the card on top opens its case study, in the conversation, from the
-	prepared answers.
+	what Dzaky has done on it ("Dzaky is a product designer that has…"), the
+	next two peeking out behind. It deals through the stack once on its own;
+	the arrows and pills underneath pick a card, and the card on top opens its
+	case study, in the conversation, from the prepared answers.
 
 	Only the top card is in the reading and tab order. The ones behind are
 	the same buttons pushed back, so they are inert until they come forward.
 -->
-<div class="showcase">
+<div class="showcase" role="presentation" {onkeydown}>
 	<div
 		class="stack"
 		role="presentation"
@@ -74,11 +84,10 @@
 				data-depth={Math.min(d, 3)}
 				inert={d !== 0}
 				aria-hidden={d !== 0}
-				style="--bg: {brand.bg}; --fg: {brand.fg}; --flourish: {brand.accent};"
+				style="--bg: {brand.bg}; --fg: {brand.fg};"
 				onclick={() => chat.send(caseStudyPrompt(study))}
 			>
 				<span class="top">
-					<span class="no" aria-hidden="true">{number(i)}</span>
 					{#if 'logos' in brand && brand.logos?.length}
 						<span class="sr-only">{brand.label}</span>
 						<span class="logos" aria-hidden="true">
@@ -118,18 +127,32 @@
 		{/each}
 	</div>
 
-	<div class="pills" role="group" aria-label="Case studies">
-		{#each studies as study, i (study.slug)}
-			<button
-				type="button"
-				class="pill"
-				class:on={i === index}
-				style="--bg: {study.brand?.bg ?? 'var(--accent)'};"
-				aria-label={study.name}
-				aria-pressed={i === index}
-				onclick={() => show(i)}
-			></button>
-		{/each}
+	<div class="controls">
+		<button type="button" class="arrow" aria-label="Previous case study" onclick={() => step(-1)}>
+			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<path d="M15 6l-6 6 6 6" />
+			</svg>
+		</button>
+
+		<div class="pills" role="group" aria-label="Case studies">
+			{#each studies as study, i (study.slug)}
+				<button
+					type="button"
+					class="pill"
+					class:on={i === index}
+					style="--bg: {study.brand?.bg ?? 'var(--accent)'};"
+					aria-label={study.name}
+					aria-pressed={i === index}
+					onclick={() => show(i)}
+				></button>
+			{/each}
+		</div>
+
+		<button type="button" class="arrow" aria-label="Next case study" onclick={() => step(1)}>
+			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<path d="M9 6l6 6-6 6" />
+			</svg>
+		</button>
 	</div>
 </div>
 
@@ -223,12 +246,6 @@
 		min-height: 1.375rem;
 	}
 
-	.no {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		color: var(--flourish);
-	}
-
 	.label {
 		font-size: 0.75rem;
 		font-weight: 600;
@@ -317,11 +334,52 @@
 		transform: translateX(3px);
 	}
 
+	.controls {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 1rem;
+	}
+
 	.pills {
 		display: flex;
-		justify-content: center;
 		gap: 0.375rem;
-		margin-top: 1rem;
+	}
+
+	/* Quiet round buttons either side of the pills: the same weight as the
+	   page's other icon buttons, so the card stays the loudest thing. */
+	.arrow {
+		display: inline-grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+		border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+		border-radius: 999px;
+		background: none;
+		color: var(--text);
+		cursor: pointer;
+		transition: background-color 150ms ease;
+	}
+
+	.arrow:hover {
+		background: color-mix(in srgb, var(--text) 8%, transparent);
+	}
+
+	.arrow:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+
+	.arrow svg {
+		width: 1.125rem;
+		height: 1.125rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	/* A dot of each brand's colour, the current one stretched into a bar.
