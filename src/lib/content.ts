@@ -438,6 +438,8 @@ Instead, a loop: **see** what needs attention, **ask** why, **act** on a drafted
 
 With Analytics & Insights and Store Operations Finance, reactive rostering alone was modelled at **$0.9M to $1.9M a year** across 269 stores. Finance set the rules: manager time saved is supporting evidence, not cash. Only rostering changes that actually remove or move paid hours count.
 
+The business bought in hard: rather than launching new store tools and platforms as more separate systems, it now wants them delivered through Manager Assist. The pilot became the platform.
+
 Next: record whether managers accept, change or reject each recommendation; replace pasted prompts with cards that trigger themselves; keep individual staff records out of conversations; and move from drafting changes to making them.`
 	},
 	{
