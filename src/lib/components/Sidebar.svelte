@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Signet from './Signet.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import { chat } from '#lib/chat.svelte.js';
 	import { PANEL_LINKS } from '#lib/content.js';
@@ -97,7 +98,7 @@
 		<!-- The wordmark is the primary way to start over, so it is a real button
 		     and says so: a logo that silently resets your place is a trap. -->
 		<button type="button" class="brand" onclick={start}>
-			DzakyPT<span class="sr-only"> — start a new chat</span>
+			<Signet class="signet" />DzakyPT<span class="sr-only"> — start a new chat</span>
 		</button>
 
 		<div class="actions">
@@ -246,6 +247,9 @@
 
 	/* A wordmark rather than a label, so it takes the display serif too. */
 	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
 		min-width: 0;
 		padding: 0.25rem 0;
 		background: none;
@@ -253,11 +257,17 @@
 		border-radius: var(--radius);
 		color: inherit;
 		font-family: var(--font-display);
-		font-size: 1.125rem;
+		font-size: 1rem;
 		font-weight: 400;
 		line-height: 1.4;
 		cursor: pointer;
 		transition: opacity 120ms ease;
+	}
+
+	.brand :global(.signet) {
+		flex: none;
+		width: 1.125rem;
+		height: 1.125rem;
 	}
 
 	.brand:hover {
