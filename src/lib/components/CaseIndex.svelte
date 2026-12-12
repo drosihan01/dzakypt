@@ -1,245 +1,278 @@
 <script lang="ts">
 	import { chat } from '#lib/chat.svelte.js';
 	import { CASE_STUDIES, caseStudyPrompt, studyHeadline } from '#lib/content.js';
-	import BrandMark from './BrandMark.svelte';
 </script>
 
 <!--
-	The same brand cards as the home screen, laid out side by side so all of
-	them can be scanned at once: who it was for (the logo), what it did (the
-	headline and the figure) and what it's called. The first study is the
-	strongest, so it runs the full width; the rest pair up below it.
+	The case studies as a contents page rather than a wall of cards: numbered
+	rows between hairlines, read down the column at the same width as the text.
+	Each row says who it was for and when, what it did (the headline, in the
+	display serif) and the one figure that proves it. The brand survives as a
+	single dot of its colour, so the list stays quiet.
 
-	Each card is one button. Clicking asks the question rather than opening a
+	Each row is one button. Clicking asks the question rather than opening a
 	panel, so picking a study here and typing its name reach the same place: a
 	turn in the transcript carrying the case-study artefact.
 -->
-<ul class="index" aria-label="Case studies">
-	{#each CASE_STUDIES as study (study.slug)}
-		{@const brand = study.brand ?? {
-			label: study.org,
-			bg: 'var(--accent)',
-			fg: 'var(--accent-text)'
-		}}
+<ol class="index" aria-label="Case studies">
+	{#each CASE_STUDIES as study, i (study.slug)}
 		{@const stat = study.impact?.[0]}
-		<li>
+		<li style="--i: {i}">
 			<button
 				type="button"
-				class="card"
-				style="--bg: {brand.bg}; --fg: {brand.fg};"
+				class="row"
+				style="--dot: {study.brand?.bg ?? 'var(--text-muted)'}"
 				onclick={() => chat.send(caseStudyPrompt(study))}
 			>
-				<span class="top">
-					<BrandMark {brand} scale={1} />
-					<span class="meta">
-						{#if study.draft}<span class="draft">In progress</span>{/if}
-						{study.period}
+				<span class="nth" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+
+				<span class="main">
+					<span class="kicker">
+						<span class="dot" aria-hidden="true"></span>
+						{study.brand?.label ?? study.org}{#if study.period}<span class="sep" aria-hidden="true"
+								>·</span
+							>{study.period}{/if}
 					</span>
-				</span>
-
-				<span class="headline">{study.headline ? studyHeadline(study) : study.tagline}</span>
-
-				<span class="foot">
-					{#if stat}
-						<span class="stat">
-							<span class="value">{stat.value}</span>
-							<span class="what">{stat.label}</span>
-						</span>
-					{/if}
-					<span class="open">
+					<span class="headline">{study.headline ? studyHeadline(study) : study.tagline}</span>
+					<span class="name">
 						{study.name}
 						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 							<path d="M5 12h14m0 0-6-6m6 6-6 6" />
 						</svg>
 					</span>
 				</span>
+
+				{#if stat}
+					<span class="stat">
+						<span class="value">{stat.value}</span>
+						<span class="what">{stat.label}</span>
+					</span>
+				{/if}
 			</button>
 		</li>
 	{/each}
-</ul>
+</ol>
 
 <style>
 	.index {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
-		margin: 0.875rem 0 0;
+		margin: 1rem 0 0;
 		padding: 0;
 		list-style: none;
+		border-top: 1px solid var(--border);
 	}
 
 	li {
-		display: grid;
-		min-width: 0;
+		border-bottom: 1px solid var(--border);
 	}
 
-	li:first-child {
-		grid-column: 1 / -1;
-	}
-
-	.card {
+	.row {
+		position: relative;
 		display: grid;
-		grid-template-rows: auto 1fr auto;
-		gap: 1rem;
-		min-height: 12.5rem;
-		padding: 1.125rem 1.25rem 1.25rem;
+		grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+		align-items: start;
+		gap: 0 1.25rem;
+		width: 100%;
+		padding: 1.375rem 0 1.5rem;
 		border: 0;
-		border-radius: 18px;
-		background: var(--bg);
-		color: var(--fg);
+		background: none;
+		color: var(--text);
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
-		/* A hairline in the card's own ink, so the pale cards still have an
-		   edge on a white page. */
-		outline: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
-		outline-offset: -1px;
-		box-shadow:
-			0 1px 2px rgb(0 0 0 / 0.1),
-			0 8px 22px rgb(0 0 0 / 0.14);
-		transition:
-			transform 200ms ease,
-			box-shadow 200ms ease;
+		isolation: isolate;
 	}
 
-	.card:hover {
-		transform: translateY(-2px);
-		box-shadow:
-			0 1px 2px rgb(0 0 0 / 0.12),
-			0 14px 32px rgb(0 0 0 / 0.22);
+	/* The hover wash runs a little past the text on both sides, so the words
+	   stay on the column's edge while the highlight has room to breathe. */
+	.row::before {
+		content: '';
+		position: absolute;
+		inset: 0.25rem -0.75rem;
+		z-index: -1;
+		border-radius: 14px;
+		background: var(--surface);
+		opacity: 0;
+		transition: opacity 200ms ease;
 	}
 
-	.card:focus-visible {
-		outline: 3px solid var(--focus);
-		outline-offset: 3px;
+	.row:hover::before {
+		opacity: 1;
 	}
 
-	.top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		min-height: 1.375rem;
+	.row:focus-visible {
+		outline: none;
 	}
 
-	.meta {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.8125rem;
-		font-weight: 500;
-		opacity: 0.8;
-		white-space: nowrap;
+	.row:focus-visible::before {
+		opacity: 1;
+		outline: 2px solid var(--focus);
 	}
 
-	/* Outlined rather than filled: a status, not a call to action. */
-	.draft {
-		padding: 0 0.5rem;
-		border: 1px solid color-mix(in srgb, var(--fg) 45%, transparent);
-		border-radius: 999px;
-		font-size: 0.75rem;
-		line-height: 1.25rem;
-	}
-
-	.headline {
-		align-self: center;
+	/* Old-style figures in the serif, like a book's contents. */
+	.nth {
+		padding-top: 0.125rem;
 		font-family: var(--font-display);
-		font-size: 1.5rem;
-		line-height: 1.15;
-		text-wrap: balance;
+		font-size: 0.9375rem;
+		color: var(--text-muted);
+		font-variant-numeric: oldstyle-nums;
 	}
 
-	li:first-child .headline {
-		font-size: clamp(1.625rem, 1.2rem + 0.9vw, 2rem);
-	}
-
-	.foot {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 0.75rem 1rem;
-	}
-
-	/* The figure, big, with what it measures on its baseline: the same proof
-	   the home card leads with. */
-	.stat {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
+	.main {
+		display: grid;
+		gap: 0.375rem;
 		min-width: 0;
 	}
 
-	.value {
-		font-size: 1.875rem;
-		font-weight: 700;
-		letter-spacing: -0.03em;
-		line-height: 0.9;
-	}
-
-	li:first-child .value {
-		font-size: 2.25rem;
-	}
-
-	.what {
-		font-size: 0.875rem;
+	.kicker {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0 0.5rem;
+		font-size: 0.75rem;
 		font-weight: 500;
-		opacity: 0.85;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--text-muted);
 	}
 
-	.open {
+	/* The brand, reduced to its colour. The ring keeps a pale one visible. */
+	.dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--dot);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+	}
+
+	.sep {
+		opacity: 0.6;
+	}
+
+	.headline {
+		font-family: var(--font-display);
+		font-size: 1.4375rem;
+		line-height: 1.2;
+		text-wrap: balance;
+	}
+
+	.name {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
-		font-size: 0.8125rem;
-		font-weight: 600;
+		margin-top: 0.125rem;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+		transition: color 200ms ease;
 	}
 
-	.open svg {
-		width: 1rem;
-		height: 1rem;
+	.name svg {
+		width: 0.9375rem;
+		height: 0.9375rem;
 		flex: none;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-		transition: transform 200ms ease;
+		opacity: 0;
+		transform: translateX(-4px);
+		transition:
+			opacity 200ms ease,
+			transform 200ms ease;
 	}
 
-	.card:hover .open svg {
-		transform: translateX(3px);
+	.row:hover .name {
+		color: var(--text);
+	}
+
+	.row:hover .name svg,
+	.row:focus-visible .name svg {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* The proof, set like a pull figure: big serif numerals, what they
+	   measure in small type under them. */
+	.stat {
+		display: grid;
+		justify-items: end;
+		gap: 0.25rem;
+		max-width: 10rem;
+		padding-top: 1.125rem;
+		text-align: right;
+	}
+
+	.value {
+		font-family: var(--font-display);
+		font-size: 2rem;
+		line-height: 1;
+		letter-spacing: -0.01em;
+		white-space: nowrap;
+	}
+
+	.what {
+		font-size: 0.75rem;
+		line-height: 1.35;
+		color: var(--text-muted);
+		text-wrap: balance;
+	}
+
+	/* The rows arrive one after another, like a page being set. */
+	@media (prefers-reduced-motion: no-preference) {
+		li {
+			animation: arrive 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			animation-delay: calc(80ms + var(--i) * 70ms);
+		}
+	}
+
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem);
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.card,
-		.open svg {
+		.row::before,
+		.name,
+		.name svg {
 			transition: none;
 		}
 
-		.card:hover {
+		.name svg {
 			transform: none;
 		}
 	}
 
-	/* A phone has room for one card across. */
+	/* A phone: the figure moves under the headline instead of beside it. */
 	@media (max-width: 36rem) {
-		.index {
-			grid-template-columns: minmax(0, 1fr);
+		.row {
+			grid-template-columns: 1.75rem minmax(0, 1fr);
+			gap: 0 0.75rem;
 		}
 
-		.card {
-			min-height: 11rem;
+		.stat {
+			grid-column: 2;
+			grid-row: 2;
+			display: flex;
+			align-items: baseline;
+			gap: 0.5rem;
+			max-width: none;
+			padding-top: 0.75rem;
+			text-align: left;
 		}
 
-		.headline,
-		li:first-child .headline {
+		.value {
 			font-size: 1.5rem;
 		}
 
-		.value,
-		li:first-child .value {
-			font-size: 1.875rem;
+		.headline {
+			font-size: 1.3125rem;
+		}
+
+		.name svg {
+			opacity: 1;
+			transform: none;
 		}
 	}
 </style>

@@ -60,8 +60,8 @@
 				{/if}
 
 				{#if message.artifact && message.done}
-					{#if message.artifact.kind === 'case' || message.artifact.kind === 'resume'}
-						<!-- A case study and the resume read at the column's width;
+					{#if ['about', 'case', 'cases', 'resume'].includes(message.artifact.kind)}
+						<!-- Case studies, their list, the resume and About read at the column's width;
 						     only a study's pictures break out (CaseBody). -->
 						<Artifact artifact={message.artifact} />
 					{:else}

@@ -13,6 +13,9 @@
 
 	const RAIL_KEY = 'dzakypt:rail';
 
+	/** The privacy policy, a popup over the home screen rather than a page. */
+	let privacy = $state<HTMLDialogElement | null>(null);
+
 	/* On a phone the suggestions sit with the heading in the middle of the
 	   screen; wider, they hang under the composer. Same breakpoint as the CSS. */
 	const narrow = new MediaQuery('max-width: 52rem');
@@ -394,13 +397,30 @@
 
 			{#if chat.isEmpty}
 				<footer class="legal">
-					<a href="/privacy">Privacy policy</a>
+					<button type="button" onclick={() => privacy?.showModal()}>Privacy policy</button>
 				</footer>
 			{/if}
 		</main>
 	</div>
 </div>
 
+
+<!-- A placeholder until the policy itself is written. Escape, the button or
+     a click on the backdrop closes it. -->
+<dialog
+	class="policy"
+	aria-labelledby="policy-title"
+	bind:this={privacy}
+	onclick={(e) => e.target === privacy && privacy?.close()}
+>
+	<div class="sheet">
+		<h2 id="policy-title">Privacy policy</h2>
+		<p>This is a placeholder. The full policy is on its way.</p>
+		<form method="dialog">
+			<button class="done">Close</button>
+		</form>
+	</div>
+</dialog>
 
 <p class="sr-only" role="status">
 	{chat.activity || chat.announcement}
@@ -590,15 +610,88 @@
 		text-align: center;
 	}
 
-	.legal a {
+	.legal button {
+		padding: 0.25rem 0.5rem;
+		border: 0;
+		background: none;
 		color: var(--text-muted);
-		text-decoration: none;
+		font: inherit;
+		cursor: pointer;
 	}
 
-	.legal a:hover {
+	.legal button:hover {
 		color: var(--text);
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
+	}
+
+	.policy {
+		width: min(28rem, calc(100vw - 2rem));
+		padding: 0;
+		border: 1px solid var(--border);
+		border-radius: 20px;
+		background: var(--bg);
+		color: var(--text);
+		box-shadow: 0 24px 64px rgb(0 0 0 / 0.3);
+	}
+
+	.policy::backdrop {
+		background: rgb(0 0 0 / 0.4);
+		backdrop-filter: blur(2px);
+	}
+
+	.policy[open] {
+		animation: pop 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	@keyframes pop {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem) scale(0.98);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.policy[open] {
+			animation: none;
+		}
+	}
+
+	.sheet {
+		padding: 1.5rem 1.5rem 1.25rem;
+	}
+
+	.sheet h2 {
+		margin: 0 0 0.75rem;
+		font-family: var(--font-display);
+		font-size: 1.5rem;
+		font-weight: 400;
+	}
+
+	.sheet p {
+		margin: 0 0 1.25rem;
+		color: var(--text-muted);
+	}
+
+	.sheet form {
+		display: flex;
+		justify-content: flex-end;
+	}
+
+	.done {
+		min-height: 2.25rem;
+		padding: 0 1rem;
+		border: 0;
+		border-radius: 999px;
+		background: var(--accent);
+		color: var(--accent-text);
+		font: inherit;
+		font-size: 0.875rem;
+		cursor: pointer;
+	}
+
+	.done:hover {
+		background: var(--accent-hover);
 	}
 
 	/* Empty state: heading and composer sit together in the middle, the way
