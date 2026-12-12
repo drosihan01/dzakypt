@@ -1,19 +1,28 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import { chat } from '#lib/chat.svelte.js';
-	import { CASE_STUDIES, PROFILE, caseStudyPrompt } from '#lib/content.js';
+	import { CASE_STUDIES, PROFILE, caseStudyPrompt, type CaseStudy } from '#lib/content.js';
 
 	let { id }: { id: string } = $props();
+
+	const LEAD = 'Dzaky is a product designer that has';
 
 	/** The case studies with a headline, in the case-study list's order. */
 	const studies = CASE_STUDIES.filter((study) => study.headline);
 	const n = studies.length;
 
+	/** How long a line holds, and the fade between one and the next. */
+	const HOLD_MS = 3800;
+	const SWAP_MS = 260;
+
 	let index = $state(0);
+	/** False while the impact line is fading out, before the next one fades in. */
+	let shown = $state(true);
 	/** Pointing at or tabbed onto the heading: hold the line that's on it. */
 	let hovered = $state(false);
 	let focused = $state(false);
 
+	const study = $derived(studies[index]);
 	const still = new MediaQuery('prefers-reduced-motion: reduce');
 
 	// Keeps cycling for as long as the page is open. Each change restarts the
@@ -21,21 +30,54 @@
 	$effect(() => {
 		void index;
 		if (hovered || focused || still.current || n < 2) return;
-		const timer = setTimeout(() => (index = (index + 1) % n), 3800);
-		return () => clearTimeout(timer);
+		let swap: ReturnType<typeof setTimeout>;
+		const timer = setTimeout(() => {
+			shown = false;
+			swap = setTimeout(() => {
+				index = (index + 1) % n;
+				shown = true;
+			}, SWAP_MS);
+		}, HOLD_MS);
+		return () => {
+			clearTimeout(timer);
+			clearTimeout(swap);
+			// Teardown can land mid-fade. Don't leave the line invisible.
+			shown = true;
+		};
 	});
+
+	/** The last word rides with the info mark, so the mark never wraps alone. */
+	function split(line: string) {
+		const at = line.lastIndexOf(' ');
+		return at < 0 ? ['', line] : [line.slice(0, at + 1), line.slice(at + 1)];
+	}
 </script>
 
+{#snippet sentence(of: CaseStudy)}
+	{@const [head, last] = split(of.headline ?? '')}
+	<span class="lead">{LEAD}</span>
+	<span class="impact" class:out={!shown}
+		>{head}<span class="last"
+			>{last}<svg class="info" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<circle cx="12" cy="12" r="9" />
+				<path d="M12 11v5.5" />
+				<circle class="dot" cx="12" cy="7.75" r="0.6" />
+			</svg></span
+		></span
+	>
+{/snippet}
+
 <!--
-	"Dzaky has", then what he has done on one of the case studies, with an
-	info button that asks for that study.
+	One sentence: "Dzaky is a product designer that has", then what he has done
+	on one of the case studies, which changes every few seconds. The whole
+	sentence asks for that study; the small "i" says so.
 
-	A screen reader gets the plain greeting instead of the moving words: a
-	heading that rewrites itself would be read out again and again. Only the
-	line on show is reachable; the rest are inert.
+	A screen reader gets the plain greeting as the heading and the button's own
+	label, rather than words that rewrite themselves under it.
 
-	All the lines sit in one grid cell, so the heading is always as tall as the
-	longest one and nothing below it jumps when they change.
+	Every sentence is also laid out, invisibly, in the same grid cell, so the
+	heading is always as tall as the longest one and nothing below it jumps
+	when the line changes.
 -->
 <h2
 	{id}
@@ -46,115 +88,107 @@
 	onfocusout={() => (focused = false)}
 >
 	<span class="sr-only">{PROFILE.greeting}</span>
-	<span class="lead" aria-hidden="true">Dzaky has</span>
-	<span class="reel">
-		{#each studies as study, i (study.slug)}
-			<span
-				class="line"
-				class:on={i === index}
-				class:past={i !== index && i === (index + n - 1) % n}
-				inert={i !== index}
-			>
-				<span aria-hidden="true">{study.headline}</span><!--
-				--><button
-					type="button"
-					class="info"
-					aria-label="Read the {study.name} case study"
-					title="Read the case study"
-					onclick={() => chat.send(caseStudyPrompt(study))}
-				>
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<circle cx="12" cy="12" r="9" />
-						<path d="M12 11v5.5" />
-						<circle class="dot" cx="12" cy="7.75" r="0.6" />
-					</svg>
-				</button>
-			</span>
-		{/each}
-	</span>
+	{#each studies as ghost (ghost.slug)}
+		<span class="ghost" aria-hidden="true">{@render sentence(ghost)}</span>
+	{/each}
+	<button
+		type="button"
+		class="pick"
+		aria-label="Read the {study.name} case study"
+		onclick={() => chat.send(caseStudyPrompt(study))}
+	>
+		<span aria-hidden="true">{@render sentence(study)}</span>
+	</button>
 </h2>
 
 <style>
 	.headline {
 		display: grid;
-		justify-items: center;
-		gap: 0.125rem;
+	}
+
+	.ghost,
+	.pick {
+		grid-area: 1 / 1;
+		/* Sits on the bottom of the reserved space, a steady distance above
+		   the composer whichever line is showing. */
+		align-self: end;
+		text-wrap: balance;
+	}
+
+	.ghost {
+		visibility: hidden;
+	}
+
+	.pick {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		line-height: inherit;
+		text-align: inherit;
+		cursor: pointer;
 	}
 
 	.lead {
 		color: var(--text-muted);
 	}
 
-	.reel {
-		display: grid;
+	/* The underline is drawn transparent and coloured in on hover, so nothing
+	   shifts when it appears. */
+	.impact {
+		text-decoration: underline 1px solid transparent;
+		text-underline-offset: 0.18em;
+		transition:
+			opacity 260ms ease,
+			filter 260ms ease,
+			text-decoration-color 120ms ease;
 	}
 
-	/* Coming in from below, going out above, through a blur. */
-	.line {
-		grid-area: 1 / 1;
-		align-self: start;
+	.impact.out {
 		opacity: 0;
-		transform: translateY(0.4em);
 		filter: blur(6px);
-		transition:
-			opacity 420ms ease,
-			transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1),
-			filter 420ms ease;
 	}
 
-	.line.past {
-		transform: translateY(-0.4em);
+	.pick:hover .impact {
+		text-decoration-color: var(--text-muted);
 	}
 
-	.line.on {
-		opacity: 1;
-		transform: none;
-		filter: none;
+	.last {
+		white-space: nowrap;
 	}
 
-	/* Rides on the end of the line, so it wraps with the last word rather than
-	   landing on a row of its own. The hit area is bigger than the glyph. */
+	/* A small mark up at the line's top right, like a footnote. Nudged up
+	   with `top` rather than `vertical-align`, which would push the line box
+	   taller and spread a two-line heading apart. */
 	.info {
-		display: inline-grid;
-		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		margin-left: 0.125rem;
-		padding: 0;
-		vertical-align: -0.2em;
-		border: 0;
-		border-radius: 50%;
-		background: none;
-		color: var(--text-muted);
-		cursor: pointer;
-		transition:
-			color 120ms ease,
-			background-color 120ms ease;
-	}
-
-	.info:hover {
-		color: var(--text);
-		background: color-mix(in srgb, currentColor 10%, transparent);
-	}
-
-	.info svg {
-		width: 1.125rem;
-		height: 1.125rem;
+		position: relative;
+		top: -0.3em;
+		width: 0.45em;
+		height: 0.45em;
+		margin-left: 0.12em;
 		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.75;
+		stroke: var(--text-muted);
+		stroke-width: 2.25;
 		stroke-linecap: round;
+		transition: stroke 120ms ease;
 	}
 
 	.info .dot {
-		fill: currentColor;
+		fill: var(--text-muted);
+	}
+
+	.pick:hover .info {
+		stroke: var(--text);
+	}
+
+	.pick:hover .info .dot {
+		fill: var(--text);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.line {
-			transform: none;
+		.impact.out {
 			filter: none;
-			transition: opacity 150ms linear;
 		}
 	}
 </style>
