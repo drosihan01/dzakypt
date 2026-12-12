@@ -641,7 +641,7 @@ But it's one window over two days, so the next step is a matched comparison acro
 		name: 'Summit',
 		keywords: ['summit', 'summit.party', 'trivia', 'daily game', 'game', 'reddit', 'control tower'],
 		summary:
-			'A daily trivia climb I designed, built and run on my own, with 5,000+ daily players on the web and Reddit. Some right answers are secretly duds, and a control tower behind it tunes the questions from what players do.',
+			'A daily trivia climb I designed, built and run on my own, with 5,000+ daily players on the web and Reddit. Some right answers are secretly duds, and a control tower I built shows me every player, question and piece of feedback.',
 		org: 'Personal project',
 		tagline: 'A daily trivia climb with 5,000+ daily players. Name the answer, dodge the duds.',
 		role: 'Everything: game design, the build and running it day to day',
@@ -657,7 +657,8 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		owned: [
 			'The game design: five camps, "Name a…" questions, duds and the clock',
 			'The build, on the web and on Reddit',
-			'The control tower: players, upcoming question banks, every piece of feedback and the metrics behind it'
+			'The control tower: an observability dashboard for players, upcoming question banks, feedback and every metric',
+			'A question bank that groups itself by difficulty'
 		],
 		decisions: [
 			{
@@ -673,10 +674,10 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 **Payoff:** I hear about a bad question the day it goes out, from the people who just played it.`
 			},
 			{
-				title: 'A question bank that sorts itself',
-				body: `The control tower ranks the question bank by difficulty from how players actually do, and lines up upcoming days from it, alongside who's playing and every metric behind the game.
+				title: 'A control tower for a team of one',
+				body: `An observability dashboard for the whole game: who's playing, the question banks coming up, every piece of feedback and every metric behind it. Underneath, the question bank groups itself by difficulty, so upcoming days are lined up without hand-sorting.
 
-**Payoff:** one person can keep a daily game fresh and fair without hand-tuning every question.`
+**Payoff:** one person can see the game's health at a glance and keep it fresh and fair without a team.`
 			},
 			{
 				title: 'Built to be shared',
@@ -691,7 +692,7 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 **Payoff:** nothing worth leaking, and nothing to explain away.`
 			}
 		],
-		outcome: `**5,000+ people play every day**, across the web and Reddit, and the control tower keeps the questions, the difficulty and the feedback loop running without a team.`
+		outcome: `**5,000+ people play every day**, across the web and Reddit, and the control tower lets one person watch the players, the questions and the feedback without a team.`
 	},
 	{
 		slug: 'aquinox',
