@@ -554,34 +554,39 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 			'stores',
 			'conversational'
 		],
+		// Written for the general public: plain words for the shop floor and the
+		// tech (no "intent recognition", "atomic chunks", "VoIP", "Decant
+		// Manager"). Facts and numbers unchanged.
 		summary:
-			'A voice-first AI assistant that gives store teams instant, sourced answers mid-task. Live across 300+ stores and 30,000 team members.',
+			'An AI assistant that store staff can simply talk to while they work, and get a quick answer showing where it came from. Live across 300+ stores and 30,000 team members.',
 		org: 'Kmart and Target',
-		tagline: 'Voice-first AI that gives store teams sourced answers mid-task.',
+		tagline: 'Store staff ask out loud, mid-task, and get an answer they can trust.',
 		role: 'Design engineer',
 		team: 'With a backend engineer and a PM',
 		client: 'Kmart Group (Kmart and Target)',
 		period: 'Jul – Dec 2025',
 		impact: [
 			{ value: '300+', label: 'Stores live' },
-			{ value: '$40M', label: 'Projected ROI' },
-			{ value: '−35%', label: 'New-staff ramp-up time' },
+			{ value: '$40M', label: 'Projected return on investment' },
+			{ value: '−35%', label: 'Time for new staff to get up to speed' },
 			{ value: '+25%', label: 'Task completion' }
 		],
-		problem: `A half-century-old company with no retrievable knowledge base. New hires and veterans alike were expected to simply know the answer: a policy detail, an edge case, what to do when something went wrong. When they didn't, they asked around, guessed, or told the customer the wrong thing.
+		problem: `Picture working on the floor of a Kmart or Target. A customer wants to return something, someone asks where the yellow sweaters are, a delivery needs unpacking safely. Staff were expected to just know the answer: a policy detail, an unusual case, what to do when something went wrong.
+
+The company is half a century old, and what it knew was spread across long documents nobody could search. When staff didn't know, they asked around, guessed, or told the customer the wrong thing.
 
 That cost showed up in five places at once:
 
-- **Compliance:** inconsistent answers become inconsistent standards.
-- **Safety:** an incorrect crisis response leads to incidents.
-- **Revenue:** poor resolution, lost trust, churn.
-- **Productivity:** time spent hunting for an answer instead of serving a customer.
-- **Psychological safety:** staff expected to know, with nowhere to turn.
+- **Consistency:** different answers in different stores means different standards.
+- **Safety:** the wrong response in an emergency leads to incidents.
+- **Sales:** problems left unsolved, lost trust, customers who don't come back.
+- **Time:** minutes spent hunting for an answer instead of serving a customer.
+- **Confidence:** staff expected to know, with nowhere to turn.
 
-Across 200+ stores it had been quietly breaking down for years, unnoticed because nobody was measuring it. The position we took: knowledge shouldn't depend on tenure or memory.`,
-		outcome: `Live across 300+ stores and around 30,000 team members, against a $40M projected ROI. Intent-recognition accuracy rose 18%, ramp-up time for new staff fell 35% and task completion rose 25%.
+Across 200+ stores it had been quietly going wrong for years, unnoticed because nobody was measuring it. The position we took: knowing the answer shouldn't depend on how long you've worked there or what you happen to remember.`,
+		outcome: `Live across 300+ stores and around 30,000 team members, against a projected $40M return. It got 18% better at understanding what people were asking, new staff got up to speed 35% faster, and task completion rose 25%.
 
-The result that mattered most was who used it. Service Desk, the role with the least slack and some of the longest tenure in the building, became one of the heaviest user groups, mostly on return policy. If experienced staff in the hardest role still reached for it constantly, the premise held.`,
+The result that mattered most was who used it. The service desk, where customers bring returns and problems, has the least spare time and some of the longest-serving staff in the store. It became one of the heaviest users, mostly for questions about the returns policy. If experienced staff in the hardest job still reached for it all the time, the idea worked.`,
 		quotes: [
 			{
 				text: 'No retailer has ever done this before, this is innovation.',
@@ -592,49 +597,49 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		],
 		note: 'The engagement is commercially sensitive, so this is a high-level overview. Happy to walk through the detail directly.',
 		owned: [
-			'Product strategy and the voice-first interaction model',
-			"Conversation design, including how it behaves when it doesn't know",
-			'Research on the shop floor: 50+ hours live with staff, 45+ team members tested',
-			'The knowledge base: 120+ legacy documents parsed into atomic, retrievable pieces',
-			'The front end'
+			'The product plan, and the call to make it something you talk to',
+			"How it talks, including what it does when it doesn't know",
+			'Research on the shop floor: 50+ hours alongside staff, and testing with 45+ team members',
+			'Its library of answers: 120+ old documents broken into small pieces it can find and quote',
+			'The front end: the part people see and use'
 		],
 		decisions: [
 			{
-				title: 'Voice first, with text as the fallback',
-				body: `Staff need answers mid-task: hands on a box cutter, decanting stock, serving a customer at the register. Stopping to type is slow, and in a lot of those moments it isn't safe or compliant either. Voice was the only interface that let someone ask without putting down what they were holding.
+				title: 'Talk first, type if you need to',
+				body: `Staff need answers in the middle of a task: holding a box cutter, unpacking stock, serving a customer at the register. Stopping to type is slow, and in many of those moments it isn't safe or allowed either. Speaking was the only way to ask without putting down what they were holding.
 
-**Tradeoff:** voice made it a hardware problem too. We built a two-channel VoIP setup and upgraded headsets so the assistant runs alongside radio comms, with no switching devices mid-task. Text input went in for loud floors, hearing differences or simple preference. Voice is the fast path, not the only path.`,
+**Tradeoff:** speaking made it a hardware problem too. We set up upgraded headsets with two channels, the store radio on one and the assistant on the other, so nobody switches devices mid-task. Typing stayed for loud areas, hearing differences or simple preference. Talking is the fast way, not the only way.`,
 				shot: {
 					src: '/work/frontline-01.svg',
 					alt: 'Store radio on channel one and the assistant on channel two, both feeding a single headset, with a typed-input fallback beside it.',
 					caption:
-						'Two channels into one headset, so nobody switches hardware mid-task — and a typed path for anyone who cannot or would rather not speak.'
+						"The store radio and the assistant in one headset, so nobody swaps devices mid-task, and typing for anyone who can't or would rather not speak."
 				}
 			},
 			{
-				title: 'Speed before everything',
-				body: `Testing showed slowness alone was enough to kill trust, even when the answer underneath was correct. Help only counts if it arrives as fast as the moment does.
+				title: "Fast, or it doesn't count",
+				body: `Testing showed that a slow answer was enough to lose people's trust, even when it was right. Help only counts if it arrives while the moment is still happening.
 
-**Tradeoff:** a dedicated engineer, brought on solely to solve for latency. No amount of accuracy matters if it lands too late to use.`
+**Tradeoff:** an engineer brought on just to make it faster. No amount of accuracy matters if the answer comes too late to use.`
 			},
 			{
-				title: 'When unsure, default to safety',
-				body: `Calibration means knowing what to do when the system doesn't know. Someone facing a safety incident should not be negotiating with an AI that can't help them.
+				title: 'When unsure, play it safe',
+				body: `The assistant has to know what to do when it doesn't know. Someone dealing with a safety emergency shouldn't be going back and forth with an AI that can't help them.
 
-**Tradeoff:** the unknown case falls back to an internet search and an instruction to call triple zero. The ideal answer was the Decant Manager, but under genuine uncertainty the safest answer wins.`,
+**Tradeoff:** when it can't find an answer it trusts, it falls back to a web search and tells them to call triple zero, Australia's emergency number. The ideal answer would have been the manager in charge of unpacking deliveries, but when it's genuinely unsure, the safest answer wins.`,
 				shot: {
 					src: '/work/frontline-03.svg',
-					alt: 'A safety query passing through a confidence gate that falls below threshold, routing to an internet search and an instruction to call triple zero.',
-					caption: 'The unknown-answer path. When unsure, default to safety.'
+					alt: "A safety question the assistant isn't sure about, sent to a web search and an instruction to call triple zero.",
+					caption: "What happens when it doesn't know: play it safe."
 				}
 			},
 			{
 				title: 'Teach it how to answer, not just what to know',
-				body: `There was no source of truth to plug into, so we built one: policy, protocols, training modules, product, signage, laws, manuals and contracts. 120+ documents, mostly long legacy PDFs and decks never built to be searched, broken into atomic, retrievable pieces by a purpose-written parser. A testing suite then trained how it responds, so the answer that comes back matches what a real person asking a real question needs.`,
+				body: `There was nothing to plug it into, so we built it: policies, procedures, training, products, signs, laws, manuals and contracts. 120+ documents, mostly long old PDFs and slide decks never meant to be searched, broken into small self-contained pieces by a tool written for the job, so the assistant can find exactly the right one. A set of tests then shaped how it replies, so the answer that comes back is what a real person asking a real question needs.`,
 				shot: {
 					src: '/work/frontline-02.svg',
 					alt: 'A four-stage pipeline: 120-plus legacy PDFs and decks, into a parser that splits, tags and embeds them, into a grid of atomic chunks, into ranked retrieval.',
-					caption: 'Legacy documents nobody could search, broken into pieces that could be.'
+					caption: 'Old documents nobody could search, broken into pieces that could be.'
 				}
 			}
 		],
@@ -746,60 +751,63 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 			'store layout',
 			'miro'
 		],
+		// Written for the general public: plain words for retail (no "focal
+		// walls", "size depth", "settable", "Spaceman"). Facts and numbers
+		// unchanged.
 		summary:
-			"Turns head office's visual merchandising plans into windows each store can actually set, rebuilt every morning around that store's live stock. In the pilot, stand-ins drove 85% of the window's revenue, and it sold units 39% faster than the original plan was modelled to.",
+			"Head office designs how every store's displays should look, but every store has different stock. EVM Studio rebuilds the plan each morning around what that store actually has. In the pilot, stand-in items drove 85% of the display's sales, and it sold 39% faster than the original plan was forecast to.",
 		org: 'Kmart and Target',
 		client: 'Kmart Group (Kmart and Target)',
-		tagline: "Head office's window plans, rebuilt every morning around each store's real stock.",
+		tagline: "Head office's display plans, rebuilt every morning around what each store actually has.",
 		role: 'Product lead and builder: product, design and the build',
-		team: 'Solo, with a backend engineer on the geofencing aggregation',
+		team: 'Solo, with a backend engineer on the location-based data',
 		impact: [
-			{ value: '85%', label: 'Window revenue from stand-ins' },
-			{ value: '+39%', label: 'Unit sales vs the original plan' },
-			{ value: '~$4M', label: 'Modelled yearly savings, 368 stores' }
+			{ value: '85%', label: 'Display sales from stand-in items' },
+			{ value: '+39%', label: 'Faster sales than the original plan' },
+			{ value: '~$4M', label: 'Savings a year, modelled across 368 stores' }
 		],
-		problem: `Windows, focal walls and feature fixtures in apparel sell the most, and the plans for them came from head office as 40+ page PDFs, designed as if every store had perfect stock.
+		problem: `Walk into a Kmart or Target and the first things you see are the displays: the windows, the big wall facing the entrance, the feature tables. In clothing, these spots sell the most. Each season, head office designs how they should look and sends every store the plan as a 40+ page PDF, drawn as if every store had every item in every size.
 
-They don't. At the pilot store, only **18 of 32** planned womenswear styles had enough sizes to set as designed. So teams hunted the backroom with handheld scanners, guessed at substitutes, or waited for the mid-week delivery, leaving the best spots in the store half-dressed through the busiest days of a launch.
+They don't. At the pilot store, only **18 of 32** planned womenswear styles had enough sizes to put out as designed. So staff hunted the stockroom with handheld scanners, guessed at substitutes, or waited for the mid-week delivery, leaving the best spots in the store half-empty through the busiest days of a new range.
 
-Underneath that, four teams plan a range in four places. Merchandising works in Spaceman, design in its own garment software, visual merchandising in Illustrator and Publisher, and supply chain sits outside all of it. The store gets the PDF at the end.`,
+Underneath that, four teams plan each range in four different places: the team planning shelf space in a store-layout tool, the designers in their own clothing software, the display team in design and publishing software, and supply chain outside all of it. The store only gets the PDF at the end.`,
 		owned: [
-			'Product direction, from framing the problem to the store pilot',
-			'The rules that turn expert merchandising judgement into checks the system can run',
-			'The store experience: photo task cards, sent where store teams already work',
-			'The build itself: a serverless app on Cloudflare with a Gemini model, fed by live store stock and sales data'
+			'Where the product went, from defining the problem to the store pilot',
+			"Turning an expert's eye for displays into rules a computer can check",
+			'What store staff see: task cards with photos, sent to the app they already use',
+			"Building it: a web app running on Cloudflare with Google's Gemini AI model, fed by each store's live stock and sales"
 		],
 		decisions: [
 			{
 				title: 'Rules decide what fits, AI decides what looks good',
-				body: `Hard checks go first. Anything out of stock, short on sizes or physically too big for the fixture is ruled out before the AI sees it. Only then does the model judge colour, silhouette and outfit balance.
+				body: `Strict checks come first. Anything out of stock, short on sizes or too big for the display is ruled out before the AI sees it. Only then does the AI judge colour, shape and how the outfits work together.
 
-**Payoff:** the AI can't put a garment on the wall that isn't in the store. It only ever chooses between things that are.`
+**Payoff:** the AI can't put an item on the wall that isn't in the store. It only ever picks between things that are.`
 			},
 			{
 				title: 'Stand-ins, not gaps',
-				body: `A product counts as settable only with at least two units in each size band, and a window passes only when 70% of it is settable. Below that, stand-ins fill the gaps in a fixed order: the same style in another colour first, then an equivalent cut, a coordinating piece, a proven best seller, and finally the best visual match.
+				body: `An item only counts as ready to display with at least two of it in each size group, and a display only passes when 70% of it is ready. Below that, stand-ins fill the gaps in a set order: the same style in another colour first, then a similar cut, a piece that goes with the outfit, a proven best seller, and finally whatever looks closest.
 
-**Payoff:** the window goes up on Monday instead of waiting for stock. The top seller on the pilot wall was a stand-in, at 18% of the window's revenue.`
+**Payoff:** the display goes up on Monday instead of waiting for stock. The best seller on the pilot wall was a stand-in, making 18% of the display's sales.`
 			},
 			{
-				title: 'Swap back when the stock lands',
-				body: `The system keeps a running record of what's actually hanging. When a delivery brings the planned garment back above size depth, the store gets a task to put the original back.
+				title: 'Swap back when the stock arrives',
+				body: `The system keeps track of what's actually on display. When a delivery brings back enough sizes of the planned item, the store gets a task to put the original back up.
 
-**Payoff:** stores sell from day one and still end up on the designer's plan, instead of choosing one or the other.`
+**Payoff:** stores sell from day one and still end up with the designer's plan, instead of choosing one or the other.`
 			},
 			{
 				title: 'Send tasks where staff already work',
-				body: `Store teams won't log into a separate AI tool in the middle of a changeover. So the instructions go out as photo task cards in the store task system they already use, not as another app.
+				body: `Store teams won't log into a separate AI tool halfway through changing a display. So the instructions go out as task cards with photos, in the store task app they already use.
 
-**Payoff:** it closed the loop between head office's intent and what goes on the wall.`
+**Payoff:** what head office intended is finally what ends up on the wall.`
 			}
 		],
-		outcome: `Piloted on one womenswear window at one store. Stand-ins drove **85%** of the window's revenue and **87%** of units sold. The window sold units **39% faster** than the original plan was modelled to. Positions that would normally have sat empty sold stock on both the stand-in day and the swap-back day.
+		outcome: `Tested on one womenswear window at one store. Stand-ins drove **85%** of the window's sales and **87%** of the items sold. The window sold items **39% faster** than the original plan was forecast to. Spots that would normally have sat empty sold stock on both the day the stand-ins went up and the day the originals went back.
 
-Modelled across all 368 apparel stores, that's about **52,000 store hours a year** back on the floor (roughly $2M) and around **$2M a year** in avoided markdowns: about **$4M a year** before counting a single extra sale.
+Modelled across all 368 clothing stores, that's about **52,000 staff hours a year** back on the shop floor (roughly $2M) and around **$2M a year** less lost to markdowns, the discounts needed to clear unsold stock: about **$4M a year** before counting a single extra sale.
 
-But it's one window over two days, so the next step is a matched comparison across a cluster of about 20 stores before anything goes to the full fleet.`
+But it's one window over two days, so the next step is a fair comparison across a group of about 20 similar stores before it goes to every store.`
 	},
 	{
 		// From his Frog case study deck (Jun – Sep 2024); cleared by him to use.
