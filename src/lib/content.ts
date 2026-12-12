@@ -783,40 +783,73 @@ Modelled across all 368 apparel stores, that's about **52,000 store hours a year
 But it's one window over two days, so the next step is a matched comparison across a cluster of about 20 stores before anything goes to the full fleet.`
 	},
 	{
+		// From his Frog case study deck (Jun – Sep 2024); cleared by him to use.
+		// The resume's older figures (45% faster selection, 20% less waste)
+		// aren't in the deck; left out here until he confirms where they come
+		// from. A draft until there are screens of the unit and the app.
 		slug: 'aquinox',
-		headline: 'designed a connected device for Asahi',
+		headline: 'designed a home drinks system people would pay double for',
 		brand: { label: 'Asahi', bg: '#CFE3D6', fg: '#0B2A5B', logos: ['asahi'], logoColour: true },
 		draft: true,
 		name: 'Aquinox',
-		keywords: ['aquinox', 'asahi', 'connected', 'hardware', 'device'],
-		summary:
-			'A connected hardware and software experience for Asahi — 45% faster selection, 20% less product waste, double the perceived value in concept testing.',
-		org: 'Frog, for Asahi',
-		tagline: 'A connected product, with hardware and software designed as one.',
-		role: 'Product designer',
-		client: 'Asahi, at Frog',
-		period: '2023 – 2025',
-		impact: [
-			{ value: '+45%', label: 'Selection speed' },
-			{ value: '−20%', label: 'Product waste' },
-			{ value: '2×', label: 'Perceived value' }
+		keywords: [
+			'aquinox',
+			'asahi',
+			'connected',
+			'hardware',
+			'device',
+			'dispenser',
+			'beverage',
+			'drinks',
+			'companion app'
 		],
-		problem: `Aquinox is a connected product: hardware on one side, software on the other, and a decision in the middle that only makes sense when you consider both. Design either half on its own and you get something that works in a demo and fails on a bench.`,
-		outcome: `Selection speed up 45% and product waste down 20%, and the two are the same finding: most of the waste came from the wrong choice rather than from overuse. Perceived value doubled in concept testing.`,
+		summary:
+			"An in-home drinks system for Asahi, designed at Frog: a dispenser over the kitchen sink that pours anything from water to premium drinks, tailored to each person in the house, with a companion app. A fully tailored drink takes 3.2 seconds and two taps, and people said they'd pay twice the expected price.",
+		org: 'Frog, for Asahi',
+		tagline: 'Your drink, the way you like it, two taps from the kitchen sink.',
+		role: 'Lead product designer for the over-sink unit, with a supporting hand on the companion app: concepts, research, interaction design, the design system and rapid prototyping',
+		team: "A Frog team of two lead product designers (one per stream), a product manager, a creative technologist, two junior designers and a UX researcher, working alongside the client's industrial and brand design teams",
+		client: 'Asahi, at Frog',
+		period: 'Jun – Sep 2024',
+		impact: [
+			{ value: '3.2s', label: 'To pour a drink tailored to your profile' },
+			{ value: '2 taps', label: 'To your usual drink, any time of day' },
+			{ value: '2×', label: "What people said they'd pay vs the expected price" }
+		],
+		problem: `Australia's cost of living was squeezing household budgets, and families were cutting back on nights out. The client's drinks sales were falling with them. The way forward was to bring the drinks home, into the moments people entertain there.
+
+But a home drinks dispenser is a non-essential purchase. Handy access to the right drinks wasn't enough on its own: it needed a personal experience that set it apart and justified the price.`,
 		owned: [
-			'The end-to-end experience, hardware and software',
-			'The selection flow, settled together with the physical product'
+			'The interface built into the over-sink unit, from concept to tested design',
+			'A supporting hand on the companion app: profiles, favourite drinks and tracking',
+			'Components for the shared design system, used across both interfaces',
+			'Research and workshops with client stakeholders, and rapid prototypes to test with'
 		],
 		decisions: [
 			{
-				title: 'Design both halves together',
-				body: `The interface couldn't be fitted around the hardware's constraints after the fact. The selection flow and the physical product were settled together, and the arguments about where each decision belonged, in the device or in the app, were the real work.`
+				title: 'One tap to your drink, the way you like it',
+				body: `Each person in the house has a profile with their usual drinks, already set to their size, carbonation and temperature. One tap pours it, and it can still be changed mid-way if they change their mind.
+
+**Tradeoff:** every setting is a chance to add friction. So customisation lives in the profile, set once, and the pour itself stays simple: personalisation as a reward, not a chore.
+
+**Payoff:** a fully tailored drink in 3.2 seconds and two taps.`
 			},
 			{
-				title: 'Make the right choice fast',
-				body: `Selection was the centre of it: getting someone to the right choice quickly, with enough information to be confident and not so much that they stall.`
+				title: 'Every drink on one screen',
+				body: `Instead of rows of buttons and settings menus, one layout holds every drink, so moving between them is almost instant. That matters most when you're pouring for guests with different tastes and don't want to stop the conversation to do it.`
+			},
+			{
+				title: 'Water first, the right drink at the right moment',
+				body: `Most of what a household pours is water, but the business needed the product to sell its drinks. Water is always one step away. The client's drinks are put in front of the right person in the house at the right time, rather than pushed at everyone.
+
+**Payoff:** something people use all day, that still earns its keep commercially.`
+			},
+			{
+				title: 'Design for the build',
+				body: `The screen lived on a physical product still being engineered, with industrial, digital and brand design all running in parallel towards a pilot. Weekly reviews with the client and the industrial design team, and three rounds of in-home testing, meant designs were checked against real material and technical limits, and the findings fed back into the industrial and brand design too.`
 			}
-		]
+		],
+		outcome: `The unit's interface, the companion app and a launch website came together as one experience, ready for a pilot at the end of 2024. In the client's results, a drink fully tailored to someone's profile took **3.2 seconds** and **two taps**, and when asked what they'd pay, people named **twice the expected price** of the unit.`
 	}
 ];
 
