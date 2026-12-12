@@ -1,17 +1,13 @@
 <script lang="ts">
+	import Divider from './Divider.svelte';
 	import Markdown from './Markdown.svelte';
 	import { BOOKING, type CaseStudy } from '#lib/content.js';
 
 	let {
 		study,
-		/** Heading level to start at, so the card nests correctly under its turn. */
-		level = 4,
-		/** Full-screen: let images use the width, but hold prose to a measure. */
-		wide = false
-	}: { study: CaseStudy; level?: number; wide?: boolean } = $props();
-
-	/** Anchor for a section, in the full-screen view only. */
-	const anchor = (key: string) => (wide ? `full-${key}` : undefined);
+		/** Heading level to start at, so sections nest under the study's title. */
+		level = 4
+	}: { study: CaseStudy; level?: number } = $props();
 	/** One level under the section headings, for each decision's title. */
 	const sublevel = $derived(Math.min(level + 1, 6));
 	// Dev-only nudge so the layout is visible before any images exist.
@@ -19,12 +15,15 @@
 </script>
 
 <!--
-	Ordered for someone skimming a stack of portfolios: the one-line result and
-	its numbers first, then the facts of the job, then why it mattered, what he
-	personally owned, the few calls that shaped it, and what changed. Every
-	section can be read on its own.
+	Ordered for someone skimming a stack of portfolios: the numbers first (the
+	title and blurb above them are CaseArticle's), then the facts of the job,
+	then why it mattered, what he personally owned, the few calls that shaped
+	it, and what changed. Every section can be read on its own.
+
+	Text holds to the reading column. Pictures break out of it to the width of
+	the chat pane, since the work is the thing worth seeing large.
 -->
-<div class="doc" class:wide id={anchor('overview')}>
+<div class="doc">
 	{#if study.draft}
 		<p class="draft" role="note">
 			<span class="draft-tag">In progress</span>
@@ -37,8 +36,6 @@
 			{/if}
 		</p>
 	{/if}
-
-	<p class="lede">{study.summary}</p>
 
 	{#if study.impact?.length}
 		<!-- Values in the body sans and the text colours, labels in sentence
@@ -79,7 +76,7 @@
 	</dl>
 
 	{#if study.cover}
-		<figure>
+		<figure class="bleed">
 			<img src={study.cover.src} alt={study.cover.alt} loading="lazy" />
 			{#if study.cover.caption}<figcaption>{study.cover.caption}</figcaption>{/if}
 		</figure>
@@ -90,13 +87,15 @@
 		</p>
 	{/if}
 
-	<section id={anchor('problem')}>
+	<Divider />
+	<section>
 		<svelte:element this={`h${level}`} class="sub">The problem</svelte:element>
 		<div class="prose"><Markdown text={study.problem} /></div>
 	</section>
 
 	{#if study.owned.length}
-	<section id={anchor('role')}>
+	<Divider />
+	<section>
 		<svelte:element this={`h${level}`} class="sub">What I owned</svelte:element>
 		<ul class="owned">
 			{#each study.owned as item (item)}
@@ -107,7 +106,8 @@
 	{/if}
 
 	{#if study.decisions.length}
-	<section id={anchor('decisions')}>
+	<Divider />
+	<section>
 		<svelte:element this={`h${level}`} class="sub">Key decisions</svelte:element>
 		{#each study.decisions as decision (decision.title)}
 			<div class="decision">
@@ -115,28 +115,30 @@
 					>{decision.title}</svelte:element
 				>
 				<div class="prose"><Markdown text={decision.body} /></div>
-				{#if decision.shot}
-					<!-- The picture sits with the call it shows, not in a gallery
-					     after all of them. -->
-					<figure class="shot">
-						<img src={decision.shot.src} alt={decision.shot.alt} loading="lazy" />
-						{#if decision.shot.caption}<figcaption>{decision.shot.caption}</figcaption>{/if}
-					</figure>
-				{/if}
 			</div>
+			{#if decision.shot}
+				<!-- The picture sits with the call it shows, not in a gallery
+				     after all of them. Outside the decision's rule, which would
+				     otherwise run down beside it. -->
+				<figure class="shot bleed">
+					<img src={decision.shot.src} alt={decision.shot.alt} loading="lazy" />
+					{#if decision.shot.caption}<figcaption>{decision.shot.caption}</figcaption>{/if}
+				</figure>
+			{/if}
 		{/each}
 	</section>
 	{/if}
 
 	{#each study.shots ?? [] as shot (shot.src)}
-		<figure>
+		<figure class="bleed">
 			<img src={shot.src} alt={shot.alt} loading="lazy" />
 			{#if shot.caption}<figcaption>{shot.caption}</figcaption>{/if}
 		</figure>
 	{/each}
 
 	{#if study.outcome || study.quotes?.length || study.note}
-	<section class="last" id={anchor('outcome')}>
+	<Divider />
+	<section class="last">
 		{#if study.outcome}
 			<svelte:element this={`h${level}`} class="sub">Outcome</svelte:element>
 			<div class="prose"><Markdown text={study.outcome} /></div>
@@ -155,8 +157,6 @@
 </div>
 
 <style>
-	/* Prose past ~44rem gets hard to track line to line, so only the figures
-	   take the extra width in the full-screen view. */
 	/* Quiet, but first: it sets expectations before the reader commits. */
 	.draft {
 		margin: 0 0 1.25rem;
@@ -178,32 +178,6 @@
 		margin-right: 0.375rem;
 		font-weight: 600;
 		color: var(--text);
-	}
-
-	.doc.wide :is(.draft, .lede, .impact, .facts, section, .dev-note) {
-		max-width: 44rem;
-	}
-
-	/* Jumps land below the sticky section list, not under it. */
-	.doc.wide,
-	.doc.wide section {
-		scroll-margin-top: var(--toc-offset, 2rem);
-	}
-
-	.doc.wide:focus,
-	.doc.wide section:focus {
-		outline: none;
-	}
-
-	.lede {
-		margin: 0 0 1.25rem;
-		font-size: 1.0625rem;
-		line-height: 1.5;
-		text-wrap: pretty;
-	}
-
-	.doc.wide .lede {
-		font-size: 1.25rem;
 	}
 
 	/* All the results in one row. On a phone, three stay in a row and four
@@ -254,10 +228,6 @@
 		color: var(--text);
 	}
 
-	.doc.wide .value {
-		font-size: 1.75rem;
-	}
-
 	.label {
 		font-size: 0.8125rem;
 		line-height: 1.35;
@@ -270,8 +240,7 @@
 			padding: 0.625rem 0.75rem;
 		}
 
-		.value,
-		.doc.wide .value {
+		.value {
 			font-size: 1.25rem;
 		}
 	}
@@ -302,12 +271,9 @@
 		line-height: 1.4;
 	}
 
+	/* The dividers between sections (Divider) carry the spacing. */
 	section {
-		margin-bottom: 2rem;
-	}
-
-	section.last {
-		margin-bottom: 0;
+		margin: 0;
 	}
 
 	/* Section headings carry the skim, so they are in the text colour and a
@@ -317,10 +283,6 @@
 		font-size: 1rem;
 		font-weight: 600;
 		color: var(--text);
-	}
-
-	.doc.wide .sub {
-		font-size: 1.125rem;
 	}
 
 	.owned {
@@ -339,7 +301,8 @@
 		border-left: 2px solid var(--border);
 	}
 
-	.decision + .decision {
+	.decision + .decision,
+	.shot + .decision {
 		margin-top: 1.25rem;
 	}
 
@@ -351,7 +314,7 @@
 	}
 
 	.shot {
-		margin: 1rem 0 0;
+		margin: 1.25rem 0 0;
 	}
 
 	.quote {
@@ -379,6 +342,23 @@
 
 	figure {
 		margin: 0 0 1.75rem;
+	}
+
+	/* Out of the reading column to the width of the chat pane, less the
+	   column's gutter, centred on the column: the same breakout as cards in
+	   answers (MessageItem), measured off the scroller's container. --col is
+	   the column's text width, worked out the same way the page sets it. */
+	.bleed {
+		--w: min(80rem, 100cqw - 2 * var(--gutter, 1rem));
+		--col: calc(min(var(--measure), 100cqw) - 2 * var(--gutter, 1rem));
+		width: var(--w);
+		margin-left: calc((var(--col) - var(--w)) / 2);
+	}
+
+	/* The caption goes back into the column, lined up with the text. */
+	.bleed figcaption {
+		max-width: var(--col);
+		margin-left: calc((var(--w) - var(--col)) / 2);
 	}
 
 	img {

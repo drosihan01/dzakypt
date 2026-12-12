@@ -1,5 +1,4 @@
 <script lang="ts">
-	import CaseFull from '#lib/components/CaseFull.svelte';
 	import Composer from '#lib/components/Composer.svelte';
 	import FollowUps from '#lib/components/FollowUps.svelte';
 	import MessageItem from '#lib/components/MessageItem.svelte';
@@ -7,9 +6,17 @@
 	import { PROFILE } from '#lib/content.js';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
+	import { reading } from '#lib/reading.svelte.js';
 	import { fade } from 'svelte/transition';
 
 	const RAIL_KEY = 'dzakypt:rail';
+
+	/* Reading mode belongs to the chat it was opened in: moving to another
+	   chat, or a new one, brings the app back. */
+	$effect(() => {
+		void chat.activeId;
+		reading.exit();
+	});
 
 	let drawer = $state(false);
 	let collapsed = $state(false);
@@ -260,7 +267,13 @@
 
 <a class="skip-link" href="#composer-input">Skip to the message box</a>
 
-<div class="shell">
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && reading.on) reading.exit();
+	}}
+/>
+
+<div class="shell" class:reading={reading.on}>
 	<Sidebar open={drawer} {collapsed} onclose={() => (drawer = false)} oncollapse={toggleRail} />
 
 	<div
@@ -337,6 +350,22 @@
 				</div>
 			</div>
 
+			{#if reading.on}
+				<!-- Always in reach while the bars are away, wherever the reader
+				     has scrolled to. -->
+				<button
+					type="button"
+					class="icon-btn leave"
+					onclick={() => reading.exit()}
+					transition:fade={{ duration: 150 }}
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="m6 6 12 12M18 6 6 18" />
+					</svg>
+					<span class="sr-only">Exit full screen</span>
+				</button>
+			{/if}
+
 			<div class="dock" bind:this={dock}>
 				<div class="column">
 					{#if away}
@@ -366,7 +395,6 @@
 	</div>
 </div>
 
-<CaseFull />
 
 <p class="sr-only" role="status">
 	{chat.activity || chat.announcement}
@@ -393,6 +421,32 @@
 		flex-direction: column;
 		flex: 1;
 		min-width: 0;
+	}
+
+	/* Reading mode (CaseArticle's expand button): the sidebar, top bar and
+	   composer go, and the transcript has the screen. Display none, so the
+	   bars measure zero and the scroller's padding for them goes too. */
+	.shell.reading :global(#chat-rail),
+	.shell.reading .topbar,
+	.shell.reading .dock {
+		display: none;
+	}
+
+	/* And only the study being read: every other turn goes, and so does the
+	   rest of its own reply (the text before it, the actions after). */
+	.shell.reading .log > :global(:not(:has([data-full]))),
+	.shell.reading .log :global(.body > :not([data-full])) {
+		display: none;
+	}
+
+	.leave {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		z-index: 3;
+		background: var(--bg);
+		border-color: var(--border);
+		color: var(--text);
 	}
 
 	/* Full height with a fade. In a conversation the top bar and the composer

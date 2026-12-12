@@ -60,9 +60,15 @@
 				{/if}
 
 				{#if message.artifact && message.done}
-					<div class="wide">
+					{#if message.artifact.kind === 'case'}
+						<!-- A case study reads at the column's width; only its
+						     pictures break out (CaseBody). -->
 						<Artifact artifact={message.artifact} />
-					</div>
+					{:else}
+						<div class="wide">
+							<Artifact artifact={message.artifact} />
+						</div>
+					{/if}
 				{/if}
 
 				{#if message.done}

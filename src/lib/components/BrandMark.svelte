@@ -2,8 +2,13 @@
 	import type { CaseStudy } from '#lib/content.js';
 	import { LOGOS, logoStyle } from '#lib/logos.js';
 
-	let { brand, scale = 1.15 }: { brand: NonNullable<CaseStudy['brand']>; scale?: number } =
-		$props();
+	let {
+		brand,
+		scale = 1.15,
+		/** Draw every logo in the text colour, even ones that keep their own
+		    colours on their card: off the card, on the page, those can vanish. */
+		mono = false
+	}: { brand: NonNullable<CaseStudy['brand']>; scale?: number; mono?: boolean } = $props();
 </script>
 
 <!--
@@ -15,7 +20,7 @@
 	<span class="sr-only">{brand.label}</span>
 	<span class="logos" aria-hidden="true">
 		{#each brand.logos as key (key)}
-			{#if brand.logoColour}
+			{#if brand.logoColour && !mono}
 				<img src={LOGOS[key].src} alt="" style={logoStyle(key, false, scale)} />
 			{:else}
 				<span class="mark" style={logoStyle(key, true, scale)}></span>

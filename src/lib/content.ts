@@ -1235,6 +1235,15 @@ const PREPARED = new Set(
 	].map((prompt) => bare(prompt))
 );
 
+/**
+ * A study's result as a standalone line: the home card's headline, which
+ * finishes "Dzaky has…", given its capital. The name when it has none.
+ */
+export function studyHeadline(study: CaseStudy) {
+	const line = study.headline ?? study.name;
+	return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
 /** The question a case-study card asks when it is clicked. */
 export function caseStudyPrompt(study: CaseStudy) {
 	return `Tell me about ${study.name}`;

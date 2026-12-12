@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { chat } from '#lib/chat.svelte.js';
-	import { CASE_STUDIES, caseStudyPrompt } from '#lib/content.js';
+	import { CASE_STUDIES, caseStudyPrompt, studyHeadline } from '#lib/content.js';
 	import BrandMark from './BrandMark.svelte';
-
-	/** The home card's headline finishes "Dzaky has…"; on its own it needs a capital. */
-	const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 </script>
 
 <!--
@@ -40,7 +37,7 @@
 					</span>
 				</span>
 
-				<span class="headline">{capital(study.headline ?? study.tagline)}</span>
+				<span class="headline">{study.headline ? studyHeadline(study) : study.tagline}</span>
 
 				<span class="foot">
 					{#if stat}
