@@ -178,7 +178,7 @@ export const RESUME: Resume = {
 			period: 'Mar 2023 – Mar 2025',
 			summary: 'Clients: Asahi, Maruti Suzuki, Star Casino, Western Power, Stockland.',
 			points: [
-				'Led the end-to-end experience for Aquinox, a connected hardware and software product for Asahi: 45% faster selection, 20% less product waste and 2x perceived value in concept testing.',
+				"Led the end-to-end experience for Aquinox, an in-home drinks system and companion app for Asahi: a drink tailored to the person at the tap in 3.2 seconds and two taps, and people said they'd pay twice the expected price.",
 				"Owned FASTag tolling, parking and the dealer locator in the app for Maruti Suzuki, India's largest carmaker (1M+ downloads), plus NEXA's entire car configurator line.",
 				'Designed consumer and utility platforms at scale: a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
 				"Designed Stockland's shopping-centre websites."
@@ -787,9 +787,8 @@ But it's one window over two days, so the next step is a matched comparison acro
 	},
 	{
 		// From his Frog case study deck (Jun – Sep 2024); cleared by him to use.
-		// The resume's older figures (45% faster selection, 20% less waste)
-		// aren't in the deck; left out here until he confirms where they come
-		// from. A draft until there are screens of the unit and the app.
+		// The resume quotes the same figures. A draft until there are screens
+		// of the unit and the app.
 		slug: 'aquinox',
 		headline: 'designed a home drinks system people would pay double for',
 		brand: { label: 'Asahi', bg: '#CFE3D6', fg: '#0B2A5B', logos: ['asahi'], logoColour: true },
