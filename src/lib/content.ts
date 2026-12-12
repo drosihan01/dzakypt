@@ -785,7 +785,7 @@ But it's one window over two days, so the next step is a matched comparison acro
 	{
 		slug: 'aquinox',
 		headline: 'designed a connected device for Asahi',
-		brand: { label: 'Asahi', bg: '#D3D7DC', fg: '#0B2A5B', logos: ['asahi'], logoColour: true },
+		brand: { label: 'Asahi', bg: '#CFE3D6', fg: '#0B2A5B', logos: ['asahi'], logoColour: true },
 		draft: true,
 		name: 'Aquinox',
 		keywords: ['aquinox', 'asahi', 'connected', 'hardware', 'device'],
