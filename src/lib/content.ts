@@ -879,12 +879,60 @@ Customers meet it through many experiences: the app, the website, StarTrack and 
 		decisions: [],
 		outcome: `The Next Gen Design System is in use today.`,
 		cover: {
-			alt: 'The Next Gen Design System: the same foundations and components across the Australia Post app, website and StarTrack.'
+			src: '/work/auspost-home.webp',
+			alt: 'The auspost.com.au home page: a red hero, a card to track a delivery or search the site, and quick links.',
+			caption: 'auspost.com.au, built on the Next Gen Design System.'
 		},
+		// Screens from the live site (December 2026) and the app's App Store
+		// listing.
 		shots: [
-			{ alt: 'Foundations: colour, type and spacing tokens.' },
-			{ alt: 'One component in detail, with every state.' },
-			{ alt: 'The same components in the app, on the website and in StarTrack.' }
+			{
+				src: '/work/auspost-startrack.webp',
+				alt: 'The StarTrack business page, in StarTrack blue.',
+				caption: 'StarTrack: the same system in its own colours.'
+			},
+			{
+				src: '/work/auspost-business.webp',
+				alt: 'The MyPost Business landing page, with a sign-up button and tabs.'
+			},
+			{
+				src: '/work/auspost-business-features.webp',
+				alt: 'MyPost Business feature cards in a carousel.'
+			},
+			{
+				src: '/work/auspost-locations.webp',
+				alt: 'A search card to find a location or service, with a type menu and filters.'
+			},
+			{
+				src: '/work/auspost-app-track.webp',
+				alt: 'The app: tracking one parcel, with a safe-place option.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-dark.webp',
+				alt: 'The app in dark mode: a list of tracked parcels.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-notify.webp',
+				alt: 'The app: a delivery notification.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-collect.webp',
+				alt: 'The app: a QR code to collect a parcel at a Post Office.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-safe-place.webp',
+				alt: 'The app: a photo showing where a parcel was left.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-collect-for-me.webp',
+				alt: 'The app: a form to let someone else collect a parcel.',
+				ratio: '720 / 1558'
+			}
 		]
 	},
 	{
