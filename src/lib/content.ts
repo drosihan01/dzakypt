@@ -448,7 +448,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 
 Their day began in the back office, piecing the picture together one system at a time.
 
-**The question:** could a manager walk in and know what needs attention, and what to do, without that hour at the desk?`,
+**The question:** could a manager walk in and know what needs attention, and what to do, without that hour at the desk? A rough ChatGPT prototype proved they wanted the help.`,
 		research: `No Kmart project starts without ethnography. If it touches refilling clothing racks, unpacking deliveries or packing online orders for pickup, you do that job yourself until you understand it.
 
 I shadowed managers, worked alongside them and did the jobs myself. I asked, listened and let them talk, then went back through hours of recordings and notes. I stayed embedded at every stage.`,
@@ -470,23 +470,22 @@ I shadowed managers, worked alongside them and did the jobs myself. I asked, lis
 		labels: { findings: 'Ethnography', decisions: 'Design and build', testing: 'Valuation trial' },
 		decisions: [
 			{
-				title: 'One screen, most urgent first',
-				body: `A ChatGPT prototype proved managers wanted help. But a blank chat box makes them guess what to ask, and another AI summary would clutter screens that already overwhelm. So: one layer over the existing systems. **See** what needs attention, **ask** why, **act** on a fix.
+				title: 'Systems Diagnosis',
+				body: `The assistant diagnoses the store and puts the numbers a manager should see in front of them. The watchlist fills with whatever is going wrong today. A panel links each number to the work behind it and picks the top three. Below, actions sorted worst first, each with its cause, source, freshness and a one-tap next step.
 
-The overview leads with a watchlist of up to six numbers: two or three the manager pins, the rest whatever is going wrong today. A panel links each number to the work behind it and picks the top three. Below, actions sorted worst first, each with its cause, source, freshness and a one-tap next step.
-
-Tap anything and the chat beside it explains. It runs on the store computer, tablet, phone and handheld scanner.`,
+It doesn't take away what they're used to: managers pin the two or three numbers they always check as their personal watchlist, up to six in all. Tap anything and the chat beside it explains.`,
 				shot: {
-					alt: 'The overview: watchlist, the panel linking numbers to work, actions worst first, and the chat beside it.'
+					alt: 'Systems Diagnosis: the watchlist with pinned and diagnosed numbers, the panel linking them to work, and actions worst first.'
 				}
 			},
 			{
-				title: 'Code joins the systems; the AI only explains',
-				body: `Code calculates wages, staffing gaps and unfinished work. The AI only explains, because an AI doing maths will sometimes make numbers up. Missing data shows as "Unavailable", never a zero that looks real.
+				title: 'Cutting out the middle man',
+				body: `No back office, no stitching reports together by hand. Managers ask wherever they are, on the store computer, a tablet, a phone or a handheld scanner, and get one answer.
 
-I matched how the company's reports calculate, so the figures agree with head office.`,
+Quick, and extremely accurate. Code pulls from every system and does the maths; the AI only explains, because an AI doing maths will sometimes make numbers up. Missing data shows as "Unavailable", never a zero that looks real. Figures match how head office calculates them.`,
 				shot: {
-					alt: 'A chat answer drawing on several systems, with sources, and "Unavailable" where data is missing.'
+					alt: 'A manager asking on a phone on the shop floor: one answer drawn from several systems, with its sources.',
+					ratio: '9 / 16'
 				}
 			},
 			{
