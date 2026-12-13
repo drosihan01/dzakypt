@@ -40,10 +40,9 @@
 		returnSpot.top = link.closest('.scroll')?.scrollTop ?? 0;
 	}
 
-	/* Clicking the thumb that is already lit clears it — a rating you cannot
-	   take back is a trap, and there is no undo anywhere else for it. */
+	/* One tap and the thumbs give way to a thank-you. */
 	function rate(value: 'up' | 'down') {
-		chat.rate(message.id, message.rating === value ? undefined : value);
+		chat.rate(message.id, value);
 	}
 </script>
 
@@ -93,34 +92,23 @@
 							<span class="sr-only">{copied ? 'Copied' : 'Copy reply'}</span>
 						</button>
 
-						<!-- `aria-pressed` is what carries the state: the chosen thumb is
-						     also filled and darkened, but neither of those reaches a screen
-						     reader, and the fill alone would be colour doing the work. -->
-						<button
-							type="button"
-							class="action"
-							class:on={message.rating === 'up'}
-							aria-pressed={message.rating === 'up'}
-							onclick={() => rate('up')}
-						>
-							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-								<path d={THUMB} />
-							</svg>
-							<span class="sr-only">Good reply</span>
-						</button>
+						{#if message.rating}
+							<span class="thanks" role="status">Thanks!</span>
+						{:else}
+							<button type="button" class="action" onclick={() => rate('up')}>
+								<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+									<path d={THUMB} />
+								</svg>
+								<span class="sr-only">Good reply</span>
+							</button>
 
-						<button
-							type="button"
-							class="action"
-							class:on={message.rating === 'down'}
-							aria-pressed={message.rating === 'down'}
-							onclick={() => rate('down')}
-						>
-							<svg class="flip" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-								<path d={THUMB} />
-							</svg>
-							<span class="sr-only">Bad reply</span>
-						</button>
+							<button type="button" class="action" onclick={() => rate('down')}>
+								<svg class="flip" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+									<path d={THUMB} />
+								</svg>
+								<span class="sr-only">Bad reply</span>
+							</button>
+						{/if}
 					</div>
 				{/if}
 			</div>
@@ -195,14 +183,13 @@
 		color: var(--text);
 	}
 
-	/* Filled rather than merely tinted, so the choice is a shape as well as a
-	   colour and survives a greyscale screen. */
-	.action.on {
-		color: var(--text);
-	}
-
-	.action.on svg {
-		fill: currentColor;
+	.thanks {
+		display: grid;
+		place-items: center;
+		height: 1.875rem;
+		padding: 0 0.375rem;
+		font-size: 0.8125rem;
+		color: var(--text-muted);
 	}
 
 	.action:disabled {
