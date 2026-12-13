@@ -845,9 +845,9 @@ Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on
 		// Australia Post experience, from the app and website to acquired
 		// businesses like StarTrack; it's in use now. Still to come: his exact
 		// part and the team, dates, adoption numbers and what can be shown.
-		// Scene-setting figures: 4,118 post offices (auspost.com.au fast facts,
-		// FY25); ~2 billion items and 11.9M MyPost customers (FY26 annual
-		// report); StarTrack fully bought out in 2012 (ACCC review, Post &
+		// Figures: 9.3M app users, 11.9M MyPost customers and ~2 billion items
+		// (FY26 annual report); 1.005 billion digital visits and 299,471
+		// MyPost Business customers (auspost.com.au fast facts, FY26); StarTrack fully bought out in 2012 (ACCC review, Post &
 		// Parcel).
 		slug: 'australia-post',
 		headline: 'created the design system unifying Australia Post',
@@ -868,9 +868,15 @@ Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on
 		org: 'Frog, for Australia Post',
 		client: 'Australia Post',
 		tagline: 'One design system for every Australia Post experience: the app, the website and StarTrack.',
+		impact: [
+			{ value: '9.3M', label: 'AusPost app users' },
+			{ value: '1B+', label: 'Digital visits a year' },
+			{ value: '11.9M', label: 'MyPost customers' },
+			{ value: '299K', label: 'Businesses on MyPost Business' }
+		],
 		role: 'Product designer',
 		scope: ['Created the Next Gen Design System'],
-		problem: `Australia Post is the country's national postal service, owned by the government: 4,118 post offices, 11.9 million MyPost customers and about 2 billion items delivered a year. It also owns StarTrack, a freight and parcel business it fully bought in 2012.
+		problem: `Australia Post is the country's national postal service, owned by the government. It delivers about 2 billion items a year and owns StarTrack, a freight and parcel business it fully bought in 2012.
 
 Customers meet it through many experiences: the app, the website, StarTrack and more.
 
