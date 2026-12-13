@@ -420,13 +420,20 @@
 	onclick={(e) => e.target === privacy && privacy?.close()}
 >
 	<div class="sheet">
-		<h2 id="policy-title">Privacy policy</h2>
+		<div class="head">
+			<h2 id="policy-title">Privacy policy</h2>
+			<form method="dialog">
+				<button class="icon-btn">
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="M6 6l12 12M18 6 6 18" />
+					</svg>
+					<span class="sr-only">Close</span>
+				</button>
+			</form>
+		</div>
 		<div class="body">
 			<PrivacyPolicy />
 		</div>
-		<form method="dialog">
-			<button class="done">Close</button>
-		</form>
 	</div>
 </dialog>
 
@@ -686,39 +693,28 @@
 
 	.sheet .body {
 		min-height: 0;
-		margin: 0 -1.5rem 1rem;
+		margin: 0 -1.5rem;
 		padding: 0 1.5rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
 	}
 
+	/* Title on the left, the close button in the top right corner, pulled
+	   out into the padding so its icon lines up with the text's edge. */
+	.head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin: -0.5rem -0.75rem 0.75rem 0;
+	}
+
 	.sheet h2 {
-		margin: 0 0 0.75rem;
+		margin: 0;
 		font-family: var(--font-display);
 		font-size: 1.5rem;
 		font-weight: 400;
-	}
-
-	.sheet form {
-		display: flex;
-		justify-content: flex-end;
-	}
-
-	.done {
-		min-height: 2.25rem;
-		padding: 0 1rem;
-		border: 0;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--accent-text);
-		font: inherit;
-		font-size: 0.875rem;
-		cursor: pointer;
-	}
-
-	.done:hover {
-		background: var(--accent-hover);
 	}
 
 	/* Empty state: heading and composer sit together in the middle, the way
