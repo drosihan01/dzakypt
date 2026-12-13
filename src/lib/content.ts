@@ -481,11 +481,11 @@ Quick, and extremely accurate. Code pulls from every system and does the maths; 
 			},
 			{
 				title: 'Systems Diagnosis',
-				body: `The assistant diagnoses the store and puts the numbers a manager should see in front of them. The watchlist fills with whatever is going wrong today. A panel links each number to the work behind it and picks the top three. Below, actions sorted worst first, each with its cause, source, freshness and a one-tap next step.
+				body: `The assistant diagnoses the store and puts the numbers a manager should see in front of them, based on whatever is going wrong today. A panel links each number to the work behind it and picks the top three. Below, actions sorted worst first, each with its cause, source, freshness and a one-tap next step.
 
-It doesn't take away what they're used to: managers pin the two or three numbers they always check as their personal watchlist, up to six in all. Tap anything and the chat beside it explains.`,
+It doesn't take away what they're used to: a personal watchlist of the numbers they always check, curated by the managers themselves. Tap anything and the chat beside it explains.`,
 				shot: {
-					alt: 'Systems Diagnosis: the watchlist with pinned and diagnosed numbers, the panel linking them to work, and actions worst first.'
+					alt: "Systems Diagnosis: the numbers to see today, the panel linking them to work, actions worst first, and the manager's own watchlist."
 				}
 			},
 			{
