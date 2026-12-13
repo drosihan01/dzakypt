@@ -167,6 +167,7 @@
 				>{study.labels?.findings ?? 'What I found'}</svelte:element
 			>
 			{#if study.research}<div class="prose research"><Markdown text={study.research} /></div>{/if}
+			{#if study.researchShot}{@render picture(study.researchShot)}{/if}
 			{#each study.findings as finding, i (finding.title)}
 				<div class="decision">
 					<svelte:element this={`h${sublevel}`} class="decision-title"

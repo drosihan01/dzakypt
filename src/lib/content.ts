@@ -332,6 +332,9 @@ export interface CaseStudy {
 	/** How the research was done, in plain words, before what it found.
 	    Markdown. */
 	research?: string;
+	/** A picture of the research, such as a diagram, between the method
+	    and the findings. */
+	researchShot?: Image;
 	/** What research turned up, numbered so the work after it can answer
 	    each one in turn. Markdown bodies. Left out, so is the section. */
 	findings?: { title: string; body: string }[];
@@ -456,6 +459,9 @@ Their day began in the back office, piecing the picture together one system at a
 		research: `No Kmart project starts without ethnography. If it touches refilling clothing racks, unpacking deliveries or packing online orders for pickup, you do that job yourself until you understand it.
 
 I shadowed managers, worked alongside them and did the jobs myself. I asked, listened and let them talk, then went back through hours of recordings and notes. I stayed embedded at every stage.`,
+		researchShot: {
+			alt: "Diagram: a manager's morning, walking between the back office and about a dozen systems, and where the three findings come from."
+		},
 		findings: [
 			{
 				title: 'A dozen systems before the day starts',
