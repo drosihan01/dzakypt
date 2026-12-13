@@ -225,7 +225,7 @@
 						<!-- The finding this part of the build answers, so the research
 						     reads straight through to what was made. -->
 						<p class="answers">
-							<span class="answers-tag">Finding {nth(decision.answers - 1)}</span>
+							<span class="answers-tag">Answers {nth(decision.answers - 1)}</span>
 							{finding.title}
 						</p>
 					{/if}

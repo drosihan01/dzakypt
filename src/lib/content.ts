@@ -675,6 +675,8 @@ The result that mattered most was who used it. The service desk, where customers
 		}
 	},
 	{
+		// The FASTag story (context, problems, the question, what he designed,
+		// result) is from his own write-up. Launch numbers still to come.
 		// From Dzaky: part of a larger Frog squad; he owned FASTag, parking,
 		// service booking with the dealer locator in the app, and NEXA's whole
 		// configurator line. Ratings, downloads, chart position, reviews and
@@ -729,14 +731,67 @@ The result that mattered most was who used it. The service desk, where customers
 			],
 			note: 'Available in India.'
 		},
-		problem: `Two pieces of work for India's largest carmaker.
+		problem: `Two pieces of work for India's largest carmaker: features in the Maruti Suzuki app, and NEXA's entire car configurator line. This is the story of one of them, **FASTag**.
 
-In the Maruti Suzuki app, I owned the features that follow the car out of the driveway: **FASTag**, India's electronic toll system, where a tag on the windscreen pays tolls automatically; **parking**; and **service booking**, with the **dealership locator** that finds the service centre.
+FASTag is India's mandatory toll tag: a tag on the windscreen pays tolls automatically, so every Maruti Suzuki owner already has one. Managing it, though, is spread across banks, toll booths, payment apps and text alerts.
 
-And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premium range and dealer network, where buyers build the car they want before they ever visit a showroom.`,
+**The question:** could FASTag feel like part of owning the car, set up, topped up and tracked from one trusted place?`,
+		findings: [
+			{
+				title: 'Getting a tag is a chore',
+				body: `Drivers buy one from a bank or toll booth, hand over ID documents and type in vehicle details the manufacturer already has.`
+			},
+			{
+				title: 'Recharging is scattered',
+				body: `Every issuer has its own portal or app, so topping up means remembering where your tag came from.`
+			},
+			{
+				title: 'Nobody owns the experience',
+				body: `The car, the tag and the payments sit with different companies, so nowhere shows the full picture.`
+			},
+			{
+				title: 'You find out too late',
+				body: `Drivers learn about a low balance or a charge from a text after the fact, sometimes stuck at the barrier or paying a penalty.`
+			}
+		],
 		owned: [],
-		decisions: [],
-		outcome: `Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on the App Store** from 14K ratings. It has 1M+ Android downloads and sits at #3 among free Auto & Vehicles apps on Google Play.`,
+		labels: { findings: 'What made it hard', decisions: 'What I designed' },
+		decisions: [
+			{
+				title: 'Setup tied to the car',
+				answers: 1,
+				body: `The app already knows the owner, the car and its registration, so FASTag links straight to them. Nothing to re-enter.`,
+				shot: {
+					alt: "Setup: FASTag linked to the owner's car and registration.",
+					ratio: '9 / 16'
+				}
+			},
+			{
+				title: 'Recharge on the spot',
+				answers: 2,
+				body: `Top up in a few taps, whenever it's needed, even right before or during a trip.`,
+				shot: {
+					alt: 'The FASTag recharge flow.',
+					ratio: '9 / 16'
+				}
+			},
+			{
+				title: 'One place for everything',
+				answers: 3,
+				body: `Balance, recharges and toll activity sit beside the rest of the owner's car services. A step toward everything about owning a Suzuki living in one app.`,
+				shot: {
+					src: '/work/suzuki-my-car.webp',
+					alt: 'My Car: the owner’s car with quick actions for Challan, FASTag with its balance, and Policy.',
+					caption: 'My Car, with the FASTag balance in its quick actions.',
+					ratio: '720 / 1561'
+				}
+			}
+		],
+		outcome: `FASTag is live in the Maruti Suzuki app: owners set it up, recharge it and keep track of it in one place.
+
+**For the business,** it gives people a reason to open the app regularly, not just at service time, which strengthens the case for the super app.
+
+Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on the App Store** from 14K ratings.`,
 		quotes: [
 			{
 				text: "The app's design is really clean and modern. Everything is easy to find, and it runs smoothly without any lag. Checking car details and booking a service has become so much easier now.",
@@ -763,12 +818,6 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 				src: '/work/suzuki-service.webp',
 				alt: 'Book a Service: pick a car, see due periodic services, then a booking card with the date, a Rush day tag and the service centre with its address.',
 				caption: 'Service booking and the dealership locator, which I designed.',
-				ratio: '720 / 1561'
-			},
-			{
-				src: '/work/suzuki-my-car.webp',
-				alt: 'My Car: the owner’s car with quick actions for Challan, FASTag with its balance, and Policy.',
-				caption: 'My Car, with the FASTag balance in its quick actions.',
 				ratio: '720 / 1561'
 			},
 			{
