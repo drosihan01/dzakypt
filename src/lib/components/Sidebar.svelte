@@ -183,7 +183,7 @@
 								<button type="button" class="item child" onclick={() => ask(caseStudyPrompt(study))}>
 									<!-- Numbered in the order of the case-study index. -->
 									<span class="nth" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-									{study.name}
+									<span class="name">{study.name}</span>
 								</button>
 							</li>
 						{/each}
@@ -421,8 +421,23 @@
 		font-size: 0.8125rem;
 	}
 
-	.topics .child:hover {
+	/* No bubble on these: the name underlines instead, lighter than the rows
+	   above, as a link in a list would. */
+	.children li:hover,
+	.children li:focus-within {
+		background: none;
+	}
+
+	.topics .child:hover,
+	.topics .child:focus-visible {
 		color: var(--text);
+	}
+
+	.topics .child:hover .name,
+	.topics .child:focus-visible .name {
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+		text-underline-offset: 0.2em;
 	}
 
 	/* In the code font: every digit the same width, so the names line up. */
