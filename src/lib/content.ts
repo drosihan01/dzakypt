@@ -143,7 +143,7 @@ export const RESUME: Resume = {
 		{ label: 'dzakypt.com', href: 'https://dzakypt.com' },
 		{ label: 'linkedin.com/in/dzakyarosihan', href: 'https://www.linkedin.com/in/dzakyarosihan' }
 	],
-	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from discovery to shipped product across AI, enterprise, consumer and connected hardware. At Kmart Group, built Manager Assist, an AI operating layer for store managers valued at ~$4M a year, and led design of a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
+	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from discovery to shipped product across AI, enterprise, consumer and connected hardware. At Kmart Group, built Manager Assistant, an AI operating layer for store managers valued at ~$4M a year, and led design of Team Assistant, a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
 	experience: [
 		{
 			title: 'Senior Product Designer',
@@ -153,11 +153,11 @@ export const RESUME: Resume = {
 			// the portfolio uses it ("Name: …"); the resume sets the name in
 			// bold. Figures only as the case studies state them.
 			points: [
-				'Manager Assist: Led product, design, system architecture and the build of an AI operating layer for store managers that pulls a dozen systems into one morning view and drafts the next move for the manager to approve. Valued with Finance at ~$4M a year in direct value and ~$24M in value it unlocks.',
-				'Manager Assist: Piloted with 12 managers across three stores: 98.1% of answers grounded in real data and 82% of judgement calls answered with a clear recommendation. The business now wants new store tools delivered through it.',
-				'Agents for Retail Frontliners: Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
-				'Agents for Retail Frontliners: Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor research and testing with 45+ team members.',
-				'Agents for Retail Frontliners: Owned the interaction model, conversation design and front end alongside a backend engineer and a PM, and built the knowledge base by parsing 120+ legacy PDFs and decks into retrievable content.',
+				'Manager Assistant: Led product, design, system architecture and the build of an AI operating layer for store managers that pulls a dozen systems into one morning view and drafts the next move for the manager to approve. Valued with Finance at ~$4M a year in direct value and ~$24M in value it unlocks.',
+				'Manager Assistant: Piloted with 12 managers across three stores: 98.1% of answers grounded in real data and 82% of judgement calls answered with a clear recommendation. The business now wants new store tools delivered through it.',
+				'Team Assistant: Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
+				'Team Assistant: Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor research and testing with 45+ team members.',
+				'Team Assistant: Owned the interaction model, conversation design and front end alongside a backend engineer and a PM, and built the knowledge base by parsing 120+ legacy PDFs and decks into retrievable content.',
 				"EVM Studio: Led product, design and the build of a tool that rebuilds head office's in-store display plans every morning around each store's live stock. In the pilot, stand-ins drove 85% of display revenue and units sold 39% faster than planned; modelled at ~$4M a year across 368 stores."
 			]
 		},
@@ -485,55 +485,11 @@ Managers can also build their own, save them and share them with every other man
 		],
 		outcome: `Tested in **three stores with 12 managers**. They asked 271 questions, and answering them took 1,625 lookups: about six systems per question, exactly the stitching-together managers used to do by hand. **98.1%** of answers were backed by real data, **82%** of questions that needed a judgement call got a clear recommendation, and nearly 40% of conversations carried on with a follow-up question, almost always after a good answer. Of 46 workflow runs, 45 finished.
 
-The company's data and finance teams valued Manager Assist at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting existing planning tools actually used in stores. Better staff scheduling alone was worth $0.9M to $1.9M a year across 269 stores. Finance set strict rules: time a manager saves is supporting evidence, not money. Only schedule changes that actually cut or move paid hours count.
+The company's data and finance teams valued Manager Assistant at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting existing planning tools actually used in stores. Better staff scheduling alone was worth $0.9M to $1.9M a year across 269 stores. Finance set strict rules: time a manager saves is supporting evidence, not money. Only schedule changes that actually cut or move paid hours count.
 
-The business bought in hard: instead of launching new store tools as more separate systems, it now wants them delivered through Manager Assist. The pilot became the platform.
+The business bought in hard: instead of launching new store tools as more separate systems, it now wants them delivered through Manager Assistant. The pilot became the platform.
 
 Next: track whether managers accept, change or reject each suggestion; replace copied-and-pasted instructions with cards that appear on their own; keep individual staff records out of conversations; and move from drafting changes to making them.`
-	},
-	{
-		// From Dzaky: part of a larger Frog squad; he owned FASTag, parking and
-		// the dealer locator in the app, and NEXA's whole configurator line.
-		// Dates, what was hard, any number past downloads and screens to come.
-		slug: 'maruti-suzuki',
-		headline: 'designed for a car app with 1M+ downloads',
-		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', logos: ['suzuki'] },
-		draft: true,
-		name: 'Suzuki Super App',
-		keywords: [
-			'super app',
-			'maruti',
-			'maruti suzuki',
-			'suzuki',
-			'nexa',
-			'fastag',
-			'india',
-			'configurator',
-			'car',
-			'parking',
-			'dealer'
-		],
-		summary:
-			"Features for the Maruti Suzuki app, the companion app for India's largest carmaker with 1M+ downloads on Android, plus the whole car configurator line for NEXA, its premium range.",
-		org: 'Frog, for Maruti Suzuki',
-		client: 'Maruti Suzuki',
-		tagline:
-			"India's largest carmaker: tolls, parking and dealers in the app, and NEXA's car configurator.",
-		role: 'Product designer, owning four features',
-		team: 'Part of a larger Frog squad',
-		impact: [{ value: '1M+', label: 'Android downloads' }],
-		problem: `Two pieces of work for India's largest carmaker.
-
-In the Maruti Suzuki app, I owned the features that follow the car out of the driveway: **FASTag**, India's electronic toll system, where a tag on the windscreen pays tolls automatically; **parking**; and the **dealership locator**.
-
-And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premium range and dealer network, where buyers build the car they want before they ever visit a showroom.`,
-		owned: [
-			'FASTag tolling in the Maruti Suzuki app',
-			'Parking',
-			'The dealership locator',
-			"NEXA's entire car configurator line"
-		],
-		decisions: []
 	},
 	{
 		slug: 'frontline-agents',
@@ -651,6 +607,50 @@ The result that mattered most was who used it. The service desk, where customers
 			alt: 'A team member on the shop floor holds a phone running the assistant. They asked "Where are yellow sweaters?" and it answered with the closest matching products, each with its keycode and where it sits in the store.',
 			caption: 'Asked out loud on the floor, answered with where to find it.'
 		}
+	},
+	{
+		// From Dzaky: part of a larger Frog squad; he owned FASTag, parking and
+		// the dealer locator in the app, and NEXA's whole configurator line.
+		// Dates, what was hard, any number past downloads and screens to come.
+		slug: 'maruti-suzuki',
+		headline: 'designed for a car app with 1M+ downloads',
+		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', logos: ['suzuki'] },
+		draft: true,
+		name: 'Suzuki Super App',
+		keywords: [
+			'super app',
+			'maruti',
+			'maruti suzuki',
+			'suzuki',
+			'nexa',
+			'fastag',
+			'india',
+			'configurator',
+			'car',
+			'parking',
+			'dealer'
+		],
+		summary:
+			"Features for the Maruti Suzuki app, the companion app for India's largest carmaker with 1M+ downloads on Android, plus the whole car configurator line for NEXA, its premium range.",
+		org: 'Frog, for Maruti Suzuki',
+		client: 'Maruti Suzuki',
+		tagline:
+			"India's largest carmaker: tolls, parking and dealers in the app, and NEXA's car configurator.",
+		role: 'Product designer, owning four features',
+		team: 'Part of a larger Frog squad',
+		impact: [{ value: '1M+', label: 'Android downloads' }],
+		problem: `Two pieces of work for India's largest carmaker.
+
+In the Maruti Suzuki app, I owned the features that follow the car out of the driveway: **FASTag**, India's electronic toll system, where a tag on the windscreen pays tolls automatically; **parking**; and the **dealership locator**.
+
+And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premium range and dealer network, where buyers build the car they want before they ever visit a showroom.`,
+		owned: [
+			'FASTag tolling in the Maruti Suzuki app',
+			'Parking',
+			'The dealership locator',
+			"NEXA's entire car configurator line"
+		],
+		decisions: []
 	},
 	{
 		// His own product. Facts from him (5,000+ daily players, the control

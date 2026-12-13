@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { RESUME } from '#lib/content.js';
 
-	/** A bullet led by its project's name ("Manager Assist: …"), split so the
+	/** A bullet led by its project's name ("Manager Assistant: …"), split so the
 	    name can be set in bold. Anything else comes back whole. */
 	function lead(point: string): [string, string] | [null, string] {
 		const m = /^([^:]{2,40}): (.+)$/s.exec(point);
