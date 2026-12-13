@@ -58,6 +58,11 @@
 	style="--words: {words.length}"
 	bind:this={article}
 >
+	{#if !page}
+		<!-- In the chat, a rule across the whole pane marks where the study
+		     starts and the conversation leaves off. -->
+		<hr class="span" />
+	{/if}
 	<header>
 		<div class="kicker">
 			<BrandMark {brand} scale={0.9} mono />
@@ -80,8 +85,10 @@
 
 		<!-- The page's own heading on its own page; under the turn's in a chat. -->
 		<svelte:element this={page ? 'h1' : 'h3'} id="case-{study.slug}" class="title">
-			{#each words as word, i (i)}<span class="word" style="--i: {i}">{word}</span
-				>{i < words.length - 1 ? ' ' : ''}{/each}
+			{#each words as word, i (i)}<span class="word" style="--i: {i}">{word}</span>{i <
+				words.length - 1
+					? ' '
+					: ''}{/each}
 		</svelte:element>
 		<p class="blurb">{study.summary}</p>
 
@@ -90,8 +97,9 @@
 			<span>
 				<span class="author">{PROFILE.name}</span>
 				<span class="role"
-					>{study.role}<span class="dot" aria-hidden="true">·</span><span class="sr-only">, </span
-					>{minutes} min read</span
+					>{study.role}<span class="dot" aria-hidden="true">·</span><span class="sr-only"
+						>,
+					</span>{minutes} min read</span
 				>
 			</span>
 		</p>
@@ -123,6 +131,16 @@
 	}
 
 	/* On its own page: bigger type, more air, and room after the last line. */
+	/* Edge to edge of the chat pane, from the column: the same breakout
+	   CaseBody's pictures use, measured off the scroller's container. */
+	.span {
+		--col: calc(min(var(--measure), 100cqw) - 2 * var(--gutter, 1rem));
+		width: 100cqw;
+		margin: -0.75rem 0 3rem calc((var(--col) - 100cqw) / 2);
+		border: 0;
+		border-top: 1px solid var(--border);
+	}
+
 	.case[data-full] {
 		--read-size: 1.1875rem;
 		--read-leading: 1.75;

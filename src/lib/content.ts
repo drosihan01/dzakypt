@@ -298,6 +298,9 @@ export interface Image {
 	caption?: string;
 }
 
+/** A headline figure: the number, and what it measures. */
+export type Stat = { value: string; label: string };
+
 export interface CaseStudy {
 	slug: string;
 	/** Shown in lists and matched against what the visitor types. */
@@ -348,8 +351,9 @@ export interface CaseStudy {
 	    Empty leaves the section out. */
 	decisions: { title: string; body: string; shot?: Image }[];
 	/** How it was tested, what testing changed, and for a valuation trial
-	    what it was worth. Markdown. */
-	testing?: string;
+	    what it was worth. Markdown, or parts in order: markdown strings and
+	    rows of big figures, set like the results at the top. */
+	testing?: string | (string | Stat[])[];
 	/** What changed. Markdown. Left out until there is something to say. */
 	outcome?: string;
 	/** Said by stakeholders and users, with their role. */
@@ -508,22 +512,28 @@ Managers build their own and share them with every store, so a better way of wor
 				}
 			}
 		],
-		testing: `At Kmart, a project without a valuation trial and a modelled value counts as a failure. Manager Assistant ran in **three stores with 12 managers**, and I tested it with them in person.
+		testing: [
+			`At Kmart, a project without a valuation trial and a modelled value counts as a failure. Manager Assistant ran in **three stores with 12 managers**, and I tested it with them in person.
 
-**Performance.** 271 questions took 1,625 lookups, about six systems each: the stitching-together managers used to do by hand.
-
-- **98.1%** of answers backed by real data. None of the five misses got a number wrong.
-- **82%** of judgement calls got a clear recommendation.
-- Nearly **40%** of chats had a follow-up, almost always after a good answer.
-- **45 of 46** workflow runs finished.
-
-**Value.** The company's data and finance teams modelled about **$4M a year in direct value** and about **$24M unlocked** by getting existing planning tools used. Better scheduling alone: $0.9M to $1.9M a year across 269 stores. Saved time counted as evidence, not money; only changed paid hours counted.
-
-**What changed.**
+**Performance.** 271 questions took 1,625 lookups, about six systems each: the stitching-together managers used to do by hand.`,
+			[
+				{ value: '98.1%', label: 'Answers backed by real data; none of the five misses got a number wrong' },
+				{ value: '82%', label: 'Judgement calls that got a clear recommendation' },
+				{ value: '~40%', label: 'Chats with a follow-up, almost always after a good answer' },
+				{ value: '45/46', label: 'Workflow runs finished' }
+			],
+			`**Value.** Modelled by the company's data and finance teams. Saved time counted as evidence, not money; only changed paid hours counted.`,
+			[
+				{ value: '~$4M', label: 'Direct value a year' },
+				{ value: '~$24M', label: 'Value unlocked by getting existing planning tools used' },
+				{ value: '$0.9–1.9M', label: 'A year from better scheduling alone, across 269 stores' }
+			],
+			`**What changed.**
 
 - **Ahead, not back.** Managers asked about tomorrow's delivery, not yesterday's sales. The overview became a planner for the next day or two.
 - **Nobody pressed the workflow buttons.** None of 46 runs started from one; managers pasted our ready-made instructions instead, including a 28,000-character delivery plan used 11 times. Workflows became cards that appear when the data arrives.
-- **Two jobs, two screens.** Store managers plan at a desk; shift managers spend 90% of the shift on the floor. It split into a desktop hub and a phone card deck.`,
+- **Two jobs, two screens.** Store managers plan at a desk; shift managers spend 90% of the shift on the floor. It split into a desktop hub and a phone card deck.`
+		],
 		outcome: `The business now wants new store tools delivered through Manager Assistant, not as more separate systems. The pilot became the platform.
 
 **Next:** track which suggestions managers accept, change or reject; replace pasted instructions with cards that appear on their own; keep staff records out of chats; move from drafting changes to making them.`,
@@ -980,9 +990,7 @@ function caseStudyTopic(study: CaseStudy): Topic {
 			},
 			{ label: 'Laying it out', icon: 'write', ms: 450 }
 		],
-		reply: study.decisions.length
-			? `Here's ${study.name}: what it did, what I owned, and the calls that shaped it.`
-			: `Here's ${study.name}. Still early: the problem and my role are up, the rest is on its way.`
+		reply: `Here's ${study.name}.${study.decisions.length ? '' : ' Still early: the problem and my role are up, the rest is on its way.'} I recommend [expanding it](/work/${study.slug}) for a better reading experience.`
 	};
 }
 

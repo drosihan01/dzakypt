@@ -4,6 +4,7 @@
 	import Artifact from './Artifact.svelte';
 	import Markdown from './Markdown.svelte';
 	import SourceBadges from './SourceBadges.svelte';
+	import { returnSpot } from '#lib/return-spot.js';
 	import type { Message } from '#lib/types.js';
 
 	let { message }: { message: Message } = $props();
@@ -30,6 +31,15 @@
 		}
 	}
 
+	/* A reply's link to a case study's own page works like the study's expand
+	   button: closing the page comes back to this spot in the chat. */
+	function remember(e: MouseEvent) {
+		const link = (e.target as Element).closest?.('a[href^="/work/"]');
+		if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		returnSpot.chat = chat.activeId;
+		returnSpot.top = link.closest('.scroll')?.scrollTop ?? 0;
+	}
+
 	/* Clicking the thumb that is already lit clears it — a rating you cannot
 	   take back is a trap, and there is no undo anywhere else for it. */
 	function rate(value: 'up' | 'down') {
@@ -50,7 +60,9 @@
 				<AgentTrail {message} />
 
 				{#if message.content}
-					<div class="prose">
+					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions
+					     (only listens for clicks on the links inside, which keyboards click too) -->
+					<div class="prose" onclick={remember}>
 						<Markdown text={message.content} caret={writing} />
 					</div>
 				{/if}
@@ -61,7 +73,7 @@
 
 				{#if message.artifact && message.done}
 					<!-- Every card reads at the column's width; only a case study's
-					     pictures break out (CaseBody). -->
+					     lead picture and opening rule break out (CaseArticle). -->
 					<Artifact artifact={message.artifact} />
 				{/if}
 

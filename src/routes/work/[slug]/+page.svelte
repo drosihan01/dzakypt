@@ -37,7 +37,8 @@
 	/* How far through the study the reader is, for the line across the top.
 	   The page is the study, so the window's scroll is the reading progress. */
 	let progress = $state(0);
-	/** Past the first screen: the contents and the way back up appear. */
+	/** Past the hero picture (or, without one, the first screen): the
+	    contents and the way back up appear. */
 	let deep = $state(false);
 	/** The section being read: the last one whose heading has passed a third
 	    of the way down the screen. */
@@ -48,7 +49,10 @@
 	function measure() {
 		const room = document.documentElement.scrollHeight - window.innerHeight;
 		progress = room > 0 ? Math.min(1, window.scrollY / room) : 1;
-		deep = window.scrollY > window.innerHeight * 0.6;
+		const hero = document.querySelector('figure.lead');
+		deep = hero
+			? hero.getBoundingClientRect().bottom < 80
+			: window.scrollY > window.innerHeight * 0.6;
 		let at = '';
 		for (const { id } of sections) {
 			const el = document.getElementById(id);

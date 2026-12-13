@@ -26,7 +26,7 @@
 <script lang="ts">
 	import Divider from './Divider.svelte';
 	import Markdown from './Markdown.svelte';
-	import { BOOKING, type CaseStudy, type Image } from '#lib/content.js';
+	import { BOOKING, type CaseStudy, type Image, type Stat } from '#lib/content.js';
 
 	let {
 		study,
@@ -53,15 +53,16 @@
 	that shaped it, how it was tested, what changed, then a gallery. Every
 	section can be read on its own.
 
-	Text holds to the reading column; pictures break out of it to the width of
-	the chat pane, since the work is the thing worth seeing large. Sizes come
+	Text holds to the reading column. The lead picture breaks out of it to the
+	width of the chat pane, as the hero; every other picture stays in the
+	column with the text it belongs to. Sizes come
 	from custom properties CaseArticle sets, so reading mode can open the whole
 	page up in one place.
 -->
 <!-- A picture, or while there isn't one yet, an empty frame saying what
      goes there. -->
 {#snippet picture(image: Image, lead = false)}
-	<figure class="bleed" class:lead>
+	<figure class:bleed={lead} class:lead>
 		{#if image.src}
 			<img src={image.src} alt={image.alt} loading="lazy" />
 		{:else}
@@ -78,6 +79,18 @@
 		{/if}
 		{#if image.caption}<figcaption>{image.caption}</figcaption>{/if}
 	</figure>
+{/snippet}
+
+<!-- Big numbers on a rule, each with what it measures under it. -->
+{#snippet figures(stats: Stat[], label?: string)}
+	<ul class="impact" aria-label={label}>
+		{#each stats as stat (stat.label)}
+			<li>
+				<span class="value">{stat.value}</span>
+				<span class="label">{stat.label}</span>
+			</li>
+		{/each}
+	</ul>
 {/snippet}
 
 {#snippet points(items: string[])}
@@ -112,14 +125,7 @@
 	{#if study.impact?.length}
 		<!-- The results as an article sets its figures: big numbers on a rule,
 		     each with what it measures under it. -->
-		<ul class="impact" aria-label="Results">
-			{#each study.impact as stat (stat.label)}
-				<li>
-					<span class="value">{stat.value}</span>
-					<span class="label">{stat.label}</span>
-				</li>
-			{/each}
-		</ul>
+		{@render figures(study.impact, 'Results')}
 	{/if}
 
 	<dl class="facts">
@@ -219,7 +225,13 @@
 			<svelte:element this={`h${level}`} class="sub"
 				>{study.labels?.testing ?? 'Testing'}</svelte:element
 			>
-			<div class="prose"><Markdown text={study.testing} /></div>
+			{#each [study.testing].flat() as part, i (i)}
+				{#if typeof part === 'string'}
+					<div class="prose"><Markdown text={part} /></div>
+				{:else}
+					{@render figures(part)}
+				{/if}
+			{/each}
 		</section>
 	{/if}
 
@@ -296,6 +308,11 @@
 		margin: 0 0 var(--block);
 		padding: 0;
 		list-style: none;
+	}
+
+	/* Figures inside a section sit between paragraphs, spaced like them. */
+	.prose + .impact {
+		margin-top: var(--block);
 	}
 
 	.impact li {

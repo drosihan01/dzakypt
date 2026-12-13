@@ -76,7 +76,14 @@ function caseStudyText(s: CaseStudy) {
 		s.decisions.length
 			? `${s.labels?.decisions ?? 'Key decisions'}:\n${s.decisions.map((d) => `${d.title}: ${d.body}`).join('\n\n')}`
 			: '',
-		s.testing ? `${s.labels?.testing ?? 'Testing'}:\n${s.testing}` : '',
+		s.testing
+			? `${s.labels?.testing ?? 'Testing'}:\n${[s.testing]
+					.flat()
+					.map((p) =>
+						typeof p === 'string' ? p : p.map((f) => `- ${f.value}: ${f.label}`).join('\n')
+					)
+					.join('\n\n')}`
+			: '',
 		s.outcome ? `Outcome:\n${s.outcome}` : '',
 		...(s.quotes ?? []).map((q) => `Quote from ${q.by}: "${q.text}"`),
 		s.note ?? ''
