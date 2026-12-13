@@ -855,20 +855,18 @@
 		   phone this is the whole screen's headline. */
 		.welcome :global(h2) {
 			padding-inline: 0;
-			font-size: 1.75rem;
+			font-size: 1.5625rem;
 		}
 
-		/* A phone holds the screen closer and has the room: everything on the
-		   home screen a step up from desktop's sizes. zoom rather than scale so
-		   the logos take up the space they show at. */
+		/* A touch more than the rest of the phone step-up (see app.css): zoom
+		   rather than scale, so the logos take the space they show at. */
 		.welcome :global(.crest) {
-			zoom: 1.25;
+			zoom: 1.125;
 		}
 
 		/* Above the composer here, so the gap goes under the list. */
 		.dock :global(.prompts) {
 			margin: 0 0 0.25rem;
-			font-size: 1.0625rem;
 		}
 
 		/* Docked: a 12px gutter each side and 8px off the floor, or the home
@@ -890,9 +888,11 @@
 			padding-bottom: 0.25rem;
 		}
 
+		/* One line on a phone, under the larger base size. */
 		.legal {
 			position: static;
 			flex: none;
+			font-size: 0.6875rem;
 			padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 		}
 	}

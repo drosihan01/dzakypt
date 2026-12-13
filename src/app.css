@@ -108,6 +108,16 @@ html {
 	-webkit-text-size-adjust: 100%;
 }
 
+/* Phones get everything a step up: the panel, the composer, the buttons,
+   the text. Sizes are in rem, so this one line scales them together. A
+   percentage, so a visitor's own text size setting still counts. Same
+   breakpoint as the drawer. */
+@media (max-width: 52rem) {
+	html {
+		font-size: 112.5%;
+	}
+}
+
 body {
 	margin: 0;
 	background: var(--bg);
@@ -199,6 +209,14 @@ body {
 	stroke-width: 1.7;
 	stroke-linecap: round;
 	stroke-linejoin: round;
+}
+
+/* Icons in buttons a touch heavier on a phone, to sit with the larger text. */
+@media (max-width: 52rem) {
+	.icon-btn svg {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
 }
 
 /* Sweep of lighter text across whichever agent label is live right now. */
