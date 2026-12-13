@@ -2,7 +2,8 @@
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { afterNavigate } from '$app/navigation';
-	import { beacon } from '#lib/visitor.js';
+	import ConsentPrompt from '#lib/components/ConsentPrompt.svelte';
+	import { beacon } from '#lib/visitor.svelte.js';
 
 	let { children } = $props();
 
@@ -52,3 +53,5 @@
 <svelte:document onclickcapture={followed} onauxclickcapture={(e) => e.button === 1 && followed(e)} />
 
 {@render children()}
+
+<ConsentPrompt />

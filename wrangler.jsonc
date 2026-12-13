@@ -12,8 +12,15 @@
 		{ "pattern": "dzakypt.com", "custom_domain": true },
 		{ "pattern": "www.dzakypt.com", "custom_domain": true }
 	],
+	// Only what the code itself logs (errors, with no personal data). The
+	// per-request logs are off: they record request headers, and so the
+	// visitor's IP address, which the privacy policy says is not kept.
 	"observability": {
-		"enabled": true
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false
+		}
 	},
 	// What visitors ask and do, under a made-up name like "Amazing Otter". The
 	// privacy policy on the home screen lists every field. Schema in migrations/.

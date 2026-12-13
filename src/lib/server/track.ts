@@ -5,12 +5,18 @@
  *
  * Never stored: the IP address (the rate limits use it, then it is gone), and
  * any email address or phone number typed into a question.
+ *
+ * Visitors in the EEA are logged only with their consent: the browser asks
+ * first, and rows from there without it are dropped here too. Rows are kept
+ * for twelve months, then deleted.
  */
 import { env, waitUntil } from 'cloudflare:workers';
 
 export type Kind = 'ask' | 'tap' | 'view' | 'click' | 'rate';
 
 export type Row = {
+	/** The browser says the visitor agreed (or, outside the EEA, didn't object). */
+	consented?: boolean;
 	visitor?: string;
 	kind: Kind;
 	chat?: string;
@@ -31,6 +37,26 @@ const COLUMNS = [
 	'path', 'target', 'referrer', 'country', 'region', 'city', 'timezone', 'network',
 	'language', 'browser', 'os', 'device', 'screen'
 ] as const;
+
+/** The EU, plus Iceland, Liechtenstein and Norway: where consent comes first. */
+const EEA = new Set([
+	'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT',
+	'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO'
+]);
+
+/** Cloudflare's country for this request. */
+function country(request: Request) {
+	return (request as { cf?: { country?: string } }).cf?.country;
+}
+
+/** Whether a visitor needs to be asked before anything is logged. */
+export function inEEA(request: Request) {
+	const c = country(request);
+	return c ? EEA.has(c) : false;
+}
+
+/** How long a row is kept: the privacy policy promises twelve months. */
+const PURGE = `DELETE FROM events WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-12 months')`;
 
 const SQL = `INSERT INTO events (${COLUMNS.join(', ')}) VALUES (${COLUMNS.map(() => '?').join(', ')})`;
 
@@ -84,11 +110,13 @@ export function track(request: Request, row: Row) {
 	const db = env.ANALYTICS;
 	const ua = request.headers.get('user-agent') ?? '';
 	if (!db || BOT.test(ua)) return;
+	if (inEEA(request) && !row.consented) return;
 
 	// Cloudflare's own guess from the connection: a city, not an address.
 	const cf = ((request as { cf?: Record<string, unknown> }).cf ?? {}) as Record<string, string | undefined>;
+	const { consented: _, ...fields } = row;
 	const values: Partial<Record<(typeof COLUMNS)[number], unknown>> = {
-		...row,
+		...fields,
 		question: row.question && redact(row.question).slice(0, 2000),
 		answer: row.answer?.slice(0, 8000),
 		chat: row.chat && redact(row.chat),
@@ -103,10 +131,14 @@ export function track(request: Request, row: Row) {
 		device: device(ua)
 	};
 
+	// The purge rides along with each write: indexed on `at`, so it costs
+	// next to nothing when there's nothing old enough, and the log never
+	// holds a row past its twelve months for longer than a quiet spell.
 	const write = db
 		.prepare(SQL)
 		.bind(...COLUMNS.map((c) => values[c] ?? null))
 		.run()
+		.then(() => db.prepare(PURGE).run())
 		.catch((err: unknown) => console.error('track failed', err instanceof Error ? err.message : err));
 	waitUntil(write);
 }

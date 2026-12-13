@@ -1,14 +1,21 @@
 /**
- * Who's visiting, as far as the visitor log knows: a made-up name like
- * "Amazing Otter", picked on the first visit and kept in this browser. It
- * tells one visitor's questions apart from another's without knowing who
- * anyone is. Clearing the site's data picks a new one.
+ * The visitor log, from the browser's side: whether this visit may be
+ * logged, the pseudonym it is logged under, and the events sent.
  *
- * Nothing is sent when the visitor has switched logging off in the privacy
- * policy, or their browser sends Global Privacy Control.
+ * Whether a visit is logged:
+ * - Never, when the browser sends Global Privacy Control or Do Not Track.
+ * - In the EEA, only after the visitor accepts (EU law asks for consent
+ *   before anything is stored on their device for analytics).
+ * - Elsewhere, unless the visitor switches it off in the privacy policy.
+ *
+ * The pseudonym ("Amazing Otter") is made up on first use and kept in this
+ * browser, and only once logging is allowed. Switching logging off removes it.
+ * The server applies the EEA rule again on its side (src/lib/server/track.ts).
  */
 const NAME_KEY = 'dzakypt:visitor';
-const OFF_KEY = 'dzakypt:untracked';
+const CHOICE_KEY = 'dzakypt:tracking';
+/** The earlier opt-out, from before there was a choice to record. */
+const LEGACY_OFF_KEY = 'dzakypt:untracked';
 
 const ADJECTIVES = [
 	'Amazing', 'Brave', 'Bright', 'Bubbly', 'Calm', 'Cheerful', 'Clever', 'Cosmic', 'Cozy', 'Curious',
@@ -38,56 +45,98 @@ const ANIMALS = [
 
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
 
-/** This browser's made-up name, picked on first use. */
+function read(key: string) {
+	try {
+		return localStorage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
+function write(key: string, value: string | null) {
+	try {
+		if (value === null) localStorage.removeItem(key);
+		else localStorage.setItem(key, value);
+	} catch {
+		/* storage blocked: the choice lasts for this page load */
+	}
+}
+
+class Consent {
+	/** Where the visitor is, as far as consent goes. Unknown until asked. */
+	region = $state<'unknown' | 'eea' | 'other'>('unknown');
+	/** What the visitor chose, if they have. */
+	choice = $state<'on' | 'off' | null>(null);
+	/** The browser sends Global Privacy Control or Do Not Track. */
+	signal = $state(false);
+
+	#ready: Promise<void> | null = null;
+
+	/** Logging is allowed for this visit. */
+	get allowed() {
+		if (this.signal) return false;
+		if (this.choice) return this.choice === 'on';
+		return this.region === 'other';
+	}
+
+	/** An EEA visitor who hasn't answered yet: the prompt shows. */
+	get asking() {
+		return !this.signal && this.choice === null && this.region === 'eea';
+	}
+
+	/** Reads the stored choice and asks the server for the region. Once. */
+	ready(): Promise<void> {
+		if (typeof window === 'undefined') return Promise.resolve();
+		this.#ready ??= (async () => {
+			const nav = navigator as { globalPrivacyControl?: boolean; doNotTrack?: string | null };
+			this.signal = nav.globalPrivacyControl === true || nav.doNotTrack === '1';
+			const saved = read(CHOICE_KEY);
+			this.choice = saved === 'on' || saved === 'off' ? saved : read(LEGACY_OFF_KEY) === '1' ? 'off' : null;
+			try {
+				const res = await fetch(`/api/region${location.search.includes('region=eea') ? '?region=eea' : ''}`);
+				const { eea } = (await res.json()) as { eea?: boolean };
+				this.region = eea ? 'eea' : 'other';
+			} catch {
+				// Unknown: treat it as the stricter case, and ask.
+				this.region = 'eea';
+			}
+		})();
+		return this.#ready;
+	}
+
+	/** The visitor's answer, from the prompt or the switch in the policy. */
+	set(on: boolean) {
+		this.choice = on ? 'on' : 'off';
+		write(CHOICE_KEY, this.choice);
+		write(LEGACY_OFF_KEY, null);
+		// Off means off: the pseudonym goes too. Back on, a new one is made.
+		if (!on) write(NAME_KEY, null);
+	}
+}
+
+export const consent = new Consent();
+
+/** This browser's pseudonym, made on first use, and only while logging is
+ *  allowed. Empty otherwise. */
 export function visitorName(): string {
-	try {
-		const saved = localStorage.getItem(NAME_KEY);
-		if (saved) return saved;
-		const name = `${pick(ADJECTIVES)} ${pick(ANIMALS)}`;
-		localStorage.setItem(NAME_KEY, name);
-		return name;
-	} catch {
-		// Storage blocked: a name for this page load only.
-		return `${pick(ADJECTIVES)} ${pick(ANIMALS)}`;
-	}
-}
-
-/** The browser asks sites not to track it. */
-function globalPrivacyControl() {
-	return typeof navigator !== 'undefined' && (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
-}
-
-/** Whether this visit is logged at all. */
-export function tracking(): boolean {
-	if (typeof window === 'undefined' || globalPrivacyControl()) return false;
-	try {
-		return localStorage.getItem(OFF_KEY) !== '1';
-	} catch {
-		return true;
-	}
-}
-
-/** Global Privacy Control is on, so the switch in the policy has no say. */
-export const blockedByBrowser = () => globalPrivacyControl();
-
-/** The switch in the privacy policy. */
-export function setTracking(on: boolean) {
-	try {
-		if (on) localStorage.removeItem(OFF_KEY);
-		else localStorage.setItem(OFF_KEY, '1');
-	} catch {
-		/* storage blocked: nothing to remember it in */
-	}
+	const saved = read(NAME_KEY);
+	if (saved) return saved;
+	if (!consent.allowed) return '';
+	const name = `${pick(ADJECTIVES)} ${pick(ANIMALS)}`;
+	write(NAME_KEY, name);
+	return name;
 }
 
 /**
  * One event for the visitor log: a page viewed, a prepared answer tapped, a
- * link followed, a reply rated. Fire and forget; sendBeacon still delivers
- * when the click that sent it is leaving the page.
+ * link followed, a reply rated. Waits until it's known whether this visit may
+ * be logged, then sends or drops it. sendBeacon still delivers when the click
+ * that sent it is leaving the page.
  */
-export function beacon(event: Record<string, unknown>) {
-	if (!tracking()) return;
-	const body = JSON.stringify({ visitor: visitorName(), ...event });
+export async function beacon(event: Record<string, unknown>) {
+	await consent.ready();
+	if (!consent.allowed) return;
+	const body = JSON.stringify({ visitor: visitorName(), track: true, ...event });
 	try {
 		if (navigator.sendBeacon?.('/api/track', body)) return;
 	} catch {

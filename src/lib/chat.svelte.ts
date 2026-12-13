@@ -1,6 +1,6 @@
 import { FALLBACK, RESUME, matchTopic, wantsLive, type Topic } from './content.js';
 import type { Artifact, Conversation, Message, Source, StepIcon, ToolCall } from './types.js';
-import { beacon, tracking, visitorName } from './visitor.js';
+import { beacon, consent, visitorName } from './visitor.svelte.js';
 
 const STREAM_MS = 22;
 const THINK_MS = 30;
@@ -305,8 +305,8 @@ class ChatStore {
 					history,
 					searchesLeft: searchesLeft(),
 					// For the visitor log; `track: false` keeps the question out of it.
-					track: tracking(),
-					visitor: tracking() ? visitorName() : undefined,
+					track: consent.allowed,
+					visitor: consent.allowed ? visitorName() : undefined,
 					chat: conversation.title
 				}),
 				signal: abort.signal

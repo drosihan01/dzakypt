@@ -115,6 +115,7 @@ function parse(body: unknown) {
 		// For the visitor log: whether to log at all (logging switched off, or
 		// Global Privacy Control), the made-up name, and which chat this is.
 		logged: track !== false,
+		consented: track === true,
 		visitor: field(visitor, 60),
 		chat: field(chat, 80)
 	};
@@ -147,6 +148,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		input.logged &&
 		track(request, {
 			kind: 'ask',
+			consented: input.consented,
 			visitor: input.visitor,
 			chat: input.chat,
 			question: input.question,

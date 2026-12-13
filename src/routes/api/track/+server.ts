@@ -37,6 +37,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	if (!KINDS.has(kind)) return done;
 
 	track(request, {
+		consented: body.track === true,
 		kind,
 		visitor: field(body.visitor, 60),
 		chat: field(body.chat, 80),

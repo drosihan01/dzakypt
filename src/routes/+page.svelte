@@ -11,11 +11,27 @@
 	import { chat } from '#lib/chat.svelte.js';
 	import { returnSpot } from '#lib/return-spot.js';
 	import { fade } from 'svelte/transition';
+	import { afterNavigate } from '$app/navigation';
 
 	const RAIL_KEY = 'dzakypt:rail';
 
 	/** The privacy policy, a popup over the home screen rather than a page. */
 	let privacy = $state<HTMLDialogElement | null>(null);
+
+	/* `/#privacy` opens it, so the consent prompt on any page can link here:
+	   on arrival, after an in-app navigation (the router handles that link),
+	   or a plain hash change. The hash comes off again, so a reload doesn't
+	   reopen it. */
+	function openFromHash() {
+		if (location.hash !== '#privacy' || !privacy) return;
+		history.replaceState(history.state, '', location.pathname + location.search);
+		if (!privacy.open) privacy.showModal();
+	}
+	afterNavigate(openFromHash);
+	$effect(() => {
+		window.addEventListener('hashchange', openFromHash);
+		return () => window.removeEventListener('hashchange', openFromHash);
+	});
 
 	/* On a phone the suggestions sit with the heading in the middle of the
 	   screen; wider, they hang under the composer. Same breakpoint as the CSS. */
@@ -402,8 +418,8 @@
 			{#if chat.isEmpty}
 				<footer class="legal">
 					<p>
-						Interacting with DzakyPT means you agree to the
-						<button type="button" onclick={() => privacy?.showModal()}>privacy policy</button>.
+						Use of DzakyPT is subject to its
+						<button type="button" onclick={() => privacy?.showModal()}>Privacy Policy</button>.
 					</p>
 				</footer>
 			{/if}
@@ -421,7 +437,7 @@
 >
 	<div class="sheet">
 		<div class="head">
-			<h2 id="policy-title">Privacy policy</h2>
+			<h2 id="policy-title">Privacy Policy</h2>
 			<form method="dialog">
 				<button class="icon-btn">
 					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
