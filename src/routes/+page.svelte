@@ -336,9 +336,6 @@
 					{#if chat.isEmpty}
 						<section class="welcome" aria-labelledby="welcome-heading">
 							<Headline id="welcome-heading" />
-							{#if narrow.current}
-								<PromptList />
-							{/if}
 						</section>
 					{:else}
 						<!--
@@ -380,6 +377,12 @@
 						</button>
 					{/if}
 
+					<!-- On a phone the suggestions sit just above the composer, where a
+					     thumb already is; wider, they hang below it. -->
+					{#if chat.isEmpty && narrow.current}
+						<PromptList />
+					{/if}
+
 					<!-- On the home screen a ring round the composer times the
 					     heading and the suggestions. -->
 					<ComposerRing on={chat.isEmpty}><Composer /></ComposerRing>
@@ -390,7 +393,6 @@
 						<p class="caveat">AI can make mistakes. Check anything important with Dzaky.</p>
 					{/if}
 
-					<!-- Narrow screens show the suggestions under the heading instead. -->
 					{#if chat.isEmpty && !narrow.current}
 						<PromptList />
 					{/if}
@@ -853,11 +855,20 @@
 		   phone this is the whole screen's headline. */
 		.welcome :global(h2) {
 			padding-inline: 0;
-			font-size: 1.5rem;
+			font-size: 1.75rem;
 		}
 
-		.welcome :global(.prompts) {
-			margin-top: 1.25rem;
+		/* A phone holds the screen closer and has the room: everything on the
+		   home screen a step up from desktop's sizes. zoom rather than scale so
+		   the logos take up the space they show at. */
+		.welcome :global(.crest) {
+			zoom: 1.25;
+		}
+
+		/* Above the composer here, so the gap goes under the list. */
+		.dock :global(.prompts) {
+			margin: 0 0 0.25rem;
+			font-size: 1.0625rem;
 		}
 
 		/* Docked: a 12px gutter each side and 8px off the floor, or the home
