@@ -392,7 +392,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 		headline: 'built AI worth ~$4M a year',
 		brand: { label: 'Kmart and Target', bg: '#A0102A', fg: '#FFFFFF', logos: ['target', 'kmart'] },
 		draft: true,
-		name: 'Manager Assist',
+		name: 'Manager Assistant',
 		keywords: [
 			// Not a description of the work — it is how the first quick prompt
 			// reaches this study. Strong keywords count triple, so "show me an
@@ -499,8 +499,9 @@ Next: track whether managers accept, change or reject each suggestion; replace c
 		headline: 'designed for a car app with 1M+ downloads',
 		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', logos: ['suzuki'] },
 		draft: true,
-		name: 'Maruti Suzuki',
+		name: 'Suzuki Super App',
 		keywords: [
+			'super app',
 			'maruti',
 			'maruti suzuki',
 			'suzuki',
@@ -539,8 +540,10 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 		headline: 'gave 30,000 store staff an AI they can talk to',
 		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', logos: ['target', 'kmart'] },
 		draft: true,
-		name: 'Agents for Retail Frontliners',
+		name: 'Team Assistant',
 		keywords: [
+			// Its earlier title, so anyone who saw it on the resume still lands here.
+			'agents for retail frontliners',
 			'kmart',
 			'voice',
 			'voice ai',
@@ -1160,7 +1163,7 @@ This site's mine too: SvelteKit on Cloudflare.`
 - **Prototypes in code.** Decisions get made on real data, and engineering gets the thing, not a description of it.
 - **Proven where it's hard.** An AI operating layer for Kmart and Target store managers, valued at about $4M a year. A voice AI assistant live in 300+ Kmart stores. Two years at Frog on Asahi, Maruti Suzuki, Star Casino and Western Power.
 
-Ask about Manager Assist, the voice assistant or Aquinox and I'll tell you what was actually hard about it.`
+Ask about Manager Assistant, Team Assistant or Aquinox and I'll tell you what was actually hard about it.`
 	},
 	{
 		id: 'contact',
