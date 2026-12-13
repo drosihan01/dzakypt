@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { CASE_STUDIES } from '#lib/content.js';
+	import { claimOwner, savedVisitorName } from '#lib/visitor.svelte.js';
 
 	type Row = { label: string; n: number };
 	type Data = {
@@ -44,13 +45,14 @@
 		const res = await fetch('/api/telemetry', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ pin: code, days: range })
+			body: JSON.stringify({ pin: code, days: range, forget: savedVisitorName() })
 		}).catch(() => null);
 		if (!res) return 'Offline. Try again.';
 		if (res.status === 401) return 'Wrong PIN.';
 		if (res.status === 429) return 'Too many tries. Wait a minute.';
 		if (!res.ok) return 'Telemetry is offline.';
 		data = await res.json();
+		claimOwner();
 		return '';
 	}
 

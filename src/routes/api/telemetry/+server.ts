@@ -5,6 +5,9 @@
  * question, an answer, a visitor's name or anything finer than a country, so
  * a guessed PIN gives away nothing personal.
  *
+ * Entering the PIN also marks that browser as Dzaky's: it sends its
+ * pseudonym, whose rows are deleted here, and logs nothing from then on.
+ *
  * The PIN is a secret (`wrangler secret put TELEMETRY_PIN`; `.env`
  * locally), never in the code. A few tries a minute per address keeps four
  * digits from being guessed by script.
@@ -61,13 +64,25 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	const limited = limiter ? !(await limiter.limit({ key: ip })).success : false;
 	if (limited || !allow(ip)) return reply(429, { error: 'slow_down' });
 
-	const body = (await request.json().catch(() => null)) as { pin?: unknown; days?: unknown } | null;
+	const body = (await request.json().catch(() => null)) as {
+		pin?: unknown;
+		days?: unknown;
+		forget?: unknown;
+	} | null;
 	const pin = env.TELEMETRY_PIN ?? TELEMETRY_PIN;
 	if (!pin) return reply(503, { error: 'unavailable' });
 	if (typeof body?.pin !== 'string' || body.pin !== pin) return reply(401, { error: 'wrong_pin' });
 
 	const db = env.ANALYTICS;
 	if (!db) return reply(503, { error: 'unavailable' });
+
+	// The PIN was entered in this browser, so it is Dzaky's own: what it
+	// logged before it was marked comes out, so his visits don't count.
+	if (typeof body.forget === 'string' && body.forget.trim())
+		await db
+			.prepare('DELETE FROM events WHERE visitor = ?')
+			.bind(body.forget.trim().slice(0, 60))
+			.run();
 
 	const days = RANGES.has(Number(body.days)) ? Number(body.days) : 30;
 	const since = new Date(Date.now() - days * 86_400_000).toISOString();

@@ -8,12 +8,16 @@
  *   before anything is stored on their device for analytics).
  * - Elsewhere, unless the visitor switches it off in the privacy policy.
  *
+ * - Never in Dzaky's own browsers: unlocking the telemetry card marks one.
+ *
  * The pseudonym ("Amazing Otter") is made up on first use and kept in this
  * browser, and only once logging is allowed. Switching logging off removes it.
  * The server applies the EEA rule again on its side (src/lib/server/track.ts).
  */
 const NAME_KEY = 'dzakypt:visitor';
 const CHOICE_KEY = 'dzakypt:tracking';
+/** Set once the telemetry PIN is entered here: the owner's own browser. */
+const OWNER_KEY = 'dzakypt:owner';
 /** The earlier opt-out, from before there was a choice to record. */
 const LEGACY_OFF_KEY = 'dzakypt:untracked';
 
@@ -69,19 +73,21 @@ class Consent {
 	choice = $state<'on' | 'off' | null>(null);
 	/** The browser sends Global Privacy Control or Do Not Track. */
 	signal = $state(false);
+	/** Dzaky's own browser, which never logs. */
+	owner = $state(false);
 
 	#ready: Promise<void> | null = null;
 
 	/** Logging is allowed for this visit. */
 	get allowed() {
-		if (this.signal) return false;
+		if (this.signal || this.owner) return false;
 		if (this.choice) return this.choice === 'on';
 		return this.region === 'other';
 	}
 
 	/** An EEA visitor who hasn't answered yet: the prompt shows. */
 	get asking() {
-		return !this.signal && this.choice === null && this.region === 'eea';
+		return !this.signal && !this.owner && this.choice === null && this.region === 'eea';
 	}
 
 	/** Reads the stored choice and asks the server for the region. Once. */
@@ -90,6 +96,7 @@ class Consent {
 		this.#ready ??= (async () => {
 			const nav = navigator as { globalPrivacyControl?: boolean; doNotTrack?: string | null };
 			this.signal = nav.globalPrivacyControl === true || nav.doNotTrack === '1';
+			this.owner = read(OWNER_KEY) === '1';
 			const saved = read(CHOICE_KEY);
 			this.choice = saved === 'on' || saved === 'off' ? saved : read(LEGACY_OFF_KEY) === '1' ? 'off' : null;
 			try {
@@ -115,6 +122,21 @@ class Consent {
 }
 
 export const consent = new Consent();
+
+/** This browser's pseudonym as stored, without making one. */
+export function savedVisitorName(): string | null {
+	return read(NAME_KEY);
+}
+
+/**
+ * Marks this browser as Dzaky's own: nothing from it is logged again, and
+ * its pseudonym goes (the server has just deleted what it logged).
+ */
+export function claimOwner() {
+	consent.owner = true;
+	write(OWNER_KEY, '1');
+	write(NAME_KEY, null);
+}
 
 /** This browser's pseudonym, made on first use, and only while logging is
  *  allowed. Empty otherwise. */
