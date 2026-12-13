@@ -205,12 +205,12 @@ export const RESUME: Resume = {
 		{
 			label: 'Design',
 			items:
-				'Product strategy, interaction design, design systems, user research, usability testing, prototyping, accessibility (WCAG 2.1)'
+				'Product strategy, ethnography, valuation trials, interaction design, design systems, usability testing, prototyping, accessibility (WCAG 2.1)'
 		},
 		{
 			label: 'AI',
 			items:
-				'Conversational and voice UX, prompt and context engineering, MCP agents and connectors'
+				'Evals, agent orchestration, harness tuning, prompt and context engineering, MCP agents and connectors, conversational and voice UX'
 		},
 		{
 			label: 'Tools',
@@ -444,7 +444,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 		client: 'Kmart Group (Kmart and Target)',
 		tagline: "A store manager's morning on one screen, with the next step worked out.",
 		role: 'Senior Product Designer',
-		scope: ['Started the project', 'Ethnography', 'Design and architecture', 'The build', 'Valuation trial'],
+		scope: ['Started the project', 'Ethnography', 'Design and architecture', 'The build', 'Evals, orchestration and harness tuning', 'Valuation trial'],
 		team: ['Solo at first', 'A backend engineer joined for phase two, extending data access on my architecture'],
 		impact: [
 			{ value: '98.1%', label: 'Answers backed by real store data' },
@@ -1120,6 +1120,9 @@ Also from my time at Frog: self-serve sign-up for Star Casino (50,000+ guests a 
 			'react',
 			'typescript',
 			'capabilities',
+			'evals',
+			'orchestration',
+			'harness',
 			'use'
 		],
 		reasoning: `Toolkit question. Group it by craft, and be straight about how far the code goes.`,
@@ -1133,10 +1136,10 @@ Also from my time at Frog: self-serve sign-up for Star Casino (50,000+ guests a 
 		],
 		reply: `Figma day to day, code whenever the real thing beats a mock-up.
 
-- **Product:** strategy, owning work from discovery to launch, research, usability testing, defining KPIs, and selling the story to execs.
+- **Product:** strategy, starting my own bets and owning them to launch, ethnography, usability testing, defining KPIs, valuation trials, and selling the story to execs.
 - **Design:** complex systems and workflows, interaction and visual design, design systems, high-fidelity prototyping, motion, accessibility to WCAG 2.1.
 - **Code:** JavaScript, React, Next.js, HTML and CSS, Git, SQL, Supabase, REST APIs. Enough to prototype for real and talk precisely with engineers.
-- **AI:** prompt and context engineering, agents over MCP, conversational and voice UX. I've built internal agents and custom MCP connectors for Miro, Basecamp and workforce systems.
+- **AI:** evals, agent orchestration, harness tuning, prompt and context engineering, agents over MCP, conversational and voice UX. On Manager Assistant I ran the evals, orchestration and harness tuning myself. I've also built internal agents and custom MCP connectors for Miro, Basecamp and workforce systems.
 
 This site's mine too: SvelteKit on Cloudflare.`
 	},
