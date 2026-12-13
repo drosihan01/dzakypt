@@ -523,12 +523,14 @@
 		padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
 	}
 
+	/* Small print, set like the privacy line on the home screen. */
 	.caveat {
 		margin: 0.5rem 0 0;
 		font-size: 0.75rem;
 		line-height: 1rem;
 		text-align: center;
 		color: var(--text-muted);
+		opacity: 0.55;
 	}
 
 	.jump {
@@ -903,6 +905,10 @@
 		}
 
 		/* One line on a phone, under the larger base size. */
+		.caveat {
+			font-size: 0.6875rem;
+		}
+
 		.legal {
 			position: static;
 			flex: none;
