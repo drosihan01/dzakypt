@@ -489,12 +489,12 @@ It doesn't take away what they're used to: a personal watchlist of the numbers t
 				}
 			},
 			{
-				title: 'From what happened to what to do',
-				body: `Help is earned in four levels: inform, guide, prepare, do. The assistant drafts changes, like a shift change or a huddle script, for the manager to approve. Changing schedules directly comes last.
+				title: 'Workflows: expertise for everyone',
+				body: `Workflows, built with store managers, package operational expertise so any manager can use it. One cross-checks who hasn't been trained yet against today's roster, giving a list of people you can train today. Another builds a customer satisfaction (NPS) graph for reporting. Others suggest display changes that lift sales, or staff the day's delivery down to time per pallet.
 
-Workflows handle the jobs that take the most thinking, built with managers: spotting training needs, display changes that lift sales, and staffing the day's delivery down to time per pallet. Managers can build their own and share them with every store.`,
+Managers build their own and share them with every store, so a better way of working doesn't stay in one. Anything that changes the store, like a shift change, comes back as a draft to approve.`,
 				shot: {
-					alt: "A workflow staffing the day's delivery, ending in a drafted shift change to approve."
+					alt: "The training workflow: team members not yet trained, checked against today's roster."
 				}
 			}
 		],
