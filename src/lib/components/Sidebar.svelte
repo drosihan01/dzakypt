@@ -156,9 +156,11 @@
 					<!-- Each study by name, one tap from anywhere. Sends what a row in
 					     the case-study index sends, so it opens the same answer. -->
 					<ul class="children" aria-label="Case studies">
-						{#each CASE_STUDIES as study (study.slug)}
+						{#each CASE_STUDIES as study, i (study.slug)}
 							<li>
 								<button type="button" class="item child" onclick={() => ask(caseStudyPrompt(study))}>
+									<!-- Numbered in the order of the case-study index. -->
+									<span class="nth" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
 									{study.name}
 								</button>
 							</li>
@@ -340,14 +342,24 @@
 		border-left: 1px solid var(--border);
 	}
 
+	/* A step down from the rows above, so they read as their children. */
 	.topics .child {
 		display: block;
-		min-height: 2rem;
+		min-height: 1.75rem;
 		color: var(--text-muted);
+		font-size: 0.8125rem;
 	}
 
 	.topics .child:hover {
 		color: var(--text);
+	}
+
+	/* In the code font: every digit the same width, so the names line up. */
+	.nth {
+		margin-right: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		opacity: 0.7;
 	}
 
 	.glyph {
