@@ -399,7 +399,10 @@
 
 			{#if chat.isEmpty}
 				<footer class="legal">
-					<button type="button" onclick={() => privacy?.showModal()}>Privacy policy</button>
+					<p>
+						Interacting with DzakyPT means you agree to the
+						<button type="button" onclick={() => privacy?.showModal()}>privacy policy</button>.
+					</p>
 				</footer>
 			{/if}
 		</main>
@@ -608,24 +611,33 @@
 	.legal {
 		position: absolute;
 		inset: auto 0 1rem;
+		padding-inline: 1rem;
+		color: var(--text-muted);
 		font-size: 0.75rem;
 		line-height: 1rem;
 		text-align: center;
 	}
 
+	.legal p {
+		margin: 0;
+	}
+
+	/* A link inside the sentence: underlined, so it reads as one. */
 	.legal button {
-		padding: 0.25rem 0.5rem;
+		padding: 0.25rem 0;
 		border: 0;
 		background: none;
-		color: var(--text-muted);
+		color: inherit;
 		font: inherit;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+		text-underline-offset: 0.2em;
 		cursor: pointer;
 	}
 
 	.legal button:hover {
 		color: var(--text);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+		text-decoration-color: currentColor;
 	}
 
 	.policy {
