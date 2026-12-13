@@ -143,7 +143,7 @@ export const RESUME: Resume = {
 		{ label: 'dzakypt.com', href: 'https://dzakypt.com' },
 		{ label: 'linkedin.com/in/dzakyarosihan', href: 'https://www.linkedin.com/in/dzakyarosihan' }
 	],
-	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from discovery to shipped product across AI, enterprise, consumer and connected hardware. At Kmart Group, built Manager Assistant, an AI operating layer for store managers valued at ~$4M a year, and led design of Team Assistant, a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
+	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from field research to shipped product and proven value, across AI, enterprise, consumer and connected hardware. At Kmart Group, started and built Manager Assistant, an AI operating layer for store managers valued at ~$4M a year, and led design of Team Assistant, a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
 	experience: [
 		{
 			title: 'Senior Product Designer',
@@ -153,7 +153,7 @@ export const RESUME: Resume = {
 			// the portfolio uses it ("Name: …"); the resume sets the name in
 			// bold. Figures only as the case studies state them.
 			points: [
-				'Manager Assistant: Led product, design, system architecture and the build of an AI operating layer for store managers that pulls a dozen systems into one morning view and drafts the next move for the manager to approve. Valued with Finance at ~$4M a year in direct value and ~$24M in value it unlocks.',
+				'Manager Assistant: Started and led ethnography, design, system architecture and the build of an AI operating layer for store managers that pulls a dozen systems into one morning view and drafts the next move for the manager to approve. Valued with Finance at ~$4M a year in direct value and ~$24M in value it unlocks.',
 				'Manager Assistant: Piloted with 12 managers across three stores: 98.1% of answers grounded in real data and 82% of judgement calls answered with a clear recommendation. The business now wants new store tools delivered through it.',
 				'Team Assistant: Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
 				'Team Assistant: Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor research and testing with 45+ team members.',
@@ -437,7 +437,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 		org: 'Kmart and Target',
 		client: 'Kmart Group (Kmart and Target)',
 		tagline: "A store manager's morning on one screen, with the next step worked out.",
-		role: 'Product lead and builder: product, design, system architecture and the build',
+		role: 'Senior Product Designer. Started it and ran it end to end: ethnography, design, architecture, build and valuation trial',
 		team: 'Solo at first. A backend engineer joined for phase two, extending how it pulls in data on my architecture',
 		impact: [
 			{ value: '98.1%', label: 'Answers backed by real store data' },
@@ -556,7 +556,7 @@ Workflows handle the jobs that take the most thinking, built with managers: spot
 			'An AI assistant that store staff can simply talk to while they work, and get a quick answer showing where it came from. Live across 300+ stores and 30,000 team members.',
 		org: 'Kmart and Target',
 		tagline: 'Store staff ask out loud, mid-task, and get an answer they can trust.',
-		role: 'Design engineer',
+		role: 'Senior Product Designer, design lead: ethnography, interaction and conversation design, and the front end',
 		team: 'With a backend engineer and a PM',
 		client: 'Kmart Group (Kmart and Target)',
 		period: 'Jul – Dec 2025',
@@ -798,7 +798,7 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		org: 'Kmart and Target',
 		client: 'Kmart Group (Kmart and Target)',
 		tagline: "Head office's display plans, rebuilt every morning around what each store actually has.",
-		role: 'Product lead and builder: product, design and the build',
+		role: 'Senior Product Designer, end to end: ethnography, product, design and the build',
 		team: 'Solo, with a backend engineer on the location-based data',
 		impact: [
 			{ value: '85%', label: 'Display sales from stand-in items' },
