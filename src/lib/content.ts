@@ -182,7 +182,9 @@ export const RESUME: Resume = {
 				"Owned FASTag tolling, parking, service booking and the dealer locator in the app for Maruti Suzuki, India's largest carmaker (1M+ downloads, 4.7★ from 68.9K reviews), plus NEXA's entire car configurator line.",
 				"Created Australia Post's Next Gen Design System, unifying the app, the website and acquired businesses like StarTrack. In use today.",
 				'Designed consumer and utility platforms at scale: a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
-				"Designed Stockland's shopping-centre websites."
+				// Stockland figures from stockland.com.au/retail: 20 shopping centres,
+				// 90.9M visits a year (moving annual total at 30 June 2026).
+				"Designed the websites for Stockland's 20 shopping centres, which draw 90.9M visits a year."
 			]
 		},
 		{
@@ -1340,7 +1342,7 @@ Ask me about the work and I'll go deep.`;
 		// part they cannot: the work that never got a card of its own.
 		reply: `${countWord(CASE_STUDIES.length)} worth a look. Pick one and I'll walk you through it.
 
-Also from my time at Frog: self-serve sign-up for Star Casino (50,000+ guests a year), outage reporting for Western Power (2.6M residents) and Stockland's shopping-centre sites.`
+Also from my time at Frog: self-serve sign-up for Star Casino (50,000+ guests a year), outage reporting for Western Power (2.6M residents) and the websites for Stockland's 20 shopping centres (90.9M visits a year).`
 	},
 	{
 		id: 'skills',
