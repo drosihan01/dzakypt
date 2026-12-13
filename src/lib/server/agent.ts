@@ -68,9 +68,11 @@ function caseStudyText(s: CaseStudy) {
 		`Role: ${s.role}${s.team ? `. Team: ${s.team}` : ''}${s.client ? `. Client: ${s.client}` : ''}`,
 		s.impact?.length ? `Results: ${s.impact.map((i) => `${i.value} ${i.label}`).join('; ')}` : '',
 		`The problem:\n${s.problem}`,
+		s.solution ? `The solution:\n${s.solution}` : '',
 		s.owned.length ? `What he owned:\n${s.owned.map((o) => `- ${o}`).join('\n')}` : '',
 		s.decisions.length ? `Key decisions:\n${s.decisions.map((d) => `${d.title}: ${d.body}`).join('\n\n')}` : '',
 		s.outcome ? `Outcome:\n${s.outcome}` : '',
+		s.next ? `What's next:\n${s.next}` : '',
 		...(s.quotes ?? []).map((q) => `Quote from ${q.by}: "${q.text}"`),
 		s.note ?? ''
 	]
@@ -181,7 +183,7 @@ const listCaseStudies = new FunctionTool({
 
 const readCaseStudy = new FunctionTool({
 	name: 'read_case_study',
-	description: 'Returns one case study in full: problem, what he owned, decisions, outcome.',
+	description: 'Returns one case study in full: problem, solution, what he owned, decisions, outcome, what is next.',
 	parameters: z.object({
 		slug: z
 			.enum(CASE_STUDIES.map((s) => s.slug) as [string, ...string[]])

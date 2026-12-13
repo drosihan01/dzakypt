@@ -321,6 +321,12 @@ export interface CaseStudy {
 	impact?: { value: string; label: string }[];
 	/** Why it mattered, to the people using it and to the business. Markdown. */
 	problem: string;
+	/**
+	 * What it is: the thing that was made, described the way someone would
+	 * meet it, before any of the calls behind it. Markdown. Left out until
+	 * the study is restructured; the decisions then stay as the calls only.
+	 */
+	solution?: string;
 	/** What Dzaky personally owned, as distinct from the team. An empty list
 	    leaves the section out, for a draft that hasn't got there yet. */
 	owned: string[];
@@ -329,6 +335,8 @@ export interface CaseStudy {
 	decisions: { title: string; body: string; shot?: Image }[];
 	/** What changed. Markdown. Left out until there is something to say. */
 	outcome?: string;
+	/** Where it goes from here, and what he'd do differently. Markdown. */
+	next?: string;
 	/** Said by stakeholders and users, with their role. */
 	quotes?: { text: string; by: string }[];
 	/** A closing line, such as what can't be shown publicly. */
@@ -434,6 +442,17 @@ Before they could run their store each day, a store manager spent 45 to 60 minut
 None of these systems talked to each other, and they updated at different speeds: sales live, tasks hourly, wages once a day. Answering a simple question, like whether too many people were scheduled to unload tonight's delivery, meant checking the warehouse's delivery list against the evening shifts by hand.
 
 And every report showed what happened yesterday. Working out why, and what to do about it, was left to the manager, in time that should have gone to their team and customers on the shop floor.`,
+		solution: `Manager Assistant sits on top of the systems a store already has, so a manager opens one screen instead of a dozen.
+
+**The overview.** At the top is a watchlist of up to six numbers. A manager pins the two or three they care about, and the assistant fills the rest with whatever is going wrong today. Beside it, a panel links each big number to the day-to-day work most likely behind it, and picks the three things to deal with first. Below come actions sorted worst first, each with its cause, where the data came from, how up to date it is and a one-tap next step, then the day's tasks and store announcements.
+
+**The chat beside it.** Tap anything on the overview and the chat explains it, without leaving the screen. Managers can ask their own questions too, and the assistant pulls the answer together from the systems behind it.
+
+**Drafts to approve.** When something needs to change, like a shift or the script for the team's morning huddle, the assistant drafts it and the manager decides.
+
+**Workflows.** Step-by-step tools for the jobs that take the most thinking, built with store managers: spotting who needs training, suggesting display changes that lift sales, and planning how many people to put on unpacking the day's delivery, based on who's working and what's arriving, down to the expected time per pallet. Managers can build their own, save them and share them with every other manager using the assistant, so a better way of working in one store doesn't stay there.
+
+**Wherever they are.** The same assistant runs on the store computer, a tablet, a phone or a handheld scanner.`,
 		owned: [
 			'The idea: one layer over the store\'s existing systems, rather than a chatbot or yet another dashboard',
 			'How it works underneath: ordinary code does every calculation and the AI only explains the results. It\'s built in parts, so the same assistant runs on the store computer, a tablet, a phone or a handheld scanner',
@@ -455,24 +474,10 @@ Instead, a simple loop: **see** what needs attention, **ask** why, **act** on a 
 **Payoff:** 98.1% of answers were backed by real data. The five that weren't came from the assistant misjudging what it could see or do; none got a number wrong.`
 			},
 			{
-				title: 'What matters most, first',
-				body: `The overview screen opens with a watchlist of up to six numbers. A manager pins the two or three they care about, and the assistant fills the rest with whatever is going wrong today. Next to it, a panel links each big number to the day-to-day work most likely behind it, and picks the three things to deal with first.
-
-Below that come actions sorted worst first, each with its cause, where the data came from, how up to date it is and a one-tap next step, then the day's tasks and store announcements. Tap anything and the chat beside it explains, without leaving the screen.
-
-**Payoff:** a manager sees what matters straight away, instead of hunting through screen after screen.`
-			},
-			{
 				title: 'Four levels of help, earned in order',
 				body: `Inform, then guide, then prepare, then do. First the assistant reports what's happening, then it recommends what to do, then it drafts the change itself, like a shift change or a script for the team's morning huddle, for the manager to approve. Making changes directly in the scheduling system comes last, not first.
 
 **Payoff:** managers stay in charge, and the assistant earns each level of trust before it gets the next.`
-			},
-			{
-				title: 'Workflows managers write and share',
-				body: `Knowing what matters is half the job; the other half is doing something about it. Workflows are step-by-step tools for the jobs that take the most thinking, built with store managers: spotting who needs training, suggesting display changes that lift sales, and planning how many people to put on unpacking the day's delivery, based on who's working and what's arriving, down to the expected time per pallet.
-
-Managers can also build their own, save them and share them with every other manager using the assistant, so a better way of working in one store doesn't stay there.`
 			},
 			{
 				title: 'Follow what managers actually did',
@@ -487,9 +492,11 @@ Managers can also build their own, save them and share them with every other man
 
 The company's data and finance teams valued Manager Assistant at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting existing planning tools actually used in stores. Better staff scheduling alone was worth $0.9M to $1.9M a year across 269 stores. Finance set strict rules: time a manager saves is supporting evidence, not money. Only schedule changes that actually cut or move paid hours count.
 
-The business bought in hard: instead of launching new store tools as more separate systems, it now wants them delivered through Manager Assistant. The pilot became the platform.
-
-Next: track whether managers accept, change or reject each suggestion; replace copied-and-pasted instructions with cards that appear on their own; keep individual staff records out of conversations; and move from drafting changes to making them.`
+The business bought in hard: instead of launching new store tools as more separate systems, it now wants them delivered through Manager Assistant. The pilot became the platform.`,
+		next: `- **Learn from every suggestion.** Track whether managers accept, change or reject each one.
+- **No more copy and paste.** Replace the copied-and-pasted instructions with cards that appear on their own when the data arrives.
+- **Keep people's records private.** Keep individual staff records out of conversations.
+- **From drafting to doing.** Move from drafting changes to making them.`
 	},
 	{
 		slug: 'frontline-agents',

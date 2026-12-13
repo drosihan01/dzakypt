@@ -9,9 +9,11 @@
 	export function caseSections(study: Study) {
 		return [
 			{ id: 'problem', label: 'The problem' },
+			...(study.solution ? [{ id: 'solution', label: 'The solution' }] : []),
 			...(study.owned.length ? [{ id: 'owned', label: 'What I owned' }] : []),
 			...(study.decisions.length ? [{ id: 'decisions', label: 'Key decisions' }] : []),
-			...(study.outcome ? [{ id: 'outcome', label: 'Outcome' }] : [])
+			...(study.outcome ? [{ id: 'outcome', label: 'Outcome' }] : []),
+			...(study.next ? [{ id: 'next', label: "What's next" }] : [])
 		];
 	}
 </script>
@@ -42,8 +44,9 @@
 	Laid out like a long-form article (the title, blurb and byline above are
 	CaseArticle's). The lead picture first, the way an essay opens on its
 	image, then the numbers and the facts of the job, then the story in
-	sections: why it mattered, what he owned, the calls that shaped it, and
-	what changed. Every section can be read on its own.
+	sections: why it mattered, what was made, what he owned, the calls that
+	shaped it, what changed and what's next. Every section can be read on its
+	own.
 
 	Text holds to the reading column; pictures break out of it to the width of
 	the chat pane, since the work is the thing worth seeing large. Sizes come
@@ -120,6 +123,14 @@
 		<div class="prose"><Markdown text={study.problem} /></div>
 	</section>
 
+	{#if study.solution}
+		<Divider />
+		<section id={anchor('solution')}>
+			<svelte:element this={`h${level}`} class="sub">The solution</svelte:element>
+			<div class="prose"><Markdown text={study.solution} /></div>
+		</section>
+	{/if}
+
 	{#if study.owned.length}
 		<Divider />
 		<section id={anchor('owned')}>
@@ -178,6 +189,14 @@
 			{/each}
 
 			{#if study.note}<p class="note">{study.note}</p>{/if}
+		</section>
+	{/if}
+
+	{#if study.next}
+		<Divider />
+		<section id={anchor('next')}>
+			<svelte:element this={`h${level}`} class="sub">What's next</svelte:element>
+			<div class="prose"><Markdown text={study.next} /></div>
 		</section>
 	{/if}
 </div>
