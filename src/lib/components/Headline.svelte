@@ -81,7 +81,7 @@
 <div class="crest" aria-hidden="true">
 	{#each studies as each, i (each.slug)}
 		{#if each.brand}
-			<span class="logo" class:on={i === index && shown}><BrandMark brand={each.brand} scale={1.3} mono /></span>
+			<span class="logo" class:on={i === index && shown}><BrandMark brand={each.brand} mono /></span>
 		{/if}
 	{/each}
 </div>
@@ -112,8 +112,8 @@
 	.crest {
 		display: grid;
 		place-items: center;
-		height: 1.75rem;
-		margin-bottom: 1rem;
+		height: 1.375rem;
+		margin-bottom: 0.875rem;
 		color: var(--text);
 	}
 
@@ -128,8 +128,9 @@
 			transform 260ms ease;
 	}
 
+	/* Held back: the logo says who, the line under it is the point. */
 	.logo.on {
-		opacity: 1;
+		opacity: 0.6;
 		filter: none;
 		transform: none;
 	}
