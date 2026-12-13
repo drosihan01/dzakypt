@@ -154,7 +154,7 @@ export const RESUME: Resume = {
 			// bold. Figures only as the case studies state them.
 			points: [
 				'Manager Assistant: Started and led ethnography, design, system architecture and the build of an AI operating layer for store managers that pulls a dozen systems into one morning view and drafts the next move for the manager to approve. Valued with Finance at ~$4M a year in direct value and ~$24M in value it unlocks.',
-				'Manager Assistant: Piloted with 12 managers across three stores: 98.1% of answers grounded in real data and 82% of judgement calls answered with a clear recommendation. The business now wants new store tools delivered through it.',
+				'Manager Assistant: Piloted with 12 managers across three stores: 98.1% of answers grounded in real data and 82% of judgement calls answered with a clear recommendation. Now rolling out to every store, with new store tools delivered through it.',
 				'Team Assistant: Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
 				'Team Assistant: Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor research and testing with 45+ team members.',
 				'Team Assistant: Owned the interaction model, conversation design and front end alongside a backend engineer and a PM, and built the knowledge base by parsing 120+ legacy PDFs and decks into retrievable content.',
@@ -443,7 +443,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 		// internal tool or team names. Facts and numbers as he gave them, plus
 		// his Cycle 17 keynote (overview layout, workflows, devices, origin).
 		summary:
-			'An AI assistant for Kmart and Target store managers: one screen instead of a dozen systems, showing what needs attention and drafting the fix. In a three-store pilot, 98% of answers were backed by real store data.',
+			'An AI assistant for Kmart and Target store managers: one screen instead of a dozen systems, showing what needs attention and drafting the fix. 98% of pilot answers were backed by real store data; now rolling out to every store.',
 		org: 'Kmart and Target',
 		client: 'Kmart Group (Kmart and Target)',
 		tagline: "A store manager's morning on one screen, with the next step worked out.",
@@ -539,7 +539,7 @@ Managers build their own and share them with every store, so a better way of wor
 - **Nobody pressed the workflow buttons.** None of 46 runs started from one; managers pasted our ready-made instructions instead, including a 28,000-character delivery plan used 11 times. Workflows became cards that appear when the data arrives.
 - **Two jobs, two screens.** Store managers plan at a desk; shift managers spend 90% of the shift on the floor. It split into a desktop hub and a phone card deck.`
 		],
-		outcome: `The business now wants new store tools delivered through Manager Assistant, not as more separate systems. The pilot became the platform.
+		outcome: `**Rolling out to every store.** After the trial, the business is taking Manager Assistant to all its stores, and wants new store tools delivered through it rather than as more separate systems. The pilot became the platform.
 
 **Next:** track which suggestions managers accept, change or reject; replace pasted instructions with cards that appear on their own; keep staff records out of chats; move from drafting changes to making them.`,
 		cover: {
