@@ -85,6 +85,9 @@ function caseStudyText(s: CaseStudy) {
 					.join('\n\n')}`
 			: '',
 		s.outcome ? `Outcome:\n${s.outcome}` : '',
+		s.tryIt
+			? `${s.tryIt.title}: ${s.tryIt.links.map((l) => `[${l.label}](${l.href})`).join(', ')}`
+			: '',
 		...(s.quotes ?? []).map((q) => `Quote from ${q.by}: "${q.text}"`),
 		s.note ?? ''
 	]

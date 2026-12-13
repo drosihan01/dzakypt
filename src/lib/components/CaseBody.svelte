@@ -62,7 +62,7 @@
 <!-- A picture, or while there isn't one yet, an empty frame saying what
      goes there. -->
 {#snippet picture(image: Image, lead = false)}
-	<figure class:bleed={lead} class:lead>
+	<figure class:bleed={lead} class:lead class:tall={!!image.ratio}>
 		{#if image.src}
 			<img src={image.src} alt={image.alt} loading="lazy" />
 		{:else}
@@ -159,6 +159,18 @@
 			</div>
 		{/if}
 	</dl>
+
+	{#if study.tryIt}
+		<div class="try">
+			<span class="try-title">{study.tryIt.title}</span>
+			{#each study.tryIt.links as link (link.href)}
+				<a href={link.href} target="_blank" rel="noreferrer noopener"
+					>{link.label}<span class="sr-only"> (opens in a new tab)</span></a
+				>
+			{/each}
+			{#if study.tryIt.note}<span class="try-note">{study.tryIt.note}</span>{/if}
+		</div>
+	{/if}
 
 	<Divider />
 	<section id={anchor('problem')}>
@@ -267,9 +279,11 @@
 		<Divider />
 		<section id={anchor('gallery')}>
 			<svelte:element this={`h${level}`} class="sub">Gallery</svelte:element>
-			{#each study.shots as shot (shot.alt)}
-				{@render picture(shot)}
-			{/each}
+			<div class="gallery">
+				{#each study.shots as shot (shot.alt)}
+					{@render picture(shot)}
+				{/each}
+			</div>
 		</section>
 	{/if}
 </div>
@@ -548,6 +562,62 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-lg);
 		background: var(--surface);
+	}
+
+	/* Where to try it: a short line, then the links as buttons. */
+	.try {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.625rem;
+		margin-top: 1.5rem;
+	}
+
+	.try-title {
+		margin-right: 0.25rem;
+		font-size: 0.9375rem;
+		font-weight: 600;
+	}
+
+	.try a {
+		padding: 0.4375rem 0.875rem;
+		border: 1px solid var(--border-strong);
+		border-radius: 999px;
+		font-size: 0.875rem;
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.try a:hover {
+		background: var(--surface);
+	}
+
+	.try-note {
+		flex-basis: 100%;
+		font-size: 0.8125rem;
+		color: var(--text-muted);
+	}
+
+	/* A tall picture, such as a phone screen, keeps to a phone's width. */
+	figure.tall img {
+		width: min(100%, 22rem);
+		margin-inline: auto;
+	}
+
+	/* The gallery: phone screens side by side, anything wide on its own row. */
+	.gallery {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+		gap: 1.25rem 1rem;
+		margin-top: var(--block);
+	}
+
+	.gallery > figure {
+		margin: 0;
+	}
+
+	.gallery > figure:not(.tall) {
+		grid-column: 1 / -1;
 	}
 
 	/* Where a picture will go: the frame it will fill, dashed, saying what. */

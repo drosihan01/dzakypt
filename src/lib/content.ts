@@ -179,7 +179,7 @@ export const RESUME: Resume = {
 			summary: 'Clients: Asahi, Maruti Suzuki, Star Casino, Western Power, Stockland.',
 			points: [
 				"Led the end-to-end experience for Aquinox, an in-home drinks system and companion app for Asahi: a drink tailored to the person at the tap in 3.2 seconds and two taps, and people said they'd pay twice the expected price.",
-				"Owned FASTag tolling, parking and the dealer locator in the app for Maruti Suzuki, India's largest carmaker (1M+ downloads), plus NEXA's entire car configurator line.",
+				"Owned FASTag tolling, parking, service booking and the dealer locator in the app for Maruti Suzuki, India's largest carmaker (1M+ downloads, 4.7★ from 68.9K reviews), plus NEXA's entire car configurator line.",
 				'Designed consumer and utility platforms at scale: a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
 				"Designed Stockland's shopping-centre websites."
 			]
@@ -292,8 +292,9 @@ export interface Image {
 	src?: string;
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
-	/** The placeholder's shape, as CSS aspect-ratio (`9 / 16` for a phone).
-	    A real image keeps its own. */
+	/** A tall shape, as CSS aspect-ratio (`9 / 16` for a phone). Set, the
+	    picture keeps to a phone's width and sits in a grid in the gallery;
+	    a placeholder takes the shape, a real image keeps its own. */
 	ratio?: string;
 	caption?: string;
 }
@@ -358,6 +359,9 @@ export interface CaseStudy {
 	outcome?: string;
 	/** Said by stakeholders and users, with their role. */
 	quotes?: { text: string; by: string }[];
+	/** Where to try the real thing, such as app store links, under a line
+	    like "Download the app yourself". */
+	tryIt?: { title: string; links: { label: string; href: string }[]; note?: string };
 	/** A closing line, such as what can't be shown publicly. */
 	note?: string;
 	/** Sits at the top of the panel. */
@@ -670,11 +674,15 @@ The result that mattered most was who used it. The service desk, where customers
 		}
 	},
 	{
-		// From Dzaky: part of a larger Frog squad; he owned FASTag, parking and
-		// the dealer locator in the app, and NEXA's whole configurator line.
-		// Dates, what was hard, any number past downloads and screens to come.
+		// From Dzaky: part of a larger Frog squad; he owned FASTag, parking,
+		// service booking with the dealer locator in the app, and NEXA's whole
+		// configurator line. Ratings, downloads, chart position, reviews and
+		// screens from the App Store (India) and Google Play (India) listings,
+		// read 13 Dec 2026; reviews quoted verbatim, reviewers not named. The
+		// app has moved on since his time, so the reviews are of the app as
+		// it is now. Dates, what was hard and NEXA screens still to come.
 		slug: 'maruti-suzuki',
-		headline: 'designed for a car app with 1M+ downloads',
+		headline: 'designed for a 4.7★ car app with 1M+ downloads',
 		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', logos: ['suzuki'] },
 		draft: true,
 		name: 'Suzuki Super App',
@@ -689,29 +697,98 @@ The result that mattered most was who used it. The service desk, where customers
 			'configurator',
 			'car',
 			'parking',
-			'dealer'
+			'dealer',
+			'service booking'
 		],
 		summary:
-			"Features for the Maruti Suzuki app, the companion app for India's largest carmaker with 1M+ downloads on Android, plus the whole car configurator line for NEXA, its premium range.",
+			"Features for the Maruti Suzuki app, the companion app for India's largest carmaker: 1M+ downloads and rated 4.7★ from 68.9K reviews. Plus the whole car configurator line for NEXA, its premium range.",
 		org: 'Frog, for Maruti Suzuki',
 		client: 'Maruti Suzuki',
 		tagline:
-			"India's largest carmaker: tolls, parking and dealers in the app, and NEXA's car configurator.",
-		role: 'Product designer, owning four features',
-		team: 'Part of a larger Frog squad',
-		impact: [{ value: '1M+', label: 'Android downloads' }],
-		problem: `Two pieces of work for India's largest carmaker.
-
-In the Maruti Suzuki app, I owned the features that follow the car out of the driveway: **FASTag**, India's electronic toll system, where a tag on the windscreen pays tolls automatically; **parking**; and the **dealership locator**.
-
-And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premium range and dealer network, where buyers build the car they want before they ever visit a showroom.`,
-		owned: [
-			'FASTag tolling in the Maruti Suzuki app',
+			"India's largest carmaker: tolls, parking, service booking and dealers in the app, and NEXA's car configurator.",
+		role: 'Product designer',
+		scope: [
+			'FASTag tolling',
 			'Parking',
-			'The dealership locator',
+			'Service booking and the dealership locator',
 			"NEXA's entire car configurator line"
 		],
-		decisions: []
+		team: 'Part of a larger Frog squad',
+		impact: [
+			{ value: '4.7★', label: 'Google Play rating, from 68.9K reviews' },
+			{ value: '4.6★', label: 'App Store rating, from 14K ratings' },
+			{ value: '1M+', label: 'Android downloads' },
+			{ value: '#3', label: 'Top free in Auto & Vehicles on Google Play' }
+		],
+		tryIt: {
+			title: 'Download the app yourself',
+			links: [
+				{ label: 'App Store', href: 'https://apps.apple.com/in/app/maruti-suzuki/id6692616543' },
+				{ label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.maruti.icp' }
+			],
+			note: 'Available in India.'
+		},
+		problem: `Two pieces of work for India's largest carmaker.
+
+In the Maruti Suzuki app, I owned the features that follow the car out of the driveway: **FASTag**, India's electronic toll system, where a tag on the windscreen pays tolls automatically; **parking**; and **service booking**, with the **dealership locator** that finds the service centre.
+
+And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premium range and dealer network, where buyers build the car they want before they ever visit a showroom.`,
+		owned: [],
+		decisions: [],
+		outcome: `Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on the App Store** from 14K ratings. It has 1M+ Android downloads and sits at #3 among free Auto & Vehicles apps on Google Play.`,
+		quotes: [
+			{
+				text: "The app's design is really clean and modern. Everything is easy to find, and it runs smoothly without any lag. Checking car details and booking a service has become so much easier now.",
+				by: '5★ review on Google Play, December 2026'
+			},
+			{
+				text: 'This app is really convenient, it has a dashboard to keep track of the essentials (PUC, Fastag, Insurance, Warranty, etc.) for your car. The UI is also really clean, visually very appealing.',
+				by: '4★ review on Google Play, September 2026'
+			},
+			{
+				text: 'A very useful app with most of the details pertaining to my Car including the Fastag balance and recharge.',
+				by: '5★ review on Google Play, September 2026'
+			}
+		],
+		note: 'Ratings, reviews and screens from the app’s store listings, December 2026. The app has kept evolving since my time on it.',
+		cover: {
+			src: '/work/suzuki-home.webp',
+			alt: 'The Maruti Suzuki app home screen: top offerings including Book Service, Buy Accessories, Recharge FASTag, Check for Challan and Service Hub.',
+			caption: 'Home, with FASTag recharge one tap away.',
+			ratio: '720 / 1561'
+		},
+		shots: [
+			{
+				src: '/work/suzuki-service.webp',
+				alt: 'Book a Service: pick a car, see due periodic services, then a booking card with the date, a Rush day tag and the service centre with its address.',
+				caption: 'Service booking and the dealership locator, which I designed.',
+				ratio: '720 / 1561'
+			},
+			{
+				src: '/work/suzuki-my-car.webp',
+				alt: 'My Car: the owner’s car with quick actions for Challan, FASTag with its balance, and Policy.',
+				caption: 'My Car, with the FASTag balance in its quick actions.',
+				ratio: '720 / 1561'
+			},
+			{
+				src: '/work/suzuki-compare.webp',
+				alt: 'Car Comparison: one car added, a slot to add another, and NEXA and Arena suggestions.',
+				caption: 'Comparing cars.',
+				ratio: '720 / 1561'
+			},
+			{
+				src: '/work/suzuki-accessories.webp',
+				alt: 'Buy Accessories: categories such as body graphics, bumper protectors and mud flaps, for the owner’s car.',
+				caption: 'Genuine accessories.',
+				ratio: '720 / 1561'
+			},
+			{
+				src: '/work/suzuki-rewards.webp',
+				alt: 'Rewards: lifetime and redeemable loyalty points, progress to the next tier, and benefits.',
+				caption: 'Rewards.',
+				ratio: '720 / 1561'
+			}
+		]
 	},
 	{
 		// His own product. Facts from him (5,000+ daily players, the control
