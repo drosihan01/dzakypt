@@ -615,6 +615,8 @@
 		inset: auto 0 1rem;
 		padding-inline: 1rem;
 		color: var(--text-muted);
+		/* Quieter than the rest of the muted text: small print, there when looked for. */
+		opacity: 0.75;
 		font-size: 0.75rem;
 		line-height: 1rem;
 		text-align: center;
