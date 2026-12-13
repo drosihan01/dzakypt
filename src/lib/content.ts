@@ -470,22 +470,22 @@ I shadowed managers, worked alongside them and did the jobs myself. I asked, lis
 		labels: { findings: 'Ethnography', decisions: 'Design and build', testing: 'Valuation trial' },
 		decisions: [
 			{
+				title: 'Straight to the answer',
+				body: `Every question used to mean walking back to the office, logging in, setting filters, opening the next system, writing notes and piecing it together. Now managers ask wherever they are, on the store computer, a tablet, a phone or a handheld scanner, and get one answer.
+
+Quick, and extremely accurate. Code pulls from every system and does the maths; the AI only explains, because an AI doing maths will sometimes make numbers up. Missing data shows as "Unavailable", never a zero that looks real. Figures match how head office calculates them.`,
+				shot: {
+					alt: 'A manager asking on a phone on the shop floor: one answer drawn from several systems, with its sources.',
+					ratio: '9 / 16'
+				}
+			},
+			{
 				title: 'Systems Diagnosis',
 				body: `The assistant diagnoses the store and puts the numbers a manager should see in front of them. The watchlist fills with whatever is going wrong today. A panel links each number to the work behind it and picks the top three. Below, actions sorted worst first, each with its cause, source, freshness and a one-tap next step.
 
 It doesn't take away what they're used to: managers pin the two or three numbers they always check as their personal watchlist, up to six in all. Tap anything and the chat beside it explains.`,
 				shot: {
 					alt: 'Systems Diagnosis: the watchlist with pinned and diagnosed numbers, the panel linking them to work, and actions worst first.'
-				}
-			},
-			{
-				title: 'Cutting out the middle man',
-				body: `No back office, no stitching reports together by hand. Managers ask wherever they are, on the store computer, a tablet, a phone or a handheld scanner, and get one answer.
-
-Quick, and extremely accurate. Code pulls from every system and does the maths; the AI only explains, because an AI doing maths will sometimes make numbers up. Missing data shows as "Unavailable", never a zero that looks real. Figures match how head office calculates them.`,
-				shot: {
-					alt: 'A manager asking on a phone on the shop floor: one answer drawn from several systems, with its sources.',
-					ratio: '9 / 16'
 				}
 			},
 			{
