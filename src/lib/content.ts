@@ -176,10 +176,11 @@ export const RESUME: Resume = {
 			title: 'Product Designer',
 			org: 'Frog',
 			period: 'Mar 2023 – Mar 2025',
-			summary: 'Clients: Asahi, Maruti Suzuki, Star Casino, Western Power, Stockland.',
+			summary: 'Clients: Asahi, Maruti Suzuki, Australia Post, Star Casino, Western Power, Stockland.',
 			points: [
 				"Led the end-to-end experience for Aquinox, an in-home drinks system and companion app for Asahi: a drink tailored to the person at the tap in 3.2 seconds and two taps, and people said they'd pay twice the expected price.",
 				"Owned FASTag tolling, parking, service booking and the dealer locator in the app for Maruti Suzuki, India's largest carmaker (1M+ downloads, 4.7★ from 68.9K reviews), plus NEXA's entire car configurator line.",
+				"Created Australia Post's Next Gen Design System, unifying the app, the website and acquired businesses like StarTrack. In use today.",
 				'Designed consumer and utility platforms at scale: a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
 				"Designed Stockland's shopping-centre websites."
 			]
@@ -788,6 +789,47 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 				caption: 'Rewards.',
 				ratio: '720 / 1561'
 			}
+		]
+	},
+	{
+		// From Dzaky: made at Frog; the goal was one system to unify every
+		// Australia Post experience, from the app and website to acquired
+		// businesses like StarTrack; it's in use now. Still to come: his exact
+		// part and the team, dates, adoption numbers and what can be shown.
+		slug: 'australia-post',
+		headline: 'created the design system unifying Australia Post',
+		brand: { label: 'Australia Post', bg: '#DC1928', fg: '#FFFFFF' },
+		draft: true,
+		name: 'Next Gen Design System',
+		keywords: [
+			'australia post',
+			'auspost',
+			'aus post',
+			'startrack',
+			'star track',
+			'next gen',
+			'design system'
+		],
+		summary:
+			"Australia Post's Next Gen Design System, made at Frog: one system to unify every experience, from the app and website to acquired businesses like StarTrack. It's in use today.",
+		org: 'Frog, for Australia Post',
+		client: 'Australia Post',
+		tagline: 'One design system for every Australia Post experience: the app, the website and StarTrack.',
+		role: 'Product designer',
+		scope: ['Created the Next Gen Design System'],
+		problem: `Australia Post runs many experiences: its app, its website, and businesses it acquired, like StarTrack.
+
+**The goal:** one design system to unify all of them.`,
+		owned: [],
+		decisions: [],
+		outcome: `The Next Gen Design System is in use today.`,
+		cover: {
+			alt: 'The Next Gen Design System: the same foundations and components across the Australia Post app, website and StarTrack.'
+		},
+		shots: [
+			{ alt: 'Foundations: colour, type and spacing tokens.' },
+			{ alt: 'One component in detail, with every state.' },
+			{ alt: 'The same components in the app, on the website and in StarTrack.' }
 		]
 	},
 	{
