@@ -52,6 +52,10 @@
 
 	const modal = $derived(narrow && open);
 
+	/** The studies under Case studies. Open on every visit; folding them is
+	 *  for this visit only. */
+	let studiesOpen = $state(true);
+
 	function pick(id: string) {
 		chat.open(id);
 		if (narrow) onclose();
@@ -143,19 +147,37 @@
 	     row you click to put something in the transcript. -->
 	<ul class="topics" aria-label="Topics">
 		{#each PANEL_LINKS as link (link.label)}
-			<li class:group={link.label === 'Case studies'}>
-				<button type="button" class="item" onclick={() => ask(link.prompt)}>
-					{#if ICONS[link.label]}
-						<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-							{#each ICONS[link.label] as d (d)}<path {d} />{/each}
-						</svg>
+			{@const group = link.label === 'Case studies'}
+			<li class:group>
+				<div class="row">
+					<button type="button" class="item" onclick={() => ask(link.prompt)}>
+						{#if ICONS[link.label]}
+							<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								{#each ICONS[link.label] as d (d)}<path {d} />{/each}
+							</svg>
+						{/if}
+						{link.label}
+					</button>
+					{#if group}
+						<!-- Folds the list below; the label beside it still asks. -->
+						<button
+							type="button"
+							class="fold"
+							aria-expanded={studiesOpen}
+							aria-controls="studies"
+							onclick={() => (studiesOpen = !studiesOpen)}
+						>
+							<svg class:shut={!studiesOpen} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="m7 10 5 5 5-5" />
+							</svg>
+							<span class="sr-only">{studiesOpen ? 'Hide' : 'Show'} each case study</span>
+						</button>
 					{/if}
-					{link.label}
-				</button>
-				{#if link.label === 'Case studies'}
+				</div>
+				{#if group && studiesOpen}
 					<!-- Each study by name, one tap from anywhere. Sends what a row in
 					     the case-study index sends, so it opens the same answer. -->
-					<ul class="children" aria-label="Case studies">
+					<ul class="children" id="studies" aria-label="Case studies">
 						{#each CASE_STUDIES as study, i (study.slug)}
 							<li>
 								<button type="button" class="item child" onclick={() => ask(caseStudyPrompt(study))}>
@@ -320,9 +342,58 @@
 		background: none;
 	}
 
-	li.group > .item:hover,
-	li.group > .item:focus-visible {
+	.row {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		border-radius: var(--radius);
+	}
+
+	li.group .row:hover,
+	li.group .row:focus-within {
 		background: var(--surface);
+	}
+
+	.fold {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2rem;
+		height: 2.25rem;
+		margin-right: 0.125rem;
+		padding: 0;
+		background: none;
+		border: 0;
+		border-radius: var(--radius);
+		color: var(--text-muted);
+		cursor: pointer;
+	}
+
+	.fold:hover {
+		color: var(--text);
+		background: var(--surface-2);
+	}
+
+	.fold svg {
+		width: 1rem;
+		height: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: transform 160ms ease;
+	}
+
+	/* Folded, the arrow points at the label rather than down at a list. */
+	.fold svg.shut {
+		transform: rotate(-90deg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.fold svg {
+			transition: none;
+		}
 	}
 
 	.children {
