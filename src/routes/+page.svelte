@@ -380,7 +380,7 @@
 					<!-- On a phone the suggestions sit just above the composer, where a
 					     thumb already is; wider, they hang below it. -->
 					{#if chat.isEmpty && narrow.current}
-						<PromptList />
+						<PromptList per={2} />
 					{/if}
 
 					<!-- On the home screen a ring round the composer times the
@@ -866,7 +866,7 @@
 
 		/* Above the composer here, so the gap goes under the list. */
 		.dock :global(.prompts) {
-			margin: 0 0 0.25rem;
+			margin: 0 0 0.625rem;
 		}
 
 		/* Docked: a 12px gutter each side and 8px off the floor, or the home

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { chat } from '#lib/chat.svelte.js';
 	import { PROMPT_BATCHES } from '#lib/content.js';
 	import { rotation } from '#lib/rotation.svelte.js';
@@ -6,13 +7,26 @@
 	/** The fade-out, which has to finish before the next batch starts falling. */
 	const EXIT_MS = 150;
 
-	const count = PROMPT_BATCHES.length;
+	/**
+	 * How many show at once. Four on desktop, the batches as written; a phone
+	 * passes two and steps through the same lines in pairs, so every one of
+	 * them still comes round.
+	 */
+	let { per = 4 }: { per?: number } = $props();
+
+	const batches = $derived.by(() => {
+		const all = PROMPT_BATCHES.flat();
+		const out: string[][] = [];
+		for (let i = 0; i < all.length; i += per) out.push(all.slice(i, i + per));
+		return out;
+	});
+	const count = $derived(batches.length);
 	/** The batch on show, which follows the home screen's clock (the ring). */
-	let batch = $state(rotation.lap % count);
+	let batch = $state(untrack(() => rotation.lap % count));
 	/** False while a batch is on its way out, and before the first one arrives. */
 	let shown = $state(false);
 
-	const prompts = $derived(PROMPT_BATCHES[batch] ?? []);
+	const prompts = $derived(batches[batch % count] ?? []);
 
 	/* The opening cascade. The hidden state has to reach the screen before the
 	   class comes off, or the browser folds both into one frame and there is no
@@ -122,14 +136,11 @@
 		text-decoration-color: currentColor;
 	}
 
-	/* Three on a narrow screen, not four. `display: none` rather than hiding it
-	   visually, so the fourth is out of the tab order and out of the accessible
-	   tree too — a suggestion nobody can see should not be one a screen reader
-	   reads out. Each batch in `content.ts` is ordered with that in mind: the
-	   line in fourth place is the one another batch covers. */
+	/* Tighter rows on a phone, above the composer; still well over the 24px
+	   target. Two at a time there (see `per`). */
 	@media (max-width: 52rem) {
-		li:nth-child(n + 4) {
-			display: none;
+		button {
+			min-height: 2.25rem;
 		}
 	}
 </style>
