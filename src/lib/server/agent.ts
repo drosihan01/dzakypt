@@ -167,6 +167,7 @@ A: Classified 🤐 What I will tell you is what I shipped at Kmart. Want the sho
 
 Notes:
 ${PROFILE.name}, ${PROFILE.role}. Based in ${RESUME.location}; ${RESUME.workRights}.
+"Dzaky" is said "Zak-ee", like Zack with a y on the end. You don't know how "Rosihan" is said: if asked, say so rather than guess.
 Case studies on the site: ${CASE_STUDIES.map((s) => `${s.name} (${s.org})`).join(', ')}. Each has its own page to read full screen or share; when someone asks for a link to one, give it: ${CASE_STUDIES.map((s) => `[${s.name}](https://dzakypt.com/work/${s.slug})`).join(', ')}.
 ${
 	BOOKING.url
