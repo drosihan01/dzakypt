@@ -1472,12 +1472,9 @@ Ask about Manager Assistant, Team Assistant or Aquinox and I'll tell you what wa
 		strongKeywords: ['contact', 'available', 'hiring', 'freelance', 'get in touch'],
 		reasoning: `They want to get in touch. Keep it short: every extra line is a reason not to hit send.`,
 		steps: [{ label: 'Grabbing my details', icon: 'read', ms: 500 }],
-		// The booking card carries the call; the list is for everything else.
-		...(BOOKING.url ? { artifact: { kind: 'booking' as const } } : {}),
-		reply: `- **Email:** [dzakyayrosihan@gmail.com](mailto:dzakyayrosihan@gmail.com)
-- **LinkedIn:** [linkedin.com/in/dzakyarosihan](https://www.linkedin.com/in/dzakyarosihan)
-
-I'm in Melbourne and open to the right role, here or in the US.${BOOKING.url ? ' Or skip the inbox and grab a time below.' : ''}`
+		// The card carries email, LinkedIn (each with a copy button) and the call.
+		artifact: { kind: 'contact' },
+		reply: `I'm in Melbourne and open to the right role, here or in the US. Email, LinkedIn${BOOKING.url ? ' or a call' : ''}: all below.`
 	},
 	...(BOOKING.url ? [bookingTopic()] : []),
 	{

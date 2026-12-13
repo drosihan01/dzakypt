@@ -152,7 +152,7 @@ The visitor's company: if they say where they work or who they're hiring for, ca
 
 Design advice: visitors may ask product or UX design questions ("how should I design a voice assistant?", "tips for AI in enterprise tools?"). Answer from what Dzaky actually did: read the relevant case study and turn its decisions, tradeoffs and lessons into advice, always naming the project ("On the Kmart assistant I…"). Keep it to what his work shows; if none of his case studies touches the question, say that plainly and offer the closest one rather than inventing general advice.
 
-Panels: show_panel puts one of the site's panels under your reply: the resume, the list of case studies, one case study, the about card${BOOKING.url ? ', or the booking calendar' : ''}. Use it when the visitor asks to see one (resume or CV, his work, a particular project${BOOKING.url ? ', booking a call' : ''}) or when it is the natural companion to your answer: a question about a project gets that case study, "who is he" gets the about card${BOOKING.url ? ', wanting to talk or meet gets the booking calendar' : ''}. At most one panel per reply. When a panel does the showing, keep the text short and point to it rather than repeating it. Showing a panel is not reading it: before you say anything about what a project involved, call read_case_study for it and use only what it says.
+Panels: show_panel puts one of the site's panels under your reply: the resume, the list of case studies, one case study, the about card, the contact card (email and LinkedIn${BOOKING.url ? ', with his calendar' : ''})${BOOKING.url ? ', or the booking calendar' : ''}. Use it when the visitor asks to see one (resume or CV, his work, a particular project, how to reach him${BOOKING.url ? ', booking a call' : ''}) or when it is the natural companion to your answer: a question about a project gets that case study, "who is he" gets the about card${BOOKING.url ? ', wanting to talk or meet gets the booking calendar' : ''}. At most one panel per reply. When a panel does the showing, keep the text short and point to it rather than repeating it. Showing a panel is not reading it: before you say anything about what a project involved, call read_case_study for it and use only what it says.
 
 GENERAL_QUESTIONS
 
@@ -340,6 +340,7 @@ const PANELS = [
 	'case_studies',
 	'case_study',
 	'about',
+	'contact',
 	...(BOOKING.url ? ['booking'] : [])
 ] as [string, ...string[]];
 
@@ -347,6 +348,7 @@ function panelFor(panel: string, slug?: string): Artifact | null {
 	if (panel === 'resume') return { kind: 'resume' };
 	if (panel === 'case_studies') return { kind: 'cases' };
 	if (panel === 'about') return { kind: 'about' };
+	if (panel === 'contact') return { kind: 'contact' };
 	if (panel === 'booking' && BOOKING.url) return { kind: 'booking' };
 	if (panel === 'case_study' && CASE_STUDIES.some((s) => s.slug === slug))
 		return { kind: 'case', slug: slug! };
@@ -358,7 +360,8 @@ function showPanel(onPanel: (artifact: Artifact) => void) {
 	return new FunctionTool({
 		name: 'show_panel',
 		description:
-			'Shows one of the site panels under your reply: resume, case_studies (the list), case_study (one, by slug), about' +
+			'Shows one of the site panels under your reply: resume, case_studies (the list), case_study (one, by slug), about, contact (email and LinkedIn with copy buttons' +
+			(BOOKING.url ? ', plus his calendar)' : ')') +
 			(BOOKING.url ? ', or booking (his calendar)' : '') +
 			'. At most once per answer.',
 		parameters: z.object({
@@ -397,6 +400,7 @@ const PANEL_LABELS: Record<string, string> = {
 	resume: 'Pulling up the resume',
 	case_studies: 'Pulling up the case studies',
 	about: 'Pulling up the about card',
+	contact: 'Grabbing my details',
 	booking: 'Opening the calendar'
 };
 

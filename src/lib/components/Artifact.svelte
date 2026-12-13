@@ -3,6 +3,7 @@
 	import BookingCard from './BookingCard.svelte';
 	import CaseArticle from './CaseArticle.svelte';
 	import CaseIndex from './CaseIndex.svelte';
+	import ContactCard from './ContactCard.svelte';
 	import PaywallCard from './PaywallCard.svelte';
 	import ResumeSheet from './ResumeSheet.svelte';
 	import { CASE_STUDIES } from '#lib/content.js';
@@ -33,6 +34,8 @@
 	{/if}
 {:else if artifact.kind === 'cases'}
 	<CaseIndex />
+{:else if artifact.kind === 'contact'}
+	<ContactCard />
 {:else if artifact.kind === 'paywall'}
 	<PaywallCard />
 {:else if artifact.kind === 'resume'}

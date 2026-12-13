@@ -38,10 +38,12 @@ export interface Step {
  * Add a kind here, add a branch in `Artifact.svelte`, and set it on a topic.
  */
 export type Artifact =
-		| { kind: 'about' }
+	| { kind: 'about' }
 	| { kind: 'booking' }
 	| { kind: 'case'; slug: string }
 	| { kind: 'cases' }
+	/** Email and LinkedIn with copy buttons, then the booking card. */
+	| { kind: 'contact' }
 	/** The joke paywall, after a visitor's free general questions run out. */
 	| { kind: 'paywall' }
 	| { kind: 'resume' };
