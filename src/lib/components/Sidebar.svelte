@@ -158,9 +158,12 @@
 
 	<hr class="rule" />
 
+	<!-- Outside the scrolling list, so it stays put as the chats scroll. -->
+	<h2 class="label" id="recent-chats">Recent chats</h2>
+
 	<div class="list">
 		{#if chat.conversations.length > 0}
-			<ul aria-label="Recent chats">
+			<ul aria-labelledby="recent-chats">
 				{#each chat.conversations as conversation (conversation.id)}
 					{@const current = conversation.id === chat.activeId}
 					<li class:current>
@@ -299,6 +302,17 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		color: var(--text-muted);
+	}
+
+	/* Lines up with the chat titles: the list's inset plus the row's. */
+	.label {
+		flex: none;
+		margin: 0;
+		padding: 0.25rem 1rem 0.375rem;
+		color: var(--text-muted);
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1rem;
 	}
 
 	.list {
