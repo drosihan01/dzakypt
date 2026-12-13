@@ -9,11 +9,14 @@
 	export function caseSections(study: Study) {
 		return [
 			{ id: 'problem', label: 'The problem' },
-			...(study.solution ? [{ id: 'solution', label: 'The solution' }] : []),
+			...(study.findings?.length ? [{ id: 'findings', label: 'What I found' }] : []),
 			...(study.owned.length ? [{ id: 'owned', label: 'What I owned' }] : []),
-			...(study.decisions.length ? [{ id: 'decisions', label: 'Key decisions' }] : []),
+			...(study.decisions.length
+				? [{ id: 'decisions', label: study.decisionsLabel ?? 'Key decisions' }]
+				: []),
+			...(study.testing ? [{ id: 'testing', label: 'Testing' }] : []),
 			...(study.outcome ? [{ id: 'outcome', label: 'Outcome' }] : []),
-			...(study.next ? [{ id: 'next', label: "What's next" }] : [])
+			...(study.shots?.length ? [{ id: 'gallery', label: 'Gallery' }] : [])
 		];
 	}
 </script>
@@ -21,7 +24,7 @@
 <script lang="ts">
 	import Divider from './Divider.svelte';
 	import Markdown from './Markdown.svelte';
-	import { BOOKING, type CaseStudy } from '#lib/content.js';
+	import { BOOKING, type CaseStudy, type Image } from '#lib/content.js';
 
 	let {
 		study,
@@ -44,21 +47,43 @@
 	Laid out like a long-form article (the title, blurb and byline above are
 	CaseArticle's). The lead picture first, the way an essay opens on its
 	image, then the numbers and the facts of the job, then the story in
-	sections: why it mattered, what was made, what he owned, the calls that
-	shaped it, what changed and what's next. Every section can be read on its
-	own.
+	sections: why it mattered, what research found, what he owned, the calls
+	that shaped it, how it was tested, what changed, then a gallery. Every
+	section can be read on its own.
 
 	Text holds to the reading column; pictures break out of it to the width of
 	the chat pane, since the work is the thing worth seeing large. Sizes come
 	from custom properties CaseArticle sets, so reading mode can open the whole
 	page up in one place.
 -->
+<!-- A picture, or while there isn't one yet, an empty frame saying what
+     goes there. -->
+{#snippet picture(image: Image, lead = false)}
+	<figure class="bleed" class:lead>
+		{#if image.src}
+			<img src={image.src} alt={image.alt} loading="lazy" />
+		{:else}
+			<div
+				class="slot"
+				role="img"
+				aria-label="Image to come: {image.alt}"
+				class:shaped={image.ratio}
+				style:aspect-ratio={image.ratio}
+			>
+				<span class="slot-tag">Image to come</span>
+				<span class="slot-text">{image.alt}</span>
+			</div>
+		{/if}
+		{#if image.caption}<figcaption>{image.caption}</figcaption>{/if}
+	</figure>
+{/snippet}
+
 <div class="doc">
 	{#if study.draft}
 		<p class="draft" role="note">
 			<span class="draft-tag">In progress</span>
-			This write-up is still being finished. The facts are real; the full story and the work
-			itself are on the way.
+			This write-up is still being finished. The facts are real; the full story and the work itself are
+			on the way.
 			{#if BOOKING.url}
 				For the walkthrough now, <a href={BOOKING.url} target="_blank" rel="noreferrer noopener"
 					>book a call<span class="sr-only"> (opens in a new tab)</span></a
@@ -68,10 +93,7 @@
 	{/if}
 
 	{#if study.cover}
-		<figure class="bleed lead">
-			<img src={study.cover.src} alt={study.cover.alt} loading="lazy" />
-			{#if study.cover.caption}<figcaption>{study.cover.caption}</figcaption>{/if}
-		</figure>
+		{@render picture(study.cover, true)}
 	{:else if dev}
 		<p class="dev-note">
 			No cover image yet — add <code>cover</code> to this case study in
@@ -123,11 +145,18 @@
 		<div class="prose"><Markdown text={study.problem} /></div>
 	</section>
 
-	{#if study.solution}
+	{#if study.findings?.length}
 		<Divider />
-		<section id={anchor('solution')}>
-			<svelte:element this={`h${level}`} class="sub">The solution</svelte:element>
-			<div class="prose"><Markdown text={study.solution} /></div>
+		<section id={anchor('findings')}>
+			<svelte:element this={`h${level}`} class="sub">What I found</svelte:element>
+			{#each study.findings as finding, i (finding.title)}
+				<div class="decision">
+					<svelte:element this={`h${sublevel}`} class="decision-title"
+						><span class="nth" aria-hidden="true">{nth(i)}</span>{finding.title}</svelte:element
+					>
+					<div class="prose"><Markdown text={finding.body} /></div>
+				</div>
+			{/each}
 		</section>
 	{/if}
 
@@ -146,7 +175,9 @@
 	{#if study.decisions.length}
 		<Divider />
 		<section id={anchor('decisions')}>
-			<svelte:element this={`h${level}`} class="sub">Key decisions</svelte:element>
+			<svelte:element this={`h${level}`} class="sub"
+				>{study.decisionsLabel ?? 'Key decisions'}</svelte:element
+			>
 			{#each study.decisions as decision, i (decision.title)}
 				<div class="decision">
 					<svelte:element this={`h${sublevel}`} class="decision-title"
@@ -157,21 +188,19 @@
 				{#if decision.shot}
 					<!-- The picture sits with the call it shows, not in a gallery
 					     after all of them. -->
-					<figure class="bleed">
-						<img src={decision.shot.src} alt={decision.shot.alt} loading="lazy" />
-						{#if decision.shot.caption}<figcaption>{decision.shot.caption}</figcaption>{/if}
-					</figure>
+					{@render picture(decision.shot)}
 				{/if}
 			{/each}
 		</section>
 	{/if}
 
-	{#each study.shots ?? [] as shot (shot.src)}
-		<figure class="bleed">
-			<img src={shot.src} alt={shot.alt} loading="lazy" />
-			{#if shot.caption}<figcaption>{shot.caption}</figcaption>{/if}
-		</figure>
-	{/each}
+	{#if study.testing}
+		<Divider />
+		<section id={anchor('testing')}>
+			<svelte:element this={`h${level}`} class="sub">Testing</svelte:element>
+			<div class="prose"><Markdown text={study.testing} /></div>
+		</section>
+	{/if}
 
 	{#if study.outcome || study.quotes?.length || study.note}
 		<Divider />
@@ -192,11 +221,13 @@
 		</section>
 	{/if}
 
-	{#if study.next}
+	{#if study.shots?.length}
 		<Divider />
-		<section id={anchor('next')}>
-			<svelte:element this={`h${level}`} class="sub">What's next</svelte:element>
-			<div class="prose"><Markdown text={study.next} /></div>
+		<section id={anchor('gallery')}>
+			<svelte:element this={`h${level}`} class="sub">Gallery</svelte:element>
+			{#each study.shots as shot (shot.alt)}
+				{@render picture(shot)}
+			{/each}
 		</section>
 	{/if}
 </div>
@@ -433,6 +464,45 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-lg);
 		background: var(--surface);
+	}
+
+	/* Where a picture will go: the frame it will fill, dashed, saying what. */
+	.slot {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		aspect-ratio: 16 / 10;
+		max-height: 80vh;
+		margin-inline: auto;
+		padding: 1.5rem;
+		border: 1px dashed var(--border);
+		border-radius: var(--radius-lg);
+		background: var(--surface);
+		text-align: center;
+	}
+
+	/* A frame with its own shape, such as a phone's, keeps to a phone's
+	   width instead of stretching across the pane. */
+	.slot.shaped {
+		width: min(100%, 22rem);
+		max-height: none;
+	}
+
+	.slot-tag {
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.slot-text {
+		max-width: 32rem;
+		font-size: 0.875rem;
+		line-height: 1.5;
+		color: var(--text-muted);
 	}
 
 	figcaption {

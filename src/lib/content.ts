@@ -286,10 +286,15 @@ function releaseLine(): string {
 }
 
 export interface Image {
-	/** Put files in `static/work/` and reference them as `/work/aquinox-01.png`. */
-	src: string;
+	/** Put files in `static/work/` and reference them as `/work/aquinox-01.png`.
+	    Left out, the page shows an empty frame in its place, with the alt
+	    text saying what goes there: a placeholder until the picture exists. */
+	src?: string;
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
+	/** The placeholder's shape, as CSS aspect-ratio (`9 / 16` for a phone).
+	    A real image keeps its own. */
+	ratio?: string;
 	caption?: string;
 }
 
@@ -321,29 +326,29 @@ export interface CaseStudy {
 	impact?: { value: string; label: string }[];
 	/** Why it mattered, to the people using it and to the business. Markdown. */
 	problem: string;
-	/**
-	 * What it is: the thing that was made, described the way someone would
-	 * meet it, before any of the calls behind it. Markdown. Left out until
-	 * the study is restructured; the decisions then stay as the calls only.
-	 */
-	solution?: string;
+	/** What research turned up, numbered so the work after it can answer
+	    each one in turn. Markdown bodies. Left out, so is the section. */
+	findings?: { title: string; body: string }[];
 	/** What Dzaky personally owned, as distinct from the team. An empty list
 	    leaves the section out, for a draft that hasn't got there yet. */
 	owned: string[];
 	/** The few calls that shaped the work, each with what it cost. Markdown.
 	    Empty leaves the section out. */
 	decisions: { title: string; body: string; shot?: Image }[];
+	/** The decisions section's heading, when "Key decisions" isn't what
+	    they are, such as the parts of the design that answer the findings. */
+	decisionsLabel?: string;
+	/** How it was tested, and what testing changed. Markdown. */
+	testing?: string;
 	/** What changed. Markdown. Left out until there is something to say. */
 	outcome?: string;
-	/** Where it goes from here, and what he'd do differently. Markdown. */
-	next?: string;
 	/** Said by stakeholders and users, with their role. */
 	quotes?: { text: string; by: string }[];
 	/** A closing line, such as what can't be shown publicly. */
 	note?: string;
 	/** Sits at the top of the panel. */
 	cover?: Image;
-	/** Shown after "What I did". */
+	/** The gallery, after the outcome. */
 	shots?: Image[];
 	/**
 	 * Still being written up. The card gets an "In progress" chip, the study
@@ -437,66 +442,81 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 		],
 		problem: `Kmart and Target are household names in Australia: big discount stores selling everything from clothes to kitchenware, across hundreds of locations. Each one is run by a store manager, who is responsible for all of it: the team and their shifts, the deliveries arriving from the warehouse, what's on the shelves, and how the store is selling.
 
-Before they could run their store each day, a store manager spent 45 to 60 minutes in the back office logging into about a dozen separate systems: five sets of sales and performance reports, plus the tools for staff schedules, tasks, training, email and deliveries. Only then did they have a picture of the day.
+Their day started in the back office, piecing together what was going on from one system after another, in time that should have gone to their team and customers on the shop floor.
 
-None of these systems talked to each other, and they updated at different speeds: sales live, tasks hourly, wages once a day. Answering a simple question, like whether too many people were scheduled to unload tonight's delivery, meant checking the warehouse's delivery list against the evening shifts by hand.
-
-And every report showed what happened yesterday. Working out why, and what to do about it, was left to the manager, in time that should have gone to their team and customers on the shop floor.`,
-		solution: `Manager Assistant sits on top of the systems a store already has, so a manager opens one screen instead of a dozen.
-
-**The overview.** At the top is a watchlist of up to six numbers. A manager pins the two or three they care about, and the assistant fills the rest with whatever is going wrong today. Beside it, a panel links each big number to the day-to-day work most likely behind it, and picks the three things to deal with first. Below come actions sorted worst first, each with its cause, where the data came from, how up to date it is and a one-tap next step, then the day's tasks and store announcements.
-
-**The chat beside it.** Tap anything on the overview and the chat explains it, without leaving the screen. Managers can ask their own questions too, and the assistant pulls the answer together from the systems behind it.
-
-**Drafts to approve.** When something needs to change, like a shift or the script for the team's morning huddle, the assistant drafts it and the manager decides.
-
-**Workflows.** Step-by-step tools for the jobs that take the most thinking, built with store managers: spotting who needs training, suggesting display changes that lift sales, and planning how many people to put on unpacking the day's delivery, based on who's working and what's arriving, down to the expected time per pallet. Managers can build their own, save them and share them with every other manager using the assistant, so a better way of working in one store doesn't stay there.
-
-**Wherever they are.** The same assistant runs on the store computer, a tablet, a phone or a handheld scanner.`,
-		owned: [
-			'The idea: one layer over the store\'s existing systems, rather than a chatbot or yet another dashboard',
-			'How it works underneath: ordinary code does every calculation and the AI only explains the results. It\'s built in parts, so the same assistant runs on the store computer, a tablet, a phone or a handheld scanner',
-			'Working out exactly how the company\'s reports calculate their numbers, so the assistant gives the same figures head office sees',
-			'The design: the overview screen, the chat beside it, and the workflows',
-			'Building it, and testing it in person with 12 managers across three stores'
+So the question was: could a manager walk in and know what needs attention, and what to do about it, without that hour at the desk?`,
+		findings: [
+			{
+				title: 'A dozen systems before the day starts',
+				body: `A store manager spent 45 to 60 minutes logging into about a dozen separate systems: five sets of sales and performance reports, plus the tools for staff schedules, tasks, training, email and deliveries. Only then did they have a picture of the day.`
+			},
+			{
+				title: 'Nothing joins up',
+				body: `None of these systems talked to each other, and they updated at different speeds: sales live, tasks hourly, wages once a day. Answering a simple question, like whether too many people were scheduled to unload tonight's delivery, meant checking the warehouse's delivery list against the evening shifts by hand.`
+			},
+			{
+				title: 'Every report looks backwards',
+				body: `Every report showed what happened yesterday. Working out why, and what to do about it, was left to the manager.`
+			}
 		],
+		owned: [],
+		decisionsLabel: 'Design and build',
 		decisions: [
 			{
-				title: 'Not "ChatGPT for Kmart", not another dashboard',
-				body: `It started as a rough prototype on ChatGPT, which proved managers wanted the help. Turning it into a real product meant ruling out two easy answers. A blank chat box makes managers guess what to ask, and an AI left to do the maths will sometimes make numbers up. An AI summary added on top of the existing charts would only clutter screens that already overwhelm.
+				title: 'One screen, most urgent first',
+				body: `It started as a rough prototype on ChatGPT, which proved managers wanted the help. But a blank chat box makes managers guess what to ask, and an AI summary added on top of the existing charts would only clutter screens that already overwhelm. So instead: one layer over the systems a store already has, built on a simple loop. **See** what needs attention, **ask** why, **act** on a suggested fix.
 
-Instead, a simple loop: **see** what needs attention, **ask** why, **act** on a suggested fix.`
+The overview screen opens with a watchlist of up to six numbers. A manager pins the two or three they care about, and the assistant fills the rest with whatever is going wrong today. Beside it, a panel links each big number to the day-to-day work most likely behind it, and picks the three things to deal with first. Below come actions sorted worst first, each with its cause, where the data came from, how up to date it is and a one-tap next step, then the day's tasks and store announcements.
+
+Tap anything and the chat beside it explains, without leaving the screen. The same assistant runs on the store computer, a tablet, a phone or a handheld scanner.`,
+				shot: {
+					alt: 'The overview screen: the watchlist of up to six numbers, the panel linking them to the work behind them, and actions sorted worst first, with the chat beside it.'
+				}
 			},
 			{
-				title: 'The AI never does the maths',
-				body: `Wages, staffing gaps and unfinished work are calculated by ordinary code, and the AI only explains the results. If some data is missing, it says "Unavailable" rather than showing a zero that looks real.
+				title: 'Code joins the systems up; the AI only explains',
+				body: `When a manager asks something, the assistant pulls the answer together from every system it needs. Wages, staffing gaps and unfinished work are calculated by ordinary code, and the AI only explains the results, because an AI left to do the maths will sometimes make numbers up. If some data is missing, it says "Unavailable" rather than showing a zero that looks real.
 
-**Payoff:** 98.1% of answers were backed by real data. The five that weren't came from the assistant misjudging what it could see or do; none got a number wrong.`
+I also worked out exactly how the company's reports calculate their numbers, so the assistant gives the same figures head office sees.`,
+				shot: {
+					alt: 'A chat answer that combines several systems, showing where each figure came from, and "Unavailable" where data is missing.'
+				}
 			},
 			{
-				title: 'Four levels of help, earned in order',
-				body: `Inform, then guide, then prepare, then do. First the assistant reports what's happening, then it recommends what to do, then it drafts the change itself, like a shift change or a script for the team's morning huddle, for the manager to approve. Making changes directly in the scheduling system comes last, not first.
+				title: 'From what happened to what to do',
+				body: `Help comes in four levels, earned in order: inform, then guide, then prepare, then do. First the assistant reports what's happening, then it recommends what to do, then it drafts the change itself, like a shift change or a script for the team's morning huddle, for the manager to approve. Making changes directly in the scheduling system comes last, not first, so managers stay in charge and the assistant earns each level of trust before it gets the next.
 
-**Payoff:** managers stay in charge, and the assistant earns each level of trust before it gets the next.`
-			},
-			{
-				title: 'Follow what managers actually did',
-				body: `The pilot overturned three assumptions:
+Workflows are step-by-step tools for the jobs that take the most thinking, built with store managers: spotting who needs training, suggesting display changes that lift sales, and planning how many people to put on unpacking the day's delivery, based on who's working and what's arriving, down to the expected time per pallet. Managers can build their own, save them and share them with every other manager using the assistant, so a better way of working in one store doesn't stay there.`,
+				shot: {
+					alt: 'A workflow planning how many people to put on unpacking the day\'s delivery, ending in a drafted shift change for the manager to approve.'
+				}
+			}
+		],
+		testing: `I tested it in person in **three stores with 12 managers**. They asked 271 questions, and answering them took 1,625 lookups: about six systems per question, exactly the stitching-together managers used to do by hand.
+
+- **98.1%** of answers were backed by real data. The five that weren't came from the assistant misjudging what it could see or do; none got a number wrong.
+- **82%** of questions that needed a judgement call got a clear recommendation.
+- Nearly **40%** of conversations carried on with a follow-up question, almost always after a good answer.
+- Of 46 workflow runs, 45 finished.
+
+The pilot also overturned three assumptions:
 
 - **They look ahead, not back.** Managers asked about tomorrow's delivery and tonight's closing shift, not yesterday's sales. So the overview became a planner for the next day or two.
 - **Nobody pressed the workflow buttons.** None of the 46 workflow runs started from a button. Managers copied and pasted the ready-made instructions we'd written for the AI instead, including one 28,000-character plan for unpacking deliveries, used 11 times. So workflows became cards that appear on their own when the data arrives, like the moment the delivery list comes in.
-- **Two jobs, two screens.** Store managers plan at a desk; the managers running each shift spend 90% of it on the shop floor. So it split into a desktop hub and a quick-tap card deck for phones.`
-			}
-		],
-		outcome: `Tested in **three stores with 12 managers**. They asked 271 questions, and answering them took 1,625 lookups: about six systems per question, exactly the stitching-together managers used to do by hand. **98.1%** of answers were backed by real data, **82%** of questions that needed a judgement call got a clear recommendation, and nearly 40% of conversations carried on with a follow-up question, almost always after a good answer. Of 46 workflow runs, 45 finished.
+- **Two jobs, two screens.** Store managers plan at a desk; the managers running each shift spend 90% of it on the shop floor. So it split into a desktop hub and a quick-tap card deck for phones.`,
+		outcome: `The company's data and finance teams valued Manager Assistant at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting existing planning tools actually used in stores. Better staff scheduling alone was worth $0.9M to $1.9M a year across 269 stores. Finance set strict rules: time a manager saves is supporting evidence, not money. Only schedule changes that actually cut or move paid hours count.
 
-The company's data and finance teams valued Manager Assistant at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting existing planning tools actually used in stores. Better staff scheduling alone was worth $0.9M to $1.9M a year across 269 stores. Finance set strict rules: time a manager saves is supporting evidence, not money. Only schedule changes that actually cut or move paid hours count.
+The business bought in hard: instead of launching new store tools as more separate systems, it now wants them delivered through Manager Assistant. The pilot became the platform.
 
-The business bought in hard: instead of launching new store tools as more separate systems, it now wants them delivered through Manager Assistant. The pilot became the platform.`,
-		next: `- **Learn from every suggestion.** Track whether managers accept, change or reject each one.
-- **No more copy and paste.** Replace the copied-and-pasted instructions with cards that appear on their own when the data arrives.
-- **Keep people's records private.** Keep individual staff records out of conversations.
-- **From drafting to doing.** Move from drafting changes to making them.`
+Next: track whether managers accept, change or reject each suggestion; replace copied-and-pasted instructions with cards that appear on their own; keep individual staff records out of conversations; and move from drafting changes to making them.`,
+		cover: {
+			alt: 'Manager Assistant on the store computer: the overview a manager sees first thing in the morning.'
+		},
+		shots: [
+			{ alt: 'The desktop hub where store managers plan.' },
+			{ alt: 'The quick-tap card deck for managers on the shop floor.', ratio: '9 / 16' },
+			{ alt: 'The assistant on a handheld scanner.', ratio: '9 / 16' }
+		]
 	},
 	{
 		slug: 'frontline-agents',
