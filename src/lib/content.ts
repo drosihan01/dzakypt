@@ -326,18 +326,21 @@ export interface CaseStudy {
 	impact?: { value: string; label: string }[];
 	/** Why it mattered, to the people using it and to the business. Markdown. */
 	problem: string;
+	/** How the research was done, in plain words, before what it found.
+	    Markdown. */
+	research?: string;
 	/** What research turned up, numbered so the work after it can answer
 	    each one in turn. Markdown bodies. Left out, so is the section. */
 	findings?: { title: string; body: string }[];
+	/** Headings to use in place of "What I found" and "Key decisions",
+	    when those aren't what the sections are. */
+	labels?: { findings?: string; decisions?: string };
 	/** What Dzaky personally owned, as distinct from the team. An empty list
 	    leaves the section out, for a draft that hasn't got there yet. */
 	owned: string[];
 	/** The few calls that shaped the work, each with what it cost. Markdown.
 	    Empty leaves the section out. */
 	decisions: { title: string; body: string; shot?: Image }[];
-	/** The decisions section's heading, when "Key decisions" isn't what
-	    they are, such as the parts of the design that answer the findings. */
-	decisionsLabel?: string;
 	/** How it was tested, and what testing changed. Markdown. */
 	testing?: string;
 	/** What changed. Markdown. Left out until there is something to say. */
@@ -445,6 +448,9 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 Their day started in the back office, piecing together what was going on from one system after another, in time that should have gone to their team and customers on the shop floor.
 
 So the question was: could a manager walk in and know what needs attention, and what to do about it, without that hour at the desk?`,
+		research: `At Kmart, no project starts without ethnography: time spent in the stores, with the people the work is for. I shadowed managers through every part of their day, worked alongside them, and volunteered to do the jobs myself. I listened back through hours of recordings and notes, talked to everyone involved, and stayed embedded at every stage of the work, not just the start.
+
+Three things stood out.`,
 		findings: [
 			{
 				title: 'A dozen systems before the day starts',
@@ -460,7 +466,7 @@ So the question was: could a manager walk in and know what needs attention, and 
 			}
 		],
 		owned: [],
-		decisionsLabel: 'Design and build',
+		labels: { findings: 'Ethnography', decisions: 'Design and build' },
 		decisions: [
 			{
 				title: 'One screen, most urgent first',

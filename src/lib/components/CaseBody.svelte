@@ -9,10 +9,12 @@
 	export function caseSections(study: Study) {
 		return [
 			{ id: 'problem', label: 'The problem' },
-			...(study.findings?.length ? [{ id: 'findings', label: 'What I found' }] : []),
+			...(study.findings?.length
+				? [{ id: 'findings', label: study.labels?.findings ?? 'What I found' }]
+				: []),
 			...(study.owned.length ? [{ id: 'owned', label: 'What I owned' }] : []),
 			...(study.decisions.length
-				? [{ id: 'decisions', label: study.decisionsLabel ?? 'Key decisions' }]
+				? [{ id: 'decisions', label: study.labels?.decisions ?? 'Key decisions' }]
 				: []),
 			...(study.testing ? [{ id: 'testing', label: 'Testing' }] : []),
 			...(study.outcome ? [{ id: 'outcome', label: 'Outcome' }] : []),
@@ -148,7 +150,10 @@
 	{#if study.findings?.length}
 		<Divider />
 		<section id={anchor('findings')}>
-			<svelte:element this={`h${level}`} class="sub">What I found</svelte:element>
+			<svelte:element this={`h${level}`} class="sub"
+				>{study.labels?.findings ?? 'What I found'}</svelte:element
+			>
+			{#if study.research}<div class="prose research"><Markdown text={study.research} /></div>{/if}
 			{#each study.findings as finding, i (finding.title)}
 				<div class="decision">
 					<svelte:element this={`h${sublevel}`} class="decision-title"
@@ -176,7 +181,7 @@
 		<Divider />
 		<section id={anchor('decisions')}>
 			<svelte:element this={`h${level}`} class="sub"
-				>{study.decisionsLabel ?? 'Key decisions'}</svelte:element
+				>{study.labels?.decisions ?? 'Key decisions'}</svelte:element
 			>
 			{#each study.decisions as decision, i (decision.title)}
 				<div class="decision">
@@ -382,6 +387,7 @@
 
 	/* Each call numbered in the serif, small and muted above its title. */
 	.decision + .decision,
+	.research + .decision,
 	figure + .decision {
 		margin-top: var(--block);
 	}
