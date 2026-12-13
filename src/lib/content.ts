@@ -349,7 +349,7 @@ export interface CaseStudy {
 	owned: string[];
 	/** The few calls that shaped the work, each with what it cost. Markdown.
 	    Empty leaves the section out. */
-	decisions: { title: string; body: string; shot?: Image }[];
+	decisions: { title: string; body: string; shot?: Image; answers?: number }[];
 	/** How it was tested, what testing changed, and for a valuation trial
 	    what it was worth. Markdown, or parts in order: markdown strings and
 	    rows of big figures, set like the results at the top. */
@@ -462,7 +462,9 @@ Their day began in the back office, piecing the picture together one system at a
 **The question:** could a manager walk in and know what needs attention, and what to do, without that hour at the desk? A rough ChatGPT prototype proved they wanted the help.`,
 		research: `No Kmart project starts without ethnography. If it touches refilling clothing racks, unpacking deliveries or packing online orders for pickup, you do that job yourself until you understand it.
 
-I shadowed managers, worked alongside them and did the jobs myself. I asked, listened and let them talk, then went back through hours of recordings and notes. I stayed embedded at every stage.`,
+I shadowed managers, worked alongside them and did the jobs myself. I asked, listened and let them talk, then went back through hours of recordings and notes. I stayed embedded at every stage.
+
+Three things stood out, and each one shaped a part of the build.`,
 		researchShot: {
 			alt: "Diagram: a manager's morning, walking between the back office and about a dozen systems, and where the three findings come from."
 		},
@@ -472,12 +474,12 @@ I shadowed managers, worked alongside them and did the jobs myself. I asked, lis
 				body: `45 to 60 minutes across about a dozen systems: five sets of reports, plus schedules, tasks, training, email and deliveries.`
 			},
 			{
-				title: 'Nothing joins up',
-				body: `The systems don't talk, and update at different speeds: sales live, tasks hourly, wages daily. Checking tonight's delivery against tonight's shifts meant doing it by hand.`
-			},
-			{
 				title: 'Every report looks backwards',
 				body: `Reports show yesterday. Why, and what to do next, was left to the manager.`
+			},
+			{
+				title: 'Nothing joins up',
+				body: `The systems don't talk, and update at different speeds: sales live, tasks hourly, wages daily. Checking tonight's delivery against tonight's shifts meant doing it by hand.`
 			}
 		],
 		owned: [],
@@ -485,6 +487,7 @@ I shadowed managers, worked alongside them and did the jobs myself. I asked, lis
 		decisions: [
 			{
 				title: 'Straight to the answer',
+				answers: 1,
 				body: `Every question used to mean walking back to the office, logging in, setting filters, opening the next system, writing notes and piecing it together. Now managers ask wherever they are, on the store computer, a tablet, a phone or a handheld scanner, and get one answer.
 
 Quick, and extremely accurate. Code pulls from every system and does the maths; the AI only explains, because an AI doing maths will sometimes make numbers up. Missing data shows as "Unavailable", never a zero that looks real. Figures match how head office calculates them.`,
@@ -495,6 +498,7 @@ Quick, and extremely accurate. Code pulls from every system and does the maths; 
 			},
 			{
 				title: 'Systems Diagnosis',
+				answers: 2,
 				body: `The assistant diagnoses the store and puts the numbers a manager should see in front of them, based on whatever is going wrong today. A panel links each number to the work behind it and picks the top three. Below, actions sorted worst first, each with its cause, source, freshness and a one-tap next step.
 
 It doesn't take away what they're used to: a personal watchlist of the numbers they always check, curated by the managers themselves. Tap anything and the chat beside it explains.`,
@@ -504,6 +508,7 @@ It doesn't take away what they're used to: a personal watchlist of the numbers t
 			},
 			{
 				title: 'Workflows: expertise for everyone',
+				answers: 3,
 				body: `Workflows, built with store managers, package operational expertise so any manager can use it. One cross-checks who hasn't been trained yet against today's roster, giving a list of people you can train today. Another builds a customer satisfaction (NPS) graph for reporting. Others suggest display changes that lift sales, or staff the day's delivery down to time per pallet.
 
 Managers build their own and share them with every store, so a better way of working doesn't stay in one. Anything that changes the store, like a shift change, comes back as a draft to approve.`,

@@ -74,7 +74,7 @@ function caseStudyText(s: CaseStudy) {
 			: '',
 		s.owned.length ? `What he owned:\n${s.owned.map((o) => `- ${o}`).join('\n')}` : '',
 		s.decisions.length
-			? `${s.labels?.decisions ?? 'Key decisions'}:\n${s.decisions.map((d) => `${d.title}: ${d.body}`).join('\n\n')}`
+			? `${s.labels?.decisions ?? 'Key decisions'}:\n${s.decisions.map((d) => `${d.title}${d.answers && s.findings?.[d.answers - 1] ? ` (answers: ${s.findings[d.answers - 1].title})` : ''}: ${d.body}`).join('\n\n')}`
 			: '',
 		s.testing
 			? `${s.labels?.testing ?? 'Testing'}:\n${[s.testing]

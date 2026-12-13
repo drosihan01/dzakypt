@@ -204,10 +204,19 @@
 				>{study.labels?.decisions ?? 'Key decisions'}</svelte:element
 			>
 			{#each study.decisions as decision, i (decision.title)}
+				{@const finding = decision.answers ? study.findings?.[decision.answers - 1] : undefined}
 				<div class="decision">
 					<svelte:element this={`h${sublevel}`} class="decision-title"
 						><span class="nth" aria-hidden="true">{nth(i)}</span>{decision.title}</svelte:element
 					>
+					{#if finding && decision.answers}
+						<!-- The finding this part of the build answers, so the research
+						     reads straight through to what was made. -->
+						<p class="answers">
+							<span class="answers-tag">Finding {nth(decision.answers - 1)}</span>
+							{finding.title}
+						</p>
+					{/if}
 					<div class="prose"><Markdown text={decision.body} /></div>
 				</div>
 				{#if decision.shot}
@@ -441,6 +450,24 @@
 	.research + .decision,
 	figure + .decision {
 		margin-top: var(--block);
+	}
+
+	.answers {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.5rem;
+		margin: 0 0 0.75rem;
+		font-size: 0.8125rem;
+		line-height: 1.4;
+		color: var(--text-muted);
+	}
+
+	.answers-tag {
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 
 	.decision-title {
