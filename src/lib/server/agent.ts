@@ -69,10 +69,14 @@ function caseStudyText(s: CaseStudy) {
 		s.impact?.length ? `Results: ${s.impact.map((i) => `${i.value} ${i.label}`).join('; ')}` : '',
 		`The problem:\n${s.problem}`,
 		s.research ? `Research:\n${s.research}` : '',
-		s.findings?.length ? `What he found:\n${s.findings.map((f) => `${f.title}: ${f.body}`).join('\n\n')}` : '',
+		s.findings?.length
+			? `What he found:\n${s.findings.map((f) => `${f.title}: ${f.body}`).join('\n\n')}`
+			: '',
 		s.owned.length ? `What he owned:\n${s.owned.map((o) => `- ${o}`).join('\n')}` : '',
-		s.decisions.length ? `${s.labels?.decisions ?? 'Key decisions'}:\n${s.decisions.map((d) => `${d.title}: ${d.body}`).join('\n\n')}` : '',
-		s.testing ? `Testing:\n${s.testing}` : '',
+		s.decisions.length
+			? `${s.labels?.decisions ?? 'Key decisions'}:\n${s.decisions.map((d) => `${d.title}: ${d.body}`).join('\n\n')}`
+			: '',
+		s.testing ? `${s.labels?.testing ?? 'Testing'}:\n${s.testing}` : '',
 		s.outcome ? `Outcome:\n${s.outcome}` : '',
 		...(s.quotes ?? []).map((q) => `Quote from ${q.by}: "${q.text}"`),
 		s.note ?? ''
@@ -103,7 +107,8 @@ export const SEARCHES_PER_DAY = 4;
 
 /** What web_search tells the agent to say after answering, so the count is exact. */
 function searchesLeftLine(left: number) {
-	if (left === 0) return "That was your last one for today, so I'm all yours for questions about Dzaky.";
+	if (left === 0)
+		return "That was your last one for today, so I'm all yours for questions about Dzaky.";
 	if (left === 1) return 'Okay, you can do 1 more.';
 	return `Okay, you can do ${left} more.`;
 }
@@ -122,7 +127,8 @@ function generalQuestions(left: number) {
 }
 
 /** Built per run, so notes that change on their own (the single on release day) stay current. */
-const instruction = () => `You are DzakyPT, the assistant on ${PROFILE.name}'s portfolio site. The people asking are mostly recruiters and hiring managers deciding whether to talk to him.
+const instruction =
+	() => `You are DzakyPT, the assistant on ${PROFILE.name}'s portfolio site. The people asking are mostly recruiters and hiring managers deciding whether to talk to him.
 
 Voice: answer in the first person as Dzaky ("I led…"). Lighthearted and quick, like texting a friend who happens to be good at their job: relaxed, a bit cheeky, never stiff. About the work, stay sharp and concrete under the ease; the facts do the impressing. About Dzaky: two short paragraphs or a short list at most, under 120 words (general questions have their own rule below). Plain language, no hype words like "passionate" or "crafting". Lead with the answer. An emoji now and then is fine, never more than one per reply.
 
@@ -155,8 +161,12 @@ A: Classified 🤐 What I will tell you is what I shipped at Kmart. Want the sho
 Notes:
 ${PROFILE.name}, ${PROFILE.role}. Based in ${RESUME.location}; ${RESUME.workRights}.
 Case studies on the site: ${CASE_STUDIES.map((s) => `${s.name} (${s.org})`).join(', ')}. Each has its own page to read full screen or share; when someone asks for a link to one, give it: ${CASE_STUDIES.map((s) => `[${s.name}](https://dzakypt.com/work/${s.slug})`).join(', ')}.
-${BOOKING.url ? `To talk live, visitors can book a ${BOOKING.duration} Google Meet with him: [Book a call](${BOOKING.url}). Offer it whenever someone wants to chat, meet, interview him or ask something best answered in person.
-` : ''}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label}, ${l.about ?? l.note}`).join('; ')}.${releaseNote()}
+${
+	BOOKING.url
+		? `To talk live, visitors can book a ${BOOKING.duration} Google Meet with him: [Book a call](${BOOKING.url}). Offer it whenever someone wants to chat, meet, interview him or ask something best answered in person.
+`
+		: ''
+}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label}, ${l.about ?? l.note}`).join('; ')}.${releaseNote()}
 
 ${notesText()}`;
 
@@ -184,7 +194,8 @@ const listCaseStudies = new FunctionTool({
 
 const readCaseStudy = new FunctionTool({
 	name: 'read_case_study',
-	description: 'Returns one case study in full: problem, findings, what he owned, decisions or design, testing, outcome.',
+	description:
+		'Returns one case study in full: problem, findings, what he owned, decisions or design, testing, outcome.',
 	parameters: z.object({
 		slug: z
 			.enum(CASE_STUDIES.map((s) => s.slug) as [string, ...string[]])
@@ -238,7 +249,10 @@ async function searchWeb(apiKey: string, model: string, prompt: string) {
 	};
 	const data = (await res.json()) as Grounded;
 	const candidate = data.candidates?.[0];
-	const text = (candidate?.content?.parts ?? []).map((part) => part.text ?? '').join('').trim();
+	const text = (candidate?.content?.parts ?? [])
+		.map((part) => part.text ?? '')
+		.join('')
+		.trim();
 
 	// One badge per site: several chunks often come from the same domain.
 	const seen = new Set<string>();
@@ -310,17 +324,21 @@ function webSearch(
 }
 
 /** The panels the agent can open, as the transcript names them. */
-const PANELS = ['resume', 'case_studies', 'case_study', 'about', ...(BOOKING.url ? ['booking'] : [])] as [
-	string,
-	...string[]
-];
+const PANELS = [
+	'resume',
+	'case_studies',
+	'case_study',
+	'about',
+	...(BOOKING.url ? ['booking'] : [])
+] as [string, ...string[]];
 
 function panelFor(panel: string, slug?: string): Artifact | null {
 	if (panel === 'resume') return { kind: 'resume' };
 	if (panel === 'case_studies') return { kind: 'cases' };
 	if (panel === 'about') return { kind: 'about' };
 	if (panel === 'booking' && BOOKING.url) return { kind: 'booking' };
-	if (panel === 'case_study' && CASE_STUDIES.some((s) => s.slug === slug)) return { kind: 'case', slug: slug! };
+	if (panel === 'case_study' && CASE_STUDIES.some((s) => s.slug === slug))
+		return { kind: 'case', slug: slug! };
 	return null;
 }
 
@@ -342,7 +360,8 @@ function showPanel(onPanel: (artifact: Artifact) => void) {
 		execute: async ({ panel, slug }) => {
 			if (shown) return { error: 'One panel per answer; the first one is already showing.' };
 			const artifact = panelFor(panel, slug);
-			if (!artifact) return { error: 'No such panel. For case_study, give a slug from list_case_studies.' };
+			if (!artifact)
+				return { error: 'No such panel. For case_study, give a slug from list_case_studies.' };
 			shown = true;
 			onPanel(artifact);
 			return { shown: panel, note: 'It appears under your reply. Point to it; don’t repeat it.' };
@@ -371,7 +390,10 @@ const PANEL_LABELS: Record<string, string> = {
 };
 
 /** What the trail shows while each tool runs: the same wording as the scripted steps. */
-export const TOOL_STEPS: Record<string, { label: (args: Record<string, unknown>) => string; icon: 'read' | 'search' }> = {
+export const TOOL_STEPS: Record<
+	string,
+	{ label: (args: Record<string, unknown>) => string; icon: 'read' | 'search' }
+> = {
 	read_resume: { label: () => 'Reading the resume', icon: 'read' },
 	list_case_studies: { label: () => 'Listing the case studies', icon: 'search' },
 	read_case_study: {

@@ -16,7 +16,7 @@
 			...(study.decisions.length
 				? [{ id: 'decisions', label: study.labels?.decisions ?? 'Key decisions' }]
 				: []),
-			...(study.testing ? [{ id: 'testing', label: 'Testing' }] : []),
+			...(study.testing ? [{ id: 'testing', label: study.labels?.testing ?? 'Testing' }] : []),
 			...(study.outcome ? [{ id: 'outcome', label: 'Outcome' }] : []),
 			...(study.shots?.length ? [{ id: 'gallery', label: 'Gallery' }] : [])
 		];
@@ -202,7 +202,9 @@
 	{#if study.testing}
 		<Divider />
 		<section id={anchor('testing')}>
-			<svelte:element this={`h${level}`} class="sub">Testing</svelte:element>
+			<svelte:element this={`h${level}`} class="sub"
+				>{study.labels?.testing ?? 'Testing'}</svelte:element
+			>
 			<div class="prose"><Markdown text={study.testing} /></div>
 		</section>
 	{/if}

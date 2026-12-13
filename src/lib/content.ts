@@ -332,16 +332,17 @@ export interface CaseStudy {
 	/** What research turned up, numbered so the work after it can answer
 	    each one in turn. Markdown bodies. Left out, so is the section. */
 	findings?: { title: string; body: string }[];
-	/** Headings to use in place of "What I found" and "Key decisions",
-	    when those aren't what the sections are. */
-	labels?: { findings?: string; decisions?: string };
+	/** Headings to use in place of "What I found", "Key decisions" and
+	    "Testing", when those aren't what the sections are. */
+	labels?: { findings?: string; decisions?: string; testing?: string };
 	/** What Dzaky personally owned, as distinct from the team. An empty list
 	    leaves the section out, for a draft that hasn't got there yet. */
 	owned: string[];
 	/** The few calls that shaped the work, each with what it cost. Markdown.
 	    Empty leaves the section out. */
 	decisions: { title: string; body: string; shot?: Image }[];
-	/** How it was tested, and what testing changed. Markdown. */
+	/** How it was tested, what testing changed, and for a valuation trial
+	    what it was worth. Markdown. */
 	testing?: string;
 	/** What changed. Markdown. Left out until there is something to say. */
 	outcome?: string;
@@ -468,7 +469,7 @@ Three things stood out.`,
 			}
 		],
 		owned: [],
-		labels: { findings: 'Ethnography', decisions: 'Design and build' },
+		labels: { findings: 'Ethnography', decisions: 'Design and build', testing: 'Valuation trial' },
 		decisions: [
 			{
 				title: 'One screen, most urgent first',
@@ -500,21 +501,23 @@ Workflows are step-by-step tools for the jobs that take the most thinking, built
 				}
 			}
 		],
-		testing: `I tested it in person in **three stores with 12 managers**. They asked 271 questions, and answering them took 1,625 lookups: about six systems per question, exactly the stitching-together managers used to do by hand.
+		testing: `At Kmart, a project that doesn't run a valuation trial and put a dollar value on what it does counts as a failure, however good it looks. So Manager Assistant went into **three stores with 12 managers**, and I tested it with them in person.
+
+**How it performed.** Managers asked 271 questions, and answering them took 1,625 lookups: about six systems per question, exactly the stitching-together managers used to do by hand.
 
 - **98.1%** of answers were backed by real data. The five that weren't came from the assistant misjudging what it could see or do; none got a number wrong.
 - **82%** of questions that needed a judgement call got a clear recommendation.
 - Nearly **40%** of conversations carried on with a follow-up question, almost always after a good answer.
 - Of 46 workflow runs, 45 finished.
 
-The pilot also overturned three assumptions:
+**What it's worth.** The company's data and finance teams modelled its value at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting existing planning tools actually used in stores. Better staff scheduling alone was worth $0.9M to $1.9M a year across 269 stores. Finance set strict rules: time a manager saves is supporting evidence, not money. Only schedule changes that actually cut or move paid hours count.
+
+**What it changed.** The trial overturned three assumptions:
 
 - **They look ahead, not back.** Managers asked about tomorrow's delivery and tonight's closing shift, not yesterday's sales. So the overview became a planner for the next day or two.
 - **Nobody pressed the workflow buttons.** None of the 46 workflow runs started from a button. Managers copied and pasted the ready-made instructions we'd written for the AI instead, including one 28,000-character plan for unpacking deliveries, used 11 times. So workflows became cards that appear on their own when the data arrives, like the moment the delivery list comes in.
 - **Two jobs, two screens.** Store managers plan at a desk; the managers running each shift spend 90% of it on the shop floor. So it split into a desktop hub and a quick-tap card deck for phones.`,
-		outcome: `The company's data and finance teams valued Manager Assistant at about **$4M a year in direct value**, and about **$24M in value it unlocks** by getting existing planning tools actually used in stores. Better staff scheduling alone was worth $0.9M to $1.9M a year across 269 stores. Finance set strict rules: time a manager saves is supporting evidence, not money. Only schedule changes that actually cut or move paid hours count.
-
-The business bought in hard: instead of launching new store tools as more separate systems, it now wants them delivered through Manager Assistant. The pilot became the platform.
+		outcome: `The business bought in hard: instead of launching new store tools as more separate systems, it now wants them delivered through Manager Assistant. The pilot became the platform.
 
 Next: track whether managers accept, change or reject each suggestion; replace copied-and-pasted instructions with cards that appear on their own; keep individual staff records out of conversations; and move from drafting changes to making them.`,
 		cover: {
