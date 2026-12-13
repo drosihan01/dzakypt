@@ -7,7 +7,11 @@
 
 	/** An outline icon for each topic, drawn on a 24px grid like the header's. */
 	const ICONS: Record<string, string[]> = {
-		'Case studies': ['M12 3.5 3.5 8l8.5 4.5L20.5 8z', 'm3.5 12 8.5 4.5 8.5-4.5', 'm3.5 16 8.5 4.5 8.5-4.5'],
+		'Case studies': [
+			'M12 3.5 3.5 8l8.5 4.5L20.5 8z',
+			'm3.5 12 8.5 4.5 8.5-4.5',
+			'm3.5 16 8.5 4.5 8.5-4.5'
+		],
 		Resume: [
 			'M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z',
 			'M14 3.5V8h4.5',
@@ -17,11 +21,10 @@
 			'M5.5 5.5h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z',
 			'm4 7.5 8 5.5 8-5.5'
 		],
-		'Book a call': [
-			'M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
-			'M3.5 10h17M8 3v4M16 3v4'
-		],
-		About: ['M12 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', 'M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5']
+		About: [
+			'M12 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
+			'M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5'
+		]
 	};
 
 	let {
@@ -167,7 +170,12 @@
 							aria-controls="studies"
 							onclick={() => (studiesOpen = !studiesOpen)}
 						>
-							<svg class:shut={!studiesOpen} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<svg
+								class:shut={!studiesOpen}
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								focusable="false"
+							>
 								<path d="m7 10 5 5 5-5" />
 							</svg>
 							<span class="sr-only">{studiesOpen ? 'Hide' : 'Show'} each case study</span>
@@ -180,7 +188,11 @@
 					<ul class="children" id="studies" aria-label="Case studies">
 						{#each CASE_STUDIES as study, i (study.slug)}
 							<li>
-								<button type="button" class="item child" onclick={() => ask(caseStudyPrompt(study))}>
+								<button
+									type="button"
+									class="item child"
+									onclick={() => ask(caseStudyPrompt(study))}
+								>
 									<!-- Numbered in the order of the case-study index. -->
 									<span class="nth" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
 									<span class="name">{study.name}</span>

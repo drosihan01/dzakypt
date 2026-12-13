@@ -39,6 +39,12 @@
 			"name": "ASK_LIMIT",
 			"namespace_id": "1001",
 			"simple": { "limit": 20, "period": 60 }
+		},
+		// PIN tries on /api/telemetry, keyed by IP: four digits need a brake.
+		{
+			"name": "TELEMETRY_LIMIT",
+			"namespace_id": "1002",
+			"simple": { "limit": 10, "period": 60 }
 		}
 	]
 }

@@ -15,5 +15,9 @@ export const variables = defineEnvVars({
 	GEMINI_MODEL: {
 		description: 'Overrides the pinned Gemini model, e.g. gemini-3.8-flash.',
 		schema: (value) => value || undefined
+	},
+	TELEMETRY_PIN: {
+		description: 'Unlocks the telemetry card in the About panel. Server only.',
+		schema: (value) => value || undefined
 	}
 });

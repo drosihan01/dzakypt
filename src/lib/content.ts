@@ -64,8 +64,8 @@ export const BOOKING = {
 export const PANEL_LINKS: { label: string; prompt: string }[] = [
 	{ label: 'Case studies', prompt: 'Show me the case studies' },
 	{ label: 'Resume', prompt: 'Show me his resume' },
+	// Contact carries the calendar too, so booking needs no link of its own.
 	{ label: 'Contact', prompt: 'How can I contact him?' },
-	...(BOOKING.url ? [{ label: 'Book a call', prompt: 'Book a call with him' }] : []),
 	{ label: 'About', prompt: 'Who is Dzaky?' }
 ];
 
