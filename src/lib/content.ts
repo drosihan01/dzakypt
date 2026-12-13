@@ -448,7 +448,9 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 Their day started in the back office, piecing together what was going on from one system after another, in time that should have gone to their team and customers on the shop floor.
 
 So the question was: could a manager walk in and know what needs attention, and what to do about it, without that hour at the desk?`,
-		research: `At Kmart, no project starts without ethnography: time spent in the stores, with the people the work is for. I shadowed managers through every part of their day, worked alongside them, and volunteered to do the jobs myself. I listened back through hours of recordings and notes, talked to everyone involved, and stayed embedded at every stage of the work, not just the start.
+		research: `At Kmart, no project starts without ethnography: time spent in the stores, with the people the work is for. If a project touches refilling the clothing racks from the stockroom, unpacking the day's delivery or packing online orders for customers to collect, you go and do that job yourself, and keep doing it until you understand it.
+
+So I shadowed managers through every part of their day, worked alongside them, and volunteered to do the jobs myself. I asked, then listened, and let them talk. I went back through hours of recordings and notes, talked to everyone involved, and stayed embedded at every stage of the work, not just the start.
 
 Three things stood out.`,
 		findings: [
