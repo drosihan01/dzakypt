@@ -3,6 +3,7 @@ import kmart from './assets/logos/kmart.svg';
 import target from './assets/logos/target.svg';
 import suzuki from './assets/logos/suzuki.svg';
 import asahi from './assets/logos/asahi.svg';
+import auspost from './assets/logos/auspost.svg';
 
 /**
  * Each client logo's file, its width over its height (from its viewBox) and
@@ -13,7 +14,8 @@ export const LOGOS: Record<BrandLogo, { src: string; ratio: number; h: string }>
 	kmart: { src: kmart, ratio: 593.9 / 180.5, h: '0.9375rem' },
 	target: { src: target, ratio: 55.8 / 55.5, h: '1.25rem' },
 	suzuki: { src: suzuki, ratio: 144 / 28, h: '0.9375rem' },
-	asahi: { src: asahi, ratio: 251.354 / 97.977, h: '1.375rem' }
+	asahi: { src: asahi, ratio: 251.354 / 97.977, h: '1.375rem' },
+	auspost: { src: auspost, ratio: 135 / 29, h: '1.125rem' }
 };
 
 /**

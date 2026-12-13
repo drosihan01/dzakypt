@@ -402,7 +402,7 @@ export interface CaseStudy {
 	};
 }
 
-export type BrandLogo = 'kmart' | 'target' | 'suzuki' | 'asahi';
+export type BrandLogo = 'kmart' | 'target' | 'suzuki' | 'asahi' | 'auspost';
 
 const ALL_CASE_STUDIES: CaseStudy[] = [
 	// ---------------------------------------------------------------------
@@ -796,9 +796,13 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 		// Australia Post experience, from the app and website to acquired
 		// businesses like StarTrack; it's in use now. Still to come: his exact
 		// part and the team, dates, adoption numbers and what can be shown.
+		// Scene-setting figures: 4,118 post offices (auspost.com.au fast facts,
+		// FY25); ~2 billion items and 11.9M MyPost customers (FY26 annual
+		// report); StarTrack fully bought out in 2012 (ACCC review, Post &
+		// Parcel).
 		slug: 'australia-post',
 		headline: 'created the design system unifying Australia Post',
-		brand: { label: 'Australia Post', bg: '#DC1928', fg: '#FFFFFF' },
+		brand: { label: 'Australia Post', bg: '#DC1928', fg: '#FFFFFF', logos: ['auspost'] },
 		draft: true,
 		name: 'Next Gen Design System',
 		keywords: [
@@ -817,7 +821,9 @@ And I owned the entire car configurator line for **NEXA**, Maruti Suzuki's premi
 		tagline: 'One design system for every Australia Post experience: the app, the website and StarTrack.',
 		role: 'Product designer',
 		scope: ['Created the Next Gen Design System'],
-		problem: `Australia Post runs many experiences: its app, its website, and businesses it acquired, like StarTrack.
+		problem: `Australia Post is the country's national postal service, owned by the government: 4,118 post offices, 11.9 million MyPost customers and about 2 billion items delivered a year. It also owns StarTrack, a freight and parcel business it fully bought in 2012.
+
+Customers meet it through many experiences: the app, the website, StarTrack and more.
 
 **The goal:** one design system to unify all of them.`,
 		owned: [],
