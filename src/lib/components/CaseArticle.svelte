@@ -136,7 +136,9 @@
 	.span {
 		--col: calc(min(var(--measure), 100cqw) - 2 * var(--gutter, 1rem));
 		width: 100cqw;
-		margin: -0.75rem 0 3rem calc((var(--col) - 100cqw) / 2);
+		/* As far below as the heading sits under the bar on the study's own
+		   page (its lead-in there), so the two open the same way. */
+		margin: -0.75rem 0 clamp(2rem, 8vh, 5rem) calc((var(--col) - 100cqw) / 2);
 		border: 0;
 		border-top: 1px solid var(--border);
 	}
