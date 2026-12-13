@@ -205,7 +205,7 @@ export const RESUME: Resume = {
 		{
 			label: 'Design',
 			items:
-				'Product strategy, ethnography, valuation trials, interaction design, design systems, usability testing, prototyping, accessibility (WCAG 2.1)'
+				'Product strategy, ethnography, valuation trials, A/B testing, interaction design, design systems, usability testing, prototyping, accessibility (WCAG 2.1)'
 		},
 		{
 			label: 'AI',
@@ -1125,6 +1125,9 @@ Also from my time at Frog: self-serve sign-up for Star Casino (50,000+ guests a 
 			'harness',
 			'observability',
 			'telemetry',
+			'a/b',
+			'ab testing',
+			'experiment',
 			'use'
 		],
 		reasoning: `Toolkit question. Group it by craft, and be straight about how far the code goes.`,
@@ -1138,7 +1141,7 @@ Also from my time at Frog: self-serve sign-up for Star Casino (50,000+ guests a 
 		],
 		reply: `Figma day to day, code whenever the real thing beats a mock-up.
 
-- **Product:** strategy, starting my own bets and owning them to launch, ethnography, usability testing, defining KPIs, valuation trials, and selling the story to execs.
+- **Product:** strategy, starting my own bets and owning them to launch, ethnography, usability testing, defining KPIs, valuation trials, A/B testing, and selling the story to execs.
 - **Design:** complex systems and workflows, interaction and visual design, design systems, high-fidelity prototyping, motion, accessibility to WCAG 2.1.
 - **Code:** JavaScript, React, Next.js, HTML and CSS, Git, SQL, Supabase, REST APIs. Enough to prototype for real and talk precisely with engineers.
 - **AI:** evals, agent orchestration, harness tuning, observability and telemetry, prompt and context engineering, agents over MCP, conversational and voice UX. On Manager Assistant I ran the evals, orchestration and harness tuning myself, and I build observability and telemetry into every project. I've also built internal agents and custom MCP connectors for Miro, Basecamp and workforce systems.
