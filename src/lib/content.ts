@@ -313,10 +313,13 @@ export interface CaseStudy {
 	/** One line under the title on the index card: what it is, no numbers
 	    (the card shows those as figures beside it). */
 	tagline: string;
-	/** Job title on the project. */
+	/** Job title on the project. Short: the byline carries it too. */
 	role: string;
-	/** Who else was on it, when that says something about scope. */
-	team?: string;
+	/** What the role covered, as dot points under it. */
+	scope?: string[];
+	/** Who else was on it, when that says something about scope. A list
+	    reads as dot points. */
+	team?: string | string[];
 	/** The company, or the client and who it was for. */
 	client?: string;
 	/** Optional while a study is a draft and the dates aren't confirmed. */
@@ -437,8 +440,9 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 		org: 'Kmart and Target',
 		client: 'Kmart Group (Kmart and Target)',
 		tagline: "A store manager's morning on one screen, with the next step worked out.",
-		role: 'Senior Product Designer. Started it and ran it end to end: ethnography, design, architecture, build and valuation trial',
-		team: 'Solo at first. A backend engineer joined for phase two, extending how it pulls in data on my architecture',
+		role: 'Senior Product Designer',
+		scope: ['Started the project', 'Ethnography', 'Design and architecture', 'The build', 'Valuation trial'],
+		team: ['Solo at first', 'A backend engineer joined for phase two, extending data access on my architecture'],
 		impact: [
 			{ value: '98.1%', label: 'Answers backed by real store data' },
 			{ value: '82%', label: 'Judgement calls that got a clear recommendation' },
@@ -555,8 +559,9 @@ Managers build their own and share them with every store, so a better way of wor
 			'An AI assistant that store staff can simply talk to while they work, and get a quick answer showing where it came from. Live across 300+ stores and 30,000 team members.',
 		org: 'Kmart and Target',
 		tagline: 'Store staff ask out loud, mid-task, and get an answer they can trust.',
-		role: 'Senior Product Designer, design lead: ethnography, interaction and conversation design, and the front end',
-		team: 'With a backend engineer and a PM',
+		role: 'Senior Product Designer, design lead',
+		scope: ['Ethnography', 'Interaction and conversation design', 'The front end'],
+		team: ['A backend engineer', 'A PM'],
 		client: 'Kmart Group (Kmart and Target)',
 		period: 'Jul – Dec 2025',
 		impact: [
@@ -797,8 +802,9 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		org: 'Kmart and Target',
 		client: 'Kmart Group (Kmart and Target)',
 		tagline: "Head office's display plans, rebuilt every morning around what each store actually has.",
-		role: 'Senior Product Designer, end to end: ethnography, product, design and the build',
-		team: 'Solo, with a backend engineer on the location-based data',
+		role: 'Senior Product Designer',
+		scope: ['Ethnography', 'Product and design', 'The build'],
+		team: ['Solo', 'A backend engineer on the location-based data'],
 		impact: [
 			{ value: '85%', label: 'Display sales from stand-in items' },
 			{ value: '+39%', label: 'Faster sales than the original plan' },

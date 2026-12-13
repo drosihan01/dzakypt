@@ -65,7 +65,7 @@ function caseStudyText(s: CaseStudy) {
 	return [
 		`${s.name} (${[s.org, s.period].filter(Boolean).join(', ')})`,
 		s.summary,
-		`Role: ${s.role}${s.team ? `. Team: ${s.team}` : ''}${s.client ? `. Client: ${s.client}` : ''}`,
+		`Role: ${s.role}${s.scope?.length ? ` (${s.scope.join(', ')})` : ''}${s.team ? `. Team: ${[s.team].flat().join(', ')}` : ''}${s.client ? `. Client: ${s.client}` : ''}`,
 		s.impact?.length ? `Results: ${s.impact.map((i) => `${i.value} ${i.label}`).join('; ')}` : '',
 		`The problem:\n${s.problem}`,
 		s.research ? `Research:\n${s.research}` : '',

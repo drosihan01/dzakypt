@@ -80,6 +80,12 @@
 	</figure>
 {/snippet}
 
+{#snippet points(items: string[])}
+	<ul class="points">
+		{#each items as item (item)}<li>{item}</li>{/each}
+	</ul>
+{/snippet}
+
 <div class="doc">
 	{#if study.draft}
 		<p class="draft" role="note">
@@ -119,12 +125,19 @@
 	<dl class="facts">
 		<div>
 			<dt>Role</dt>
-			<dd>{study.role}</dd>
+			<dd>
+				{study.role}
+				{#if study.scope?.length}{@render points(study.scope)}{/if}
+			</dd>
 		</div>
 		{#if study.team}
 			<div>
 				<dt>Team</dt>
-				<dd>{study.team}</dd>
+				<dd
+					>{#if typeof study.team === 'string'}{study.team}{:else}{@render points(
+							study.team
+						)}{/if}</dd
+				>
 			</div>
 		{/if}
 		{#if study.client}
@@ -338,6 +351,24 @@
 	dd {
 		margin: 0;
 		font-size: 0.9375rem;
+	}
+
+	/* Dot points in the facts: short, muted bullets, scannable at a glance. */
+	.points {
+		margin: 0.25rem 0 0;
+		padding-left: 1rem;
+	}
+
+	dd > .points:first-child {
+		margin-top: 0;
+	}
+
+	.points li + li {
+		margin-top: 0.125rem;
+	}
+
+	.points li::marker {
+		color: var(--text-muted);
 	}
 
 	section {
