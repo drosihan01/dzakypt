@@ -2,7 +2,7 @@
 	import Signet from './Signet.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import { chat } from '#lib/chat.svelte.js';
-	import { PANEL_LINKS } from '#lib/content.js';
+	import { CASE_STUDIES, PANEL_LINKS, caseStudyPrompt } from '#lib/content.js';
 	import { trapfocus } from '#lib/trapfocus.js';
 
 	/** An outline icon for each topic, drawn on a 24px grid like the header's. */
@@ -143,7 +143,7 @@
 	     row you click to put something in the transcript. -->
 	<ul class="topics" aria-label="Topics">
 		{#each PANEL_LINKS as link (link.label)}
-			<li>
+			<li class:group={link.label === 'Case studies'}>
 				<button type="button" class="item" onclick={() => ask(link.prompt)}>
 					{#if ICONS[link.label]}
 						<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -152,6 +152,19 @@
 					{/if}
 					{link.label}
 				</button>
+				{#if link.label === 'Case studies'}
+					<!-- Each study by name, one tap from anywhere. Sends what a row in
+					     the case-study index sends, so it opens the same answer. -->
+					<ul class="children" aria-label="Case studies">
+						{#each CASE_STUDIES as study (study.slug)}
+							<li>
+								<button type="button" class="item child" onclick={() => ask(caseStudyPrompt(study))}>
+									{study.name}
+								</button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
 			</li>
 		{/each}
 	</ul>
@@ -290,6 +303,51 @@
 		align-items: center;
 		gap: 0.625rem;
 		width: 100%;
+	}
+
+	/* Indented to the parent's label, on a hairline dropped from its icon's
+	   centre: the list's inset plus the row's, plus half the 1.125rem icon. */
+	/* The parent row holds its children below it, so the highlight moves to
+	   the row's own button; otherwise hovering a study would light up all six. */
+	li.group {
+		display: block;
+	}
+
+	li.group:hover,
+	li.group:focus-within {
+		background: none;
+	}
+
+	li.group > .item:hover,
+	li.group > .item:focus-visible {
+		background: var(--surface);
+	}
+
+	.children {
+		position: relative;
+		margin: 0 0 0.25rem;
+	}
+
+	/* Inset past the hairline, so a study's highlight starts after it. */
+	.children li {
+		margin-left: 1.75rem;
+	}
+
+	.children::before {
+		content: '';
+		position: absolute;
+		inset: 0.25rem auto 0.25rem calc(0.5rem + 0.5625rem);
+		border-left: 1px solid var(--border);
+	}
+
+	.topics .child {
+		display: block;
+		min-height: 2rem;
+		color: var(--text-muted);
+	}
+
+	.topics .child:hover {
+		color: var(--text);
 	}
 
 	.glyph {
