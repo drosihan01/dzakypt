@@ -346,7 +346,7 @@ export interface CaseStudy {
 	    and the findings. */
 	researchShot?: Image;
 	/** An animated figure in place of the picture, by name. */
-	researchFigure?: 'manager-morning';
+	researchFigure?: 'manager-morning' | 'shop-floor';
 	/** What research turned up, numbered so the work after it can answer
 	    each one in turn. Markdown bodies. Left out, so is the section. */
 	findings?: { title: string; body: string }[];
@@ -619,14 +619,10 @@ When they didn't, things went wrong quietly for years, because nobody was measur
 		research: `No project there starts without ethnography. I spent 50+ hours on the shop floor alongside staff: doing the jobs, asking and listening.
 
 Three things stood out, and each one shaped a part of the build.`,
-		// Public posts from r/KmartAustralia, read 24 Dec 2026 and quoted as
-		// written, usernames left out. They echo the findings; they aren't
-		// the research itself, and the caption says so.
-		researchShot: {
-			src: '/work/frontline-ethnography.svg',
-			alt: 'Quotes from retail staff on Reddit, under the three findings. Their hands are full: "I can never pick up the phones due to how many customers need my help." The answers are buried: "Unless we work in a specific area a lot, we have no idea where a specific item may be." A wrong answer costs: "They don\'t teach us what to do in certain situations."',
-			caption: 'The same three things, in staff\'s own words on Reddit.'
-		},
+		// The shop floor in three acts, one per finding (FloorFigure). It
+		// replaces the Reddit quotes graphic (static/work/frontline-ethnography.svg),
+		// whose third column was the old "A wrong answer costs".
+		researchFigure: 'shop-floor',
 		findings: [
 			{
 				title: 'Their hands are full',
@@ -637,8 +633,8 @@ Three things stood out, and each one shaped a part of the build.`,
 				body: `Half a century of know-how sat in long documents nobody could search. Staff asked around, guessed, or told the customer the wrong thing.`
 			},
 			{
-				title: 'A wrong answer costs',
-				body: `Different answers in different stores, lost sales and, in an emergency, incidents.`
+				title: 'Some answers have to be seen',
+				body: `Customers describe things, not names: "the fuzzy ball thing". And in a big store, "it's over there" helps nobody.`
 			}
 		],
 		owned: [],
@@ -669,15 +665,12 @@ A set of tests then shaped how it replies, so the answer is what a real person a
 				}
 			},
 			{
-				title: 'When unsure, play it safe',
+				title: "Show it, don't just say it",
 				answers: 3,
-				body: `The assistant has to know what to do when it doesn't know. When it can't find an answer it trusts, it falls back to a web search and tells them to call triple zero, Australia's emergency number.
-
-Nobody in an emergency should be going back and forth with an AI that can't help.`,
+				body: `When the answer is a thing or a place, the assistant shows it. Ask for a fuzzy ball and it brings up the matching products from the catalogue. Ask where something is and it shows it on a map.`,
 				shot: {
-					src: '/work/frontline-03.svg',
-					alt: "A safety question the assistant isn't sure about, sent to a web search and an instruction to call triple zero.",
-					caption: "What happens when it doesn't know: play it safe."
+					alt: 'The assistant answering "fuzzy ball" with matching products from the catalogue, and showing where one is on a map of the store.',
+					caption: 'Asked for a fuzzy ball, it shows the products and where to find them.'
 				}
 			}
 		],

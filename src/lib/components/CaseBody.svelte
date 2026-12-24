@@ -26,6 +26,7 @@
 <script lang="ts">
 	import Divider from './Divider.svelte';
 	import MorningFigure from './MorningFigure.svelte';
+	import FloorFigure from './FloorFigure.svelte';
 	import Markdown from './Markdown.svelte';
 	import { BOOKING, type CaseStudy, type Image, type Stat } from '#lib/content.js';
 
@@ -187,6 +188,7 @@
 			>
 			{#if study.research}<div class="prose research"><Markdown text={study.research} /></div>{/if}
 			{#if study.researchFigure === 'manager-morning'}<MorningFigure />
+			{:else if study.researchFigure === 'shop-floor'}<FloorFigure />
 			{:else if study.researchShot}{@render picture(study.researchShot)}{/if}
 			{#each study.findings as finding, i (finding.title)}
 				<div class="decision">
