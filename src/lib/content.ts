@@ -345,6 +345,8 @@ export interface CaseStudy {
 	/** A picture of the research, such as a diagram, between the method
 	    and the findings. */
 	researchShot?: Image;
+	/** An animated figure under the problem, by name. */
+	problemFigure?: 'desk-puzzle' | 'staff-thread';
 	/** Animated figures by name, one under each finding, in place of the picture. */
 	researchFigure?: 'manager-morning' | 'shop-floor';
 	/** What research turned up, numbered so the work after it can answer
@@ -477,6 +479,8 @@ Their day began in the back office, piecing the picture together one system at a
 I shadowed managers, worked alongside them and did the jobs myself. I asked, listened and let them talk, then went back through hours of recordings and notes. I stayed embedded at every stage.
 
 Three things stood out, and each one shaped a part of the build.`,
+		// The problem as a jigsaw pieced together at the desk (PuzzleFigure).
+		problemFigure: 'desk-puzzle',
 		// A manager's morning in three acts, one per finding (MorningFigure).
 		researchFigure: 'manager-morning',
 		findings: [
@@ -619,6 +623,9 @@ When they didn't, things went wrong quietly for years, because nobody was measur
 		research: `No project there starts without ethnography. I spent 50+ hours on the shop floor alongside staff: doing the jobs, asking and listening.
 
 Three things stood out, and each one shaped a part of the build.`,
+		// The problem as a staff forum thread: real public quotes, made-up
+		// usernames and votes, and it says so (ThreadFigure).
+		problemFigure: 'staff-thread',
 		// The shop floor in three acts, one per finding (FloorFigure). It
 		// replaces the Reddit quotes graphic (static/work/frontline-ethnography.svg),
 		// whose third column was the old "A wrong answer costs".

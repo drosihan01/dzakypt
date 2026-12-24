@@ -27,6 +27,8 @@
 	import Divider from './Divider.svelte';
 	import MorningFigure from './MorningFigure.svelte';
 	import FloorFigure from './FloorFigure.svelte';
+	import PuzzleFigure from './PuzzleFigure.svelte';
+	import ThreadFigure from './ThreadFigure.svelte';
 	import Markdown from './Markdown.svelte';
 	import { BOOKING, type CaseStudy, type Image, type Stat } from '#lib/content.js';
 
@@ -178,6 +180,8 @@
 	<section id={anchor('problem')}>
 		<svelte:element this={`h${level}`} class="sub">The problem</svelte:element>
 		<div class="prose"><Markdown text={study.problem} /></div>
+		{#if study.problemFigure === 'desk-puzzle'}<PuzzleFigure />
+		{:else if study.problemFigure === 'staff-thread'}<ThreadFigure />{/if}
 	</section>
 
 	{#if study.findings?.length}
