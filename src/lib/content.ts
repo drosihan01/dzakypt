@@ -615,8 +615,13 @@ When they didn't, things went wrong quietly for years, because nobody was measur
 		research: `No Kmart project starts without ethnography. I spent 50+ hours on the shop floor alongside staff: doing the jobs, asking and listening.
 
 Three things stood out, and each one shaped a part of the build.`,
+		// Public posts from r/KmartAustralia, read 24 Dec 2026 and quoted as
+		// written, usernames left out. They echo the findings; they aren't
+		// the research itself, and the caption says so.
 		researchShot: {
-			alt: 'Diagram: a shift on the shop floor, the moments staff need an answer, and where the three findings come from.'
+			src: '/work/frontline-ethnography.svg',
+			alt: 'Quotes from Kmart staff on Reddit, under the three findings. Their hands are full: "I can never pick up the phones due to how many customers need my help." The answers are buried: "Unless we work in a specific area a lot, we have no idea where a specific item may be." A wrong answer costs: "They don\'t teach us what to do in certain situations."',
+			caption: 'The same three things, in staff\'s own words on r/KmartAustralia.'
 		},
 		findings: [
 			{
