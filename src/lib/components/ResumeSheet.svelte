@@ -176,9 +176,11 @@
 						{/if}
 					{/each}
 				</address>
-				<Signet class="signet" />
 			</div>
 		</header>
+
+		<!-- The case studies' section break: a hairline with the signet in it. -->
+		<div class="divider" role="separator"><Signet class="mark" /></div>
 
 		<section class="row" aria-labelledby="resume-profile">
 			<h4 id="resume-profile">Profile</h4>
@@ -205,6 +207,8 @@
 			<span>{RESUME.name}</span>
 			<span>{RESUME.headline}</span>
 		</header>
+
+		<div class="divider" role="separator"><Signet class="mark" /></div>
 
 		{#if laterJobs.length}
 			<section class="row" aria-labelledby="resume-experience-more">
@@ -393,9 +397,32 @@
 		text-align: right;
 	}
 
-	.side :global(.signet) {
-		width: 2.2em;
-		height: 2.2em;
+	.divider {
+		display: flex;
+		align-items: center;
+		gap: 1.2em;
+		margin-bottom: 1.4em;
+		color: var(--ink);
+	}
+
+	.divider::before,
+	.divider::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: var(--hair);
+	}
+
+	.divider :global(.mark) {
+		flex: none;
+		width: 1.2em;
+		height: 1.2em;
+	}
+
+	/* The divider already draws the line the first section would open on. */
+	.divider + .row {
+		border-top: 0;
+		padding-top: 0;
 	}
 
 	/* Each section opens on a hairline, its label in mono in the rail. */
