@@ -250,10 +250,10 @@ export const PERSONAL = {
 			label: 'summit.party',
 			href: 'https://summit.party',
 			/** The tile's one line. */
-			note: 'A daily trivia climb with 5,000+ daily players. Name the answer, dodge the duds.',
+			note: 'A daily trivia climb. Name the answer, dodge the duds.',
 			/** What the agent knows about it, so it can explain the game. */
 			about:
-				'a daily trivia game he runs, with 5,000+ daily players. Each day is a new expedition up five camps; each camp asks a "Name a…" question, like "Name a season", and some correct answers are secretly duds (there, Summer and Winter): name one and you slip. Beat the clock with safe answers all the way to the summit, then share how high you got'
+				'a daily trivia game he runs. Each day is a new expedition up five camps; each camp asks a "Name a…" question, like "Name a season", and some correct answers are secretly duds (there, Summer and Winter): name one and you slip. Beat the clock with safe answers all the way to the summit, then share how high you got'
 		},
 		{
 			label: 'r/SummitParty',
@@ -949,27 +949,24 @@ Customers meet it through many experiences: the app, the website, StarTrack and 
 		]
 	},
 	{
-		// His own product. Facts from him (5,000+ daily players, the control
-		// tower) and from the live game and its privacy policy. How players
+		// His own product. Facts from him (the control tower) and from the live game and its privacy policy. How players
 		// find it and next-day return rates still to come, plus screens.
 		slug: 'summit',
 		// Off the site until there are control tower screens to show. To bring
-		// it back, drop `hidden` (its card line was 'made a game with 5,000+
-		// daily players').
+		// it back, drop `hidden`. Don't quote a player count.
 		hidden: true,
 		brand: { label: 'Summit', bg: '#141F38', fg: '#F5ECD9' },
 		draft: true,
 		name: 'Summit',
 		keywords: ['summit', 'summit.party', 'trivia', 'daily game', 'game', 'reddit', 'control tower'],
 		summary:
-			'A daily trivia climb I designed, built and run on my own, with 5,000+ daily players on the web and Reddit. Some right answers are secretly duds, and a control tower I built shows me every player, question and piece of feedback.',
+			'A daily trivia climb I designed, built and run on my own, on the web and Reddit. Some right answers are secretly duds, and a control tower I built shows me every player, question and piece of feedback.',
 		org: 'Personal project',
-		tagline: 'A daily trivia climb with 5,000+ daily players. Name the answer, dodge the duds.',
+		tagline: 'A daily trivia climb. Name the answer, dodge the duds.',
 		role: 'Everything: game design, the build and running it day to day',
 		team: 'Solo',
 		period: '2026 – ongoing',
 		impact: [
-			{ value: '5,000+', label: 'Daily players' },
 			{ value: '2', label: 'Places to play: the web and Reddit' }
 		],
 		problem: `A daily game lives or dies on one thing: whether people come back tomorrow. That takes a puzzle that's quick to start, fair but not easy, and fresh every day.
@@ -1013,7 +1010,7 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 **Payoff:** nothing worth leaking, and nothing to explain away.`
 			}
 		],
-		outcome: `**5,000+ people play every day**, across the web and Reddit, and the control tower lets one person watch the players, the questions and the feedback without a team.`
+		outcome: `**It's live every day** on the web and Reddit, and the control tower lets one person watch the players, the questions and the feedback without a team.`
 	},
 	{
 		// From Dzaky's project write-up. Kept public-safe on purpose: no internal
@@ -1305,7 +1302,7 @@ export const TOPICS: Topic[] = [
 - Based in **Melbourne, Australia**.
 - I make music as **LUGIALAZERR**.${releaseLine()}
 - Training casually for an **Ironman**, which mostly means finding out how early I can get up.
-- I made [summit.party](https://summit.party), a daily trivia climb with **5,000+ daily players**: five "Name a…" questions, where some right answers are secretly duds that send you sliding back down. Play it there or on [r/SummitParty](https://www.reddit.com/r/SummitParty/). Built purely for fun.
+- I made [summit.party](https://summit.party), a daily trivia climb: five "Name a…" questions, where some right answers are secretly duds that send you sliding back down. Play it there or on [r/SummitParty](https://www.reddit.com/r/SummitParty/). Built purely for fun.
 
 Ask me about the work and I'll go deep.`;
 		}
