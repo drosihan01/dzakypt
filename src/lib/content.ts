@@ -582,13 +582,22 @@ Managers build their own and share them with every store, so a better way of wor
 		],
 		// Written for the general public: plain words for the shop floor and the
 		// tech (no "intent recognition", "atomic chunks", "VoIP", "Decant
-		// Manager"). Facts and numbers unchanged.
+		// Manager"). Laid out like Manager Assistant: ethnography's three
+		// findings, each answered by the build. Facts and numbers unchanged.
+		// Whether it ran a valuation trial is still to come, so the section
+		// is "Testing", not "Valuation trial".
 		summary:
 			'An AI assistant that store staff can simply talk to while they work, and get a quick answer showing where it came from. Live across 300+ stores and 30,000 team members.',
 		org: 'Kmart and Target',
 		tagline: 'Store staff ask out loud, mid-task, and get an answer they can trust.',
 		role: 'Senior Product Designer, design lead',
-		scope: ['Ethnography', 'Interaction and conversation design', 'The front end'],
+		scope: [
+			'The product plan, and the call to make it voice-first',
+			'Ethnography: 50+ hours on the shop floor',
+			'Interaction and conversation design',
+			'The knowledge base: 120+ documents',
+			'The front end'
+		],
 		team: ['A backend engineer', 'A PM'],
 		client: 'Kmart Group (Kmart and Target)',
 		period: 'Jul – Dec 2025',
@@ -598,22 +607,86 @@ Managers build their own and share them with every store, so a better way of wor
 			{ value: '−35%', label: 'Time for new staff to get up to speed' },
 			{ value: '+25%', label: 'Task completion' }
 		],
-		problem: `Picture working on the floor of a Kmart or Target. A customer wants to return something, someone asks where the yellow sweaters are, a delivery needs unpacking safely. Staff were expected to just know the answer: a policy detail, an unusual case, what to do when something went wrong.
+		problem: `Kmart and Target staff run the floor in hundreds of stores. A customer wants a refund, someone asks where the yellow sweaters are, a delivery needs unpacking safely. Staff were expected to just know the answer.
 
-The company is half a century old, and what it knew was spread across long documents nobody could search. When staff didn't know, they asked around, guessed, or told the customer the wrong thing.
+When they didn't, things went wrong quietly for years, because nobody was measuring it.
 
-That cost showed up in five places at once:
+**The question:** could anyone on the floor get the right answer, out loud and mid-task, however long they'd worked there?`,
+		research: `No Kmart project starts without ethnography. I spent 50+ hours on the shop floor alongside staff: doing the jobs, asking and listening.
 
-- **Consistency:** different answers in different stores means different standards.
-- **Safety:** the wrong response in an emergency leads to incidents.
-- **Sales:** problems left unsolved, lost trust, customers who don't come back.
-- **Time:** minutes spent hunting for an answer instead of serving a customer.
-- **Confidence:** staff expected to know, with nowhere to turn.
+Three things stood out, and each one shaped a part of the build.`,
+		researchShot: {
+			alt: 'Diagram: a shift on the shop floor, the moments staff need an answer, and where the three findings come from.'
+		},
+		findings: [
+			{
+				title: 'Their hands are full',
+				body: `Questions come mid-task: holding a box cutter, unpacking stock, serving at the register. Stopping to type is slow, and often unsafe or not allowed.`
+			},
+			{
+				title: 'The answers are buried',
+				body: `Half a century of know-how sat in long documents nobody could search. Staff asked around, guessed, or told the customer the wrong thing.`
+			},
+			{
+				title: 'A wrong answer costs',
+				body: `Different answers in different stores, lost sales and, in an emergency, incidents.`
+			}
+		],
+		owned: [],
+		labels: { findings: 'Ethnography', decisions: 'Design and build' },
+		decisions: [
+			{
+				title: 'Talk first, type if you need to',
+				answers: 1,
+				body: `Staff ask out loud, without putting down what they're holding. Upgraded headsets carry two channels, the store radio on one and the assistant on the other, so nobody swaps devices mid-task.
 
-Across 200+ stores it had been quietly going wrong for years, unnoticed because nobody was measuring it. The position we took: knowing the answer shouldn't depend on how long you've worked there or what you happen to remember.`,
-		outcome: `Live across 300+ stores and around 30,000 team members, against a projected $40M return. It got 18% better at understanding what people were asking, new staff got up to speed 35% faster, and task completion rose 25%.
+Typing stays for loud areas, hearing differences or preference. Talking is the fast way, not the only way.`,
+				shot: {
+					src: '/work/frontline-01.svg',
+					alt: 'Store radio on channel one and the assistant on channel two, both feeding a single headset, with a typed-input fallback beside it.',
+					caption: 'The store radio and the assistant in one headset, and typing for anyone who would rather not speak.'
+				}
+			},
+			{
+				title: 'Teach it how to answer, not just what to know',
+				answers: 2,
+				body: `There was nothing to plug it into, so we built it: policies, procedures, training, products, signs, laws, manuals and contracts. A tool written for the job broke 120+ old PDFs and slide decks into small, self-contained pieces, so the assistant finds exactly the right one and shows where it came from.
 
-The result that mattered most was who used it. The service desk, where customers bring returns and problems, has the least spare time and some of the longest-serving staff in the store. It became one of the heaviest users, mostly for questions about the returns policy. If experienced staff in the hardest job still reached for it all the time, the idea worked.`,
+A set of tests then shaped how it replies, so the answer is what a real person asking a real question needs.`,
+				shot: {
+					src: '/work/frontline-02.svg',
+					alt: 'A four-stage pipeline: 120-plus legacy PDFs and decks, into a parser that splits, tags and embeds them, into a grid of atomic chunks, into ranked retrieval.',
+					caption: 'Old documents nobody could search, broken into pieces that could be.'
+				}
+			},
+			{
+				title: 'When unsure, play it safe',
+				answers: 3,
+				body: `The assistant has to know what to do when it doesn't know. When it can't find an answer it trusts, it falls back to a web search and tells them to call triple zero, Australia's emergency number.
+
+Nobody in an emergency should be going back and forth with an AI that can't help.`,
+				shot: {
+					src: '/work/frontline-03.svg',
+					alt: "A safety question the assistant isn't sure about, sent to a web search and an instruction to call triple zero.",
+					caption: "What happens when it doesn't know: play it safe."
+				}
+			}
+		],
+		testing: [
+			`I tested it on the floor with **45+ team members**.`,
+			[
+				{ value: '+18%', label: 'Better at understanding what people asked' },
+				{ value: '−35%', label: 'Time for new staff to get up to speed' },
+				{ value: '+25%', label: 'Task completion' },
+				{ value: '$40M', label: 'Projected return on investment' }
+			],
+			`**What changed.**
+
+- **Fast, or it doesn't count.** A slow answer lost people's trust, even when it was right. We brought on an engineer just to make it faster.`
+		],
+		outcome: `**Live across 300+ stores** and around 30,000 team members.
+
+The result that mattered most was who used it. The service desk, where customers bring returns, has the least spare time and some of the longest-serving staff. It became one of the heaviest users, mostly for the returns policy. If experienced staff in the hardest job still reached for it, the idea worked.`,
 		quotes: [
 			{
 				text: 'No retailer has ever done this before, this is innovation.',
@@ -623,58 +696,16 @@ The result that mattered most was who used it. The service desk, where customers
 			{ text: "It's honestly the best thing you guys've put out.", by: 'Team member' }
 		],
 		note: 'The engagement is commercially sensitive, so this is a high-level overview. Happy to walk through the detail directly.',
-		owned: [
-			'The product plan, and the call to make it something you talk to',
-			"How it talks, including what it does when it doesn't know",
-			'Research on the shop floor: 50+ hours alongside staff, and testing with 45+ team members',
-			'Its library of answers: 120+ old documents broken into small pieces it can find and quote',
-			'The front end: the part people see and use'
-		],
-		decisions: [
-			{
-				title: 'Talk first, type if you need to',
-				body: `Staff need answers in the middle of a task: holding a box cutter, unpacking stock, serving a customer at the register. Stopping to type is slow, and in many of those moments it isn't safe or allowed either. Speaking was the only way to ask without putting down what they were holding.
-
-**Tradeoff:** speaking made it a hardware problem too. We set up upgraded headsets with two channels, the store radio on one and the assistant on the other, so nobody switches devices mid-task. Typing stayed for loud areas, hearing differences or simple preference. Talking is the fast way, not the only way.`,
-				shot: {
-					src: '/work/frontline-01.svg',
-					alt: 'Store radio on channel one and the assistant on channel two, both feeding a single headset, with a typed-input fallback beside it.',
-					caption:
-						"The store radio and the assistant in one headset, so nobody swaps devices mid-task, and typing for anyone who can't or would rather not speak."
-				}
-			},
-			{
-				title: "Fast, or it doesn't count",
-				body: `Testing showed that a slow answer was enough to lose people's trust, even when it was right. Help only counts if it arrives while the moment is still happening.
-
-**Tradeoff:** an engineer brought on just to make it faster. No amount of accuracy matters if the answer comes too late to use.`
-			},
-			{
-				title: 'When unsure, play it safe',
-				body: `The assistant has to know what to do when it doesn't know. Someone dealing with a safety emergency shouldn't be going back and forth with an AI that can't help them.
-
-**Tradeoff:** when it can't find an answer it trusts, it falls back to a web search and tells them to call triple zero, Australia's emergency number. The ideal answer would have been the manager in charge of unpacking deliveries, but when it's genuinely unsure, the safest answer wins.`,
-				shot: {
-					src: '/work/frontline-03.svg',
-					alt: "A safety question the assistant isn't sure about, sent to a web search and an instruction to call triple zero.",
-					caption: "What happens when it doesn't know: play it safe."
-				}
-			},
-			{
-				title: 'Teach it how to answer, not just what to know',
-				body: `There was nothing to plug it into, so we built it: policies, procedures, training, products, signs, laws, manuals and contracts. 120+ documents, mostly long old PDFs and slide decks never meant to be searched, broken into small self-contained pieces by a tool written for the job, so the assistant can find exactly the right one. A set of tests then shaped how it replies, so the answer that comes back is what a real person asking a real question needs.`,
-				shot: {
-					src: '/work/frontline-02.svg',
-					alt: 'A four-stage pipeline: 120-plus legacy PDFs and decks, into a parser that splits, tags and embeds them, into a grid of atomic chunks, into ranked retrieval.',
-					caption: 'Old documents nobody could search, broken into pieces that could be.'
-				}
-			}
-		],
 		cover: {
 			src: '/work/frontline-floor.jpg',
 			alt: 'A team member on the shop floor holds a phone running the assistant. They asked "Where are yellow sweaters?" and it answered with the closest matching products, each with its keycode and where it sits in the store.',
 			caption: 'Asked out loud on the floor, answered with where to find it.'
-		}
+		},
+		shots: [
+			{ alt: 'The assistant answering a returns question at the service desk.' },
+			{ alt: 'The assistant on a phone, with the answer and where it came from.', ratio: '9 / 16' },
+			{ alt: 'The two-channel headset staff wear on the floor.', ratio: '9 / 16' }
+		]
 	},
 	{
 		// The FASTag story (context, problems, the question, what he designed,
