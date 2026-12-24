@@ -1,12 +1,44 @@
 <script lang="ts">
 	import { RESUME } from '#lib/content.js';
+	import Signet from './Signet.svelte';
+
+	/** On its own page (/resume) at true A4, with a print button, rather
+	    than as a card in the chat. */
+	let { standalone = false }: { standalone?: boolean } = $props();
 
 	/** A bullet led by its project's name ("Manager Assistant: …"), split so the
-	    name can be set in bold. Anything else comes back whole. */
+	    name can head the bullets it leads. Anything else comes back whole. */
 	function lead(point: string): [string, string] | [null, string] {
 		const m = /^([^:]{2,40}): (.+)$/s.exec(point);
 		return m ? [m[1], m[2]] : [null, point];
 	}
+
+	/** Runs of bullets that share a project, so the name is set once above
+	    them instead of in front of each. */
+	function groups(points: string[]) {
+		const out: { project: string | null; points: string[] }[] = [];
+		for (const point of points) {
+			const [project, text] = lead(point);
+			const last = out.at(-1);
+			if (last && last.project === project) last.points.push(text);
+			else out.push({ project, points: [text] });
+		}
+		return out;
+	}
+
+	/** How many jobs fit on the first sheet; the rest, with skills and
+	    education, go on the second. Check both sheets after adding a role. */
+	const FIRST_SHEET_JOBS = 1;
+	const firstJobs = RESUME.experience.slice(0, FIRST_SHEET_JOBS);
+	const laterJobs = RESUME.experience.slice(FIRST_SHEET_JOBS);
+
+	/** The letterhead's contact stack, one detail a line. */
+	const contact: { text: string; href?: string }[] = [
+		{ text: RESUME.location },
+		...(RESUME.workRights ? [{ text: RESUME.workRights }] : []),
+		{ text: RESUME.email, href: `mailto:${RESUME.email}` },
+		...RESUME.links.map((l) => ({ text: l.label, href: l.href }))
+	];
 
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -19,7 +51,9 @@
 		const lines: string[] = [
 			r.name,
 			r.headline,
-			[r.location, r.workRights, r.email, ...r.links.map((l) => l.href)].filter(Boolean).join(' · '),
+			[r.location, r.workRights, r.email, ...r.links.map((l) => l.href)]
+				.filter(Boolean)
+				.join(' · '),
 			'',
 			r.summary,
 			'',
@@ -54,174 +88,200 @@
 </script>
 
 <!--
-	Laid out as a resume rather than as a chat reply: a name block at the top, a
-	contact line under it, then dated sections with the period in its own column.
-	It is the shape the information already has, and the shape whoever asked for
-	it is expecting to scan.
+	A sheet of A4, set like a printed piece: the name large in Ovo, the contact
+	details as a letterhead strip, and every section on the same two-column
+	grid, its label in the narrow rail and its content in the wide column. The
+	paper stays white in dark mode, since it is a document, not interface.
+
+	Everything inside is sized in em off one base set from the sheet's own
+	width, so the chat's preview is the printed page scaled down, not a
+	different layout. Too narrow for that to be readable, it reflows.
 -->
-<article class="sheet" aria-labelledby="resume-name">
-	<header class="masthead">
-		<div class="title">
-			<div>
+<div class="frame" class:standalone>
+	<div class="tools">
+		<button type="button" class="tool" onclick={copy}>
+			{#if copied}
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+					><path d="m5 13 4 4 10-10" /></svg
+				>
+			{:else}
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<rect x="9" y="9" width="11" height="11" rx="2" />
+					<path d="M5 15V5h10" />
+				</svg>
+			{/if}
+			<span aria-live="polite">{copied ? 'Copied' : 'Copy as text'}</span>
+		</button>
+		{#if standalone}
+			<button type="button" class="tool solid" onclick={() => print()}>
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+					><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg
+				>
+				Save as PDF
+			</button>
+		{:else}
+			<a class="tool solid" href="/resume" target="_blank" rel="noopener">
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+					><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg
+				>
+				A4 PDF<span class="sr-only"> (opens in a new tab)</span>
+			</a>
+		{/if}
+	</div>
+
+	{#snippet jobEntry(job: (typeof RESUME.experience)[number])}
+		<div class="job">
+			<p class="when"><span class="org">{job.org}</span><span class="period">{job.period}</span></p>
+			<p class="title">{job.title}</p>
+			{#if job.summary}<p class="note">{job.summary}</p>{/if}
+			{#each groups(job.points ?? []) as group, i (i)}
+				<div class="group">
+					{#if group.project}<p class="project">{group.project}</p>{/if}
+					<ul>
+						{#each group.points as point (point)}<li>{point}</li>{/each}
+					</ul>
+				</div>
+			{/each}
+		</div>
+	{/snippet}
+
+	<article class="page" aria-labelledby="resume-name">
+		<header class="masthead">
+			<div class="name">
 				<h3 id="resume-name">{RESUME.name}</h3>
 				<p class="headline">{RESUME.headline}</p>
 			</div>
-
-			<button type="button" class="copy" onclick={copy}>
-				{#if copied}
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path d="m5 13 4 4 10-10" />
-					</svg>
-				{:else}
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<rect x="9" y="9" width="11" height="11" rx="2" />
-						<path d="M5 15V5h10" />
-					</svg>
-				{/if}
-				<span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
-				<span class="sr-only"> resume as text</span>
-			</button>
-		</div>
-		<p class="contact">
-			<span>{RESUME.location}</span>
-			{#if RESUME.workRights}<span>{RESUME.workRights}</span>{/if}
-			<a href="mailto:{RESUME.email}">{RESUME.email}</a>
-			{#each RESUME.links as link (link.href)}
-				<a href={link.href} target="_blank" rel="noreferrer noopener"
-					>{link.label}<span class="sr-only"> (opens in a new tab)</span></a
-				>
-			{/each}
-		</p>
-	</header>
-
-	<p class="summary">{RESUME.summary}</p>
-
-	<section aria-labelledby="resume-experience">
-		<h4 id="resume-experience">Experience</h4>
-		{#each RESUME.experience as job (job.org + job.title)}
-			<div class="entry">
-				<!-- The period leads in the markup so it reads first to a screen
-				     reader working down the list, and sits in its own column on
-				     screen where the eye scans for it. -->
-				<p class="period">{job.period}</p>
-				<div class="detail">
-					<p class="role"><strong>{job.title}</strong> · {job.org}</p>
-					{#if job.summary}<p class="note">{job.summary}</p>{/if}
-					{#if job.points?.length}
-						<ul>
-							{#each job.points as point (point)}
-								{@const [project, text] = lead(point)}
-								<li>
-									{#if project}<strong class="project">{project}:</strong>{/if}
-									{text}
-								</li>
-							{/each}
-						</ul>
+			<address class="contact">
+				{#each contact as item (item.text)}
+					{#if item.href}
+						<a
+							href={item.href}
+							target={item.href.startsWith('mailto:') ? undefined : '_blank'}
+							rel="noreferrer noopener">{item.text}</a
+						>
+					{:else}
+						<span>{item.text}</span>
 					{/if}
-				</div>
+				{/each}
+			</address>
+		</header>
+
+		<section class="row" aria-labelledby="resume-profile">
+			<h4 id="resume-profile"><span>01</span>Profile</h4>
+			<p class="lede">{RESUME.summary}</p>
+		</section>
+
+		<section class="row" aria-labelledby="resume-experience">
+			<h4 id="resume-experience"><span>02</span>Experience</h4>
+			<div class="jobs">
+				{#each firstJobs as job (job.org + job.title)}{@render jobEntry(job)}{/each}
 			</div>
-		{/each}
-	</section>
+		</section>
 
-	<section aria-labelledby="resume-education">
-		<h4 id="resume-education">Education</h4>
-		{#each RESUME.education as course (course.title)}
-			<!-- The school takes the left column here, where the dates sit for
-			     jobs, and the degree reads on the right. -->
-			<div class="entry">
-				<p class="period">{course.org}</p>
-				<div class="detail">
-					<p class="role"><strong>{course.title}</strong></p>
-					{#if course.period}<p class="note">{course.period}</p>{/if}
-				</div>
-			</div>
-		{/each}
-	</section>
-
-	<section aria-labelledby="resume-skills">
-		<h4 id="resume-skills">Skills</h4>
-		<dl>
-			{#each RESUME.skills as group (group.label)}
-				<div class="skill">
-					<dt>{group.label}</dt>
-					<dd>{group.items}</dd>
-				</div>
-			{/each}
-		</dl>
-	</section>
-
-	{#if RESUME.pdf}
 		<footer>
-			<a class="download" href={RESUME.pdf} download>
-				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" />
-				</svg>
-				Download as PDF
-			</a>
+			<Signet class="mark" />
+			<span>dzakypt.com</span>
+			<span class="folio">1 / 2</span>
 		</footer>
-	{/if}
-</article>
+	</article>
+
+	<!-- The second sheet carries a slim running head, the way a printed
+	     document's continuation pages do. -->
+	<article class="page" aria-label="{RESUME.name}, resume continued">
+		<header class="running" aria-hidden="true">
+			<span>{RESUME.name}</span>
+			<span>{RESUME.headline}</span>
+		</header>
+
+		{#if laterJobs.length}
+			<section class="row" aria-labelledby="resume-experience-more">
+				<h4 id="resume-experience-more"><span>02</span>Experience, continued</h4>
+				<div class="jobs">
+					{#each laterJobs as job (job.org + job.title)}{@render jobEntry(job)}{/each}
+				</div>
+			</section>
+		{/if}
+
+		<section class="row" aria-labelledby="resume-skills">
+			<h4 id="resume-skills"><span>03</span>Skills</h4>
+			<dl class="skills">
+				{#each RESUME.skills as group (group.label)}
+					<div>
+						<dt>{group.label}</dt>
+						<dd>{group.items}</dd>
+					</div>
+				{/each}
+			</dl>
+		</section>
+
+		<section class="row" aria-labelledby="resume-education">
+			<h4 id="resume-education"><span>04</span>Education</h4>
+			<div>
+				{#each RESUME.education as course (course.title)}
+					<p class="org">{course.org}</p>
+					<p class="title">{course.title}</p>
+					{#if course.period}<p class="note">{course.period}</p>{/if}
+				{/each}
+			</div>
+		</section>
+
+		<footer>
+			<Signet class="mark" />
+			<span>Portfolio and case studies at dzakypt.com</span>
+			<span class="folio">2 / 2</span>
+		</footer>
+	</article>
+</div>
 
 <style>
-	/* Paper proportions rather than card proportions: a wide margin, a single
-	   column, and enough air between sections that the eye can jump between
-	   them without reading. */
-	.sheet {
+	/* ---- The frame: the toolbar and the paper on the chat's surface ---- */
+
+	.frame {
+		container: sheet / inline-size;
 		margin-top: 0.875rem;
-		padding: 1.5rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--bg);
-		box-shadow: var(--shadow);
-		font-size: 0.9375rem;
-		line-height: 1.55;
 	}
 
-	.masthead {
-		padding-bottom: 1rem;
-		border-bottom: 1px solid var(--border);
-	}
-
-	/* Name on the left, the copy action on the right, top-aligned so the
-	   button stays level with the name when the headline wraps. */
-	.title {
+	.tools {
 		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 1rem;
+		justify-content: flex-end;
+		gap: 0.375rem;
+		margin-bottom: 0.5rem;
 	}
 
-	/* Quiet, like the reply actions under a message: it is a utility, not the
-	   point of the sheet. The negative margin pulls the 44px hit area up and
-	   right into the padding so the label sits on the name's cap height. */
-	.copy {
+	.tool {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
-		flex: none;
 		min-height: var(--tap);
-		margin: -0.5rem -0.75rem 0 0;
-		padding: 0 0.75rem;
-		background: none;
-		border: 0;
-		border-radius: var(--radius);
-		color: var(--text-muted);
+		padding: 0 0.875rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--bg);
+		color: var(--text);
 		font: inherit;
 		font-size: 0.875rem;
+		text-decoration: none;
 		cursor: pointer;
-		transition:
-			background-color 120ms ease,
-			color 120ms ease;
+		transition: background-color 120ms ease;
 	}
 
-	.copy:hover {
+	.tool:hover {
 		background: var(--surface);
-		color: var(--text);
 	}
 
-	.copy svg {
-		width: 1.125rem;
-		height: 1.125rem;
+	.tool.solid {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: var(--accent-text);
+	}
+
+	.tool.solid:hover {
+		background: var(--accent-hover);
+	}
+
+	.tool svg {
+		width: 1.0625rem;
+		height: 1.0625rem;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1.8;
@@ -229,188 +289,328 @@
 		stroke-linejoin: round;
 	}
 
-	h3 {
-		margin: 0;
-		font-family: var(--font-display);
-		font-size: 1.625rem;
-		font-weight: 400;
-		line-height: 1.15;
-	}
+	/* ---- The paper: A4, 210 x 297, everything in em off one base ---- */
 
-	.headline {
-		margin: 0.125rem 0 0;
-		color: var(--text-muted);
-	}
-
-	/* Wraps to as many lines as it needs on a narrow screen; the separators are
-	   drawn between items rather than typed into the copy, so nothing is left
-	   dangling at the end of a line. */
-	.contact {
+	.page {
+		--ink: #16181d;
+		--muted: #5c6270;
+		--hair: #dcdde2;
+		/* 8.5pt on a 210mm sheet: 3mm, as a share of the sheet's width. */
+		font-size: calc(100cqw * 3 / 210);
+		min-height: calc(100cqw * 297 / 210);
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.75rem;
-		margin: 0.625rem 0 0;
-		font-size: 0.875rem;
-		color: var(--text-muted);
+		flex-direction: column;
+		padding: 6.5em 7em 4em;
+		background: #ffffff;
+		color: var(--ink);
+		border-radius: 3px;
+		box-shadow:
+			0 1px 2px rgb(0 0 0 / 0.06),
+			0 12px 32px rgb(0 0 0 / 0.1);
+		line-height: 1.45;
+		color-scheme: light;
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
 	}
 
-	/* The separator hangs off the end of the item before it, not the start of
-	   the one after — on a narrow screen the line wraps between them, and a
-	   leading dot on the new line looks like a bullet nobody asked for. */
-	.contact > *:not(:last-child)::after {
-		content: '·';
-		margin-left: 0.75rem;
+	.page p,
+	.page ul,
+	.page dl,
+	.page dd {
+		margin: 0;
 	}
 
-	.contact a {
+	.page a {
 		color: inherit;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-
-	.summary {
-		margin: 1.25rem 0 0;
-		text-wrap: pretty;
-	}
-
-	section {
-		margin-top: 1.75rem;
-	}
-
-	/* The section rule is what makes it read as a document. Small caps and a
-	   hairline, not a heading competing with the name above. */
-	h4 {
-		margin: 0 0 0.875rem;
-		padding-bottom: 0.375rem;
-		border-bottom: 1px solid var(--border);
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--text-muted);
-	}
-
-	/* Dates in their own column, because that is the column people scan. The
-	   first is fixed so every period lines up, however long the role beside it
-	   runs. */
-	.entry {
-		display: grid;
-		grid-template-columns: 9rem 1fr;
-		gap: 0.25rem 1.5rem;
-	}
-
-	.entry + .entry {
-		margin-top: 1.25rem;
-	}
-
-	.period {
-		margin: 0;
-		font-size: 0.8125rem;
-		color: var(--text-muted);
-		font-variant-numeric: tabular-nums;
-	}
-
-	.role {
-		margin: 0;
-	}
-
-	.note {
-		margin: 0.125rem 0 0;
-		color: var(--text-muted);
-	}
-
-	ul {
-		margin: 0.5rem 0 0;
-		padding-left: 1.1rem;
-	}
-
-	li {
-		margin-top: 0.25rem;
-	}
-
-	.project {
-		font-weight: 600;
-	}
-
-	dl {
-		margin: 0;
-	}
-
-	.skill {
-		display: grid;
-		grid-template-columns: 9rem 1fr;
-		gap: 0.25rem 1.5rem;
-	}
-
-	.skill + .skill {
-		margin-top: 0.625rem;
-	}
-
-	dt {
-		font-weight: 600;
-	}
-
-	dd {
-		margin: 0;
-		color: var(--text-muted);
-	}
-
-	footer {
-		margin-top: 1.75rem;
-		padding-top: 1rem;
-		border-top: 1px solid var(--border);
-	}
-
-	.download {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-height: var(--tap);
-		padding: 0 1rem;
-		border-radius: var(--radius);
-		background: var(--accent);
-		color: var(--accent-text);
-		font-size: 0.9375rem;
 		text-decoration: none;
 	}
 
-	.download:hover {
-		background: var(--accent-hover);
+	.masthead {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 3em;
+		padding-bottom: 2.2em;
+		border-bottom: 1px solid var(--ink);
 	}
 
-	.download svg {
-		width: 1.125rem;
-		height: 1.125rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.7;
-		stroke-linecap: round;
-		stroke-linejoin: round;
+	h3 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 5.2em;
+		font-weight: 400;
+		line-height: 0.95;
+		letter-spacing: -0.015em;
 	}
 
-	/* Below this the dates column costs more than it earns — the role wraps to
-	   three lines to buy an aligned edge nobody is scanning. Stack instead. */
-	@media (max-width: 38rem) {
-		.sheet {
-			padding: 1rem;
+	.headline {
+		margin-top: 0.55em !important;
+		font-size: 1.45em;
+		color: var(--muted);
+	}
+
+	/* One detail a line, set right and quiet, so the name carries the top. */
+	.contact {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 0.15em;
+		max-width: 22em;
+		font-style: normal;
+		font-size: 0.95em;
+		text-align: right;
+		color: var(--muted);
+	}
+
+	dt,
+	h4 {
+		font-size: 0.78em;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	/* Every section on the same grid: label in the rail, content beside it. */
+	.row {
+		display: grid;
+		grid-template-columns: 11em 1fr;
+		gap: 0 2em;
+		padding-top: 3.4em;
+	}
+
+	h4 {
+		margin: 0.25em 0 0;
+	}
+
+	h4 span {
+		display: block;
+		margin-bottom: 0.3em;
+		font-family: var(--font-display);
+		font-size: 1.9em;
+		font-weight: 400;
+		letter-spacing: 0;
+		line-height: 1;
+		color: var(--ink);
+	}
+
+	.lede {
+		font-family: var(--font-display);
+		font-size: 1.32em;
+		line-height: 1.38;
+		text-wrap: pretty;
+	}
+
+	.jobs {
+		display: grid;
+		gap: 2.6em;
+	}
+
+	/* The company and its dates share a line, so the bullets get the full
+	   width of the column. */
+	.job {
+		padding-top: 0.2em;
+	}
+
+	.when {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1em;
+	}
+
+	.period {
+		flex: none;
+		font-size: 0.9em;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.org {
+		font-family: var(--font-display);
+		font-size: 1.5em;
+		line-height: 1.2;
+	}
+
+	.title {
+		margin-top: 0.1em !important;
+		font-weight: 600;
+	}
+
+	.note {
+		margin-top: 0.15em !important;
+		color: var(--muted);
+	}
+
+	.group {
+		margin-top: 1.1em;
+	}
+
+	.project {
+		font-size: 0.78em;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		margin-bottom: 0.2em !important;
+	}
+
+	ul {
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		position: relative;
+		padding-left: 1.1em;
+		text-wrap: pretty;
+	}
+
+	li + li {
+		margin-top: 0.45em;
+	}
+
+	li::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0.68em;
+		width: 0.55em;
+		height: 1px;
+		background: var(--ink);
+	}
+
+	.skills {
+		display: grid;
+		gap: 0.8em;
+	}
+
+	.skills div {
+		display: grid;
+		grid-template-columns: 4.5em 1fr;
+		gap: 1.2em;
+	}
+
+	.skills dt {
+		padding-top: 0.2em;
+		font-size: 0.78em;
+		color: var(--ink);
+	}
+
+	footer {
+		display: flex;
+		align-items: center;
+		gap: 0.7em;
+		margin-top: auto;
+		padding-top: 2em;
+		font-size: 0.85em;
+		color: var(--muted);
+	}
+
+	.folio {
+		margin-left: auto;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.running {
+		display: flex;
+		justify-content: space-between;
+		padding-bottom: 1.2em;
+		border-bottom: 1px solid var(--ink);
+		font-size: 0.85em;
+		color: var(--muted);
+	}
+
+	.running span:first-child {
+		font-family: var(--font-display);
+		font-size: 1.35em;
+		color: var(--ink);
+	}
+
+	/* Two sheets, with a gap of desk between them. */
+	.page + .page {
+		margin-top: 1rem;
+	}
+
+	footer :global(.mark) {
+		width: 1.3em;
+		height: 1.3em;
+		color: var(--ink);
+	}
+
+	/* ---- Too narrow to read as a scaled page: reflow at a real size ---- */
+
+	@container sheet (max-width: 36rem) {
+		.page {
+			font-size: 0.8125rem;
+			min-height: 0;
+			padding: 1.5rem 1.25rem;
 		}
 
-		.entry,
-		.skill {
+		h3 {
+			font-size: 2.75em;
+		}
+
+		.row,
+		.skills div {
 			grid-template-columns: 1fr;
-			gap: 0;
 		}
 
-		.entry .period {
-			order: 2;
+		.masthead {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 1em;
 		}
 
-		.entry .detail {
-			order: 1;
+		.contact {
+			align-items: flex-start;
+			text-align: left;
 		}
 
-		.skill dt {
-			margin-bottom: 0.125rem;
+		.when {
+			flex-wrap: wrap;
+		}
+
+		.skills div {
+			gap: 0.1em;
+		}
+
+		h4 {
+			margin-bottom: 0.75em;
+		}
+
+		h4 span {
+			display: inline;
+			margin-right: 0.4em;
+			font-size: 1.3em;
+		}
+	}
+
+	/* ---- On its own page: true A4 on a grey desk, and print as is ---- */
+
+	.standalone {
+		width: min(210mm, 100% - 2rem);
+		margin: 0 auto;
+		padding: 1.5rem 0 3rem;
+	}
+
+	@media print {
+		.standalone {
+			width: 210mm;
+			padding: 0;
+		}
+
+		.tools {
+			display: none;
+		}
+
+		.page {
+			border-radius: 0;
+			box-shadow: none;
+			break-after: page;
+		}
+
+		.page + .page {
+			margin-top: 0;
 		}
 	}
 </style>
