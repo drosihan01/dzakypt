@@ -7,10 +7,11 @@
 		   mid-task stops the work while someone types, and the stops show red.
 		2. Answers buried: 120+ documents stack up, a search lens wanders through
 		   them and misses the one that holds the answer.
-		3. Seen, not said: "the fuzzy ball thing" and "where is it?" are hard to
-		   answer in words; the words give way to products and a map.
+		3. Hard to say: "the fuzzy ball thing" could be any of five round things,
+		   and "where is it?" sends someone wandering the aisles into dead ends.
+		   It shows the confusion only; the answer to it is in the build.
 
-		The shift, the questions and the map are illustrative and say so. One
+		The shift, the questions, the products and the map are illustrative and say so. One
 		clock drives everything (as in MorningFigure), so the chips jump between
 		acts, it pauses off screen, and with reduced motion it holds each act's
 		finished state.
@@ -30,10 +31,10 @@
 				'Half a century of know-how sat in 120+ documents nobody could search. Staff asked around, or guessed.'
 		},
 		{
-			label: 'Seen, not said',
+			label: 'Hard to say',
 			dur: 9,
 			caption:
-				'Some answers are easier to see than to say: a product nobody knows the name of, or where it is.'
+				'Customers describe things, not names, and directions get lost in a big store. Words alone leave everyone guessing.'
 		}
 	];
 	const START = ACTS.map((_, i) => ACTS.slice(0, i).reduce((s, a) => s + a.dur, 0));
@@ -152,9 +153,9 @@
 		{ text: 'Tell them the wrong thing', at: 5.1, red: true }
 	];
 
-	/* ---- Act 3: from words to things ---- */
+	/* ---- Act 3: words that leave everyone guessing ---- */
 
-	/** A fuzzy ball: a circle with a ring of short strands. */
+	/** A fuzzy ball: a small core with a ring of short strands. */
 	const fuzz = (cx: number, cy: number) =>
 		Array.from({ length: 44 }, (_, i) => {
 			const a = ((i + (i % 2) * 0.4) / 44) * Math.PI * 2;
@@ -162,36 +163,78 @@
 			const r1 = 15 + ((i * 7) % 5);
 			return `M${cx + r0 * Math.cos(a)} ${cy + r0 * Math.sin(a)} L${cx + r1 * Math.cos(a)} ${cy + r1 * Math.sin(a)}`;
 		}).join(' ');
-	const cards = [0, 1, 2].map((i) => ({ x: 300 + i * 104, y: 40 }));
+	/** A spiky ball: a twelve-point star. */
+	const spikes = (cx: number, cy: number) =>
+		'M' +
+		Array.from({ length: 24 }, (_, i) => {
+			const a = (i / 24) * Math.PI * 2;
+			const r = i % 2 ? 9 : 16;
+			return `${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)}`;
+		}).join(' L') +
+		' Z';
+	/** Five round things that could all be "the fuzzy ball thing". */
+	const CANDIDATES = ['fuzzy', 'seam', 'spiky', 'pompom', 'bauble'].map((kind, i) => ({
+		kind,
+		x: 332 + i * 64,
+		y: 100
+	}));
+	/** The order the guess flicks through them, never settling. */
+	const GUESSES = [2, 0, 4, 1, 3, 0, 2];
+	const guessing = $derived(act === 2 && local > 1.9 && local < 4);
+	const guess = $derived(GUESSES[Math.floor((local - 1.9) * 3.3) % GUESSES.length]);
+
 	const AISLES = [0, 1, 2, 3, 4].map((i) => 324 + i * 54);
-	const ROUTE = 'M316 288 H474 V224';
-	const ROUTE_LENGTH = 158 + 64;
+	/** A walk with no destination: up a dead end, back, round, and stuck. */
+	const WANDER = [
+		[316, 288],
+		[366, 288],
+		[366, 200],
+		[366, 288],
+		[420, 288],
+		[420, 184],
+		[528, 184],
+		[528, 284],
+		[474, 284],
+		[474, 232]
+	];
+	const LOST_AT = [2, 6, 9];
+	const wanderLegs = WANDER.slice(1).map(([x, y], i) =>
+		Math.hypot(x - WANDER[i][0], y - WANDER[i][1])
+	);
+	const wanderLength = wanderLegs.reduce((s, l) => s + l, 0);
+	const wanderPath = 'M' + WANDER.map(([x, y]) => `${x} ${y}`).join(' L');
+	const wander = $derived(act === 2 ? clamp((local - 5.2) / 3.4) : 1);
+	const wanderer = $derived.by(() => {
+		let d = wander * wanderLength;
+		for (let i = 0; i < wanderLegs.length; i++) {
+			if (d <= wanderLegs[i]) {
+				const f = d / wanderLegs[i];
+				const [x0, y0] = WANDER[i];
+				const [x1, y1] = WANDER[i + 1];
+				return { x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f, leg: i };
+			}
+			d -= wanderLegs[i];
+		}
+		const [x, y] = WANDER[WANDER.length - 1];
+		return { x, y, leg: wanderLegs.length };
+	});
+
 	const asks = [
 		{ text: 'The fuzzy ball thing?', y: 52, at: 0.2 },
 		{ text: 'Where is it?', y: 190, at: 4.2 }
 	];
 	const mutters = [
 		{ text: '“Round… fluffy… toys, maybe?”', y: 120, at: 0.7 },
-		{ text: '“Past the… then left at…”', y: 258, at: 4.7 }
+		{ text: '“Past the… then left at…”', y: 258, at: 4.6 }
 	];
-	/** Each mutter fades in, gets struck through, and fades back. */
-	const mutter = (at: number) =>
-		act === 2
-			? {
-					o: span(at, at + 0.5) * (1 - 0.75 * span(at + 1.5, at + 1.9)),
-					strike: span(at + 1, at + 1.4)
-				}
-			: { o: 0.25, strike: 1 };
 	const pop = (a: number) => (act === 2 ? span(a, a + 0.5) : 1);
-	const mapIn = $derived(pop(6));
-	const route = $derived(act === 2 ? span(6.6, 7.8) : 1);
-	const pin = $derived(pop(7.8));
+	const mapIn = $derived(pop(4.8));
 </script>
 
 <figure
 	class="floor"
 	bind:this={root}
-	aria-label="The shop floor in three acts. One: questions arrive mid-task, and each one stops the work while someone types. Two: the answers sit somewhere in 120-plus documents nobody could search, so staff ask around or guess. Three: some answers are hard to say, like the fuzzy ball thing or where it is, and are easier to show as products and a map."
+	aria-label="The shop floor in three acts. One: questions arrive mid-task, and each one stops the work while someone types. Two: the answers sit somewhere in 120-plus documents nobody could search, so staff ask around or guess. Three: some answers are hard to put into words. The fuzzy ball thing could be any of five products, and directions to it lead into dead ends."
 >
 	<div class="acts" role="group" aria-label="Acts">
 		{#each ACTS as a, i (a.label)}
@@ -312,25 +355,46 @@
 				</g>
 			{/each}
 			{#each mutters as m (m.text)}
-				{@const s = mutter(m.at)}
-				<g class="mutter" style="opacity: {s.o}">
-					<text x="44" y={m.y}>{m.text}</text>
-					<line x1="42" y1={m.y - 5} x2={42 + (textWidth(m.text) - 8) * s.strike} y2={m.y - 5} />
-				</g>
+				<text class="mutter" x="44" y={m.y} style="opacity: {pop(m.at)}">{m.text}</text>
 			{/each}
 
-			{#each cards as c, i (i)}
-				{@const s = pop(2.3 + i * 0.25)}
+			<text class="tiny" x="300" y="56">Which one?</text>
+			{#each CANDIDATES as c, i (c.kind)}
+				{@const s = pop(1.1 + i * 0.15)}
+				{@const tilt = guessing ? Math.sin(local * 7 + i * 1.7) * 7 : 0}
+				{@const q = pop(2.1 + i * 0.4)}
 				<g
-					class="product"
-					style="opacity: {s}; transform-origin: {c.x + 46}px {c.y + 52}px; transform: scale({0.8 +
-						0.2 * s})"
+					class="thing"
+					style="opacity: {s}; transform-origin: {c.x}px {c.y}px; transform: scale({0.7 +
+						0.3 * s}) rotate({tilt}deg)"
 				>
-					<rect x={c.x} y={c.y} width="92" height="104" rx="10" />
-					<circle class="ball" cx={c.x + 46} cy={c.y + 40} r="12" />
-					<path class="strands" d={fuzz(c.x + 46, c.y + 40)} />
-					<rect class="line" x={c.x + 14} y={c.y + 72} width="64" height="6" rx="3" />
-					<rect class="line soft" x={c.x + 14} y={c.y + 86} width="40" height="6" rx="3" />
+					{#if c.kind === 'fuzzy'}
+						<circle class="solid" cx={c.x} cy={c.y} r="9" />
+						<path class="strands" d={fuzz(c.x, c.y)} />
+					{:else if c.kind === 'seam'}
+						<circle cx={c.x} cy={c.y} r="15" />
+						<path
+							d="M{c.x - 11} {c.y - 10} C {c.x - 3} {c.y - 4}, {c.x - 3} {c.y + 4}, {c.x -
+								11} {c.y + 10} M{c.x + 11} {c.y - 10} C {c.x + 3} {c.y - 4}, {c.x + 3} {c.y +
+								4}, {c.x + 11} {c.y + 10}"
+						/>
+					{:else if c.kind === 'spiky'}
+						<path d={spikes(c.x, c.y)} />
+					{:else if c.kind === 'pompom'}
+						{#each [[0, -7], [-7, 2], [7, 2], [0, 9], [0, 1]] as [dx, dy], j (j)}
+							<circle cx={c.x + dx} cy={c.y + dy} r="7" />
+						{/each}
+					{:else}
+						<circle cx={c.x} cy={c.y + 2} r="14" />
+						<rect class="solid" x={c.x - 4} y={c.y - 17} width="8" height="5" rx="1" />
+					{/if}
+				</g>
+				{#if guessing && guess === i}
+					<circle class="guess" cx={c.x} cy={c.y} r="25" />
+				{/if}
+				<g class="huh" style="opacity: {q}; transform: translate({c.x + 15}px, {c.y - 22}px)">
+					<circle r="9" />
+					<text y="4.5" text-anchor="middle">?</text>
 				</g>
 			{/each}
 
@@ -341,17 +405,21 @@
 				{/each}
 				<path
 					class="route"
-					d={ROUTE}
-					style="stroke-dasharray: {ROUTE_LENGTH}; stroke-dashoffset: {ROUTE_LENGTH * (1 - route)}"
+					d={wanderPath}
+					style="stroke-dasharray: {wanderLength}; stroke-dashoffset: {wanderLength * (1 - wander)}"
 				/>
-				<circle class="you" cx="316" cy="288" r="5" />
-				<g
-					class="pin"
-					style="opacity: {pin}; transform: translate(474px, {222 - (1 - pin) * 14}px)"
-				>
-					<path d="M0 0 C -3 -6, -8 -10, -8 -16 a8 8 0 0 1 16 0 C 8 -10, 3 -6, 0 0 Z" />
-					<circle cy="-16" r="3" />
-				</g>
+				{#each LOST_AT as p (p)}
+					<g
+						class="huh"
+						style="opacity: {wanderer.leg >= p || wander >= 1
+							? 1
+							: 0}; transform: translate({WANDER[p][0] + 12}px, {WANDER[p][1] - 12}px)"
+					>
+						<circle r="9" />
+						<text y="4.5" text-anchor="middle">?</text>
+					</g>
+				{/each}
+				<circle class="you" cx={wanderer.x} cy={wanderer.y} r="6" />
 			</g>
 			<text class="tiny" x="600" y="326" text-anchor="end">Illustrative</text>
 		</g>
@@ -567,39 +635,48 @@
 	}
 
 	/* Act 3 */
-	.mutter text {
+	.mutter {
 		font-size: 14px;
 		font-style: italic;
 		fill: var(--text-muted);
 	}
 
-	.mutter line {
-		stroke: var(--danger);
-		stroke-width: 1.5;
-		stroke-linecap: round;
-	}
-
-	.product > rect:first-child {
-		fill: var(--surface);
-		stroke: var(--border-strong);
-	}
-
-	.ball {
-		fill: var(--text);
-	}
-
-	.strands {
+	.thing circle,
+	.thing path {
+		fill: none;
 		stroke: var(--text);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+
+	.thing .solid {
+		fill: var(--text);
+		stroke: none;
+	}
+
+	.thing .strands {
 		stroke-width: 1.1;
 		stroke-linecap: round;
 	}
 
-	.line {
-		fill: var(--border-strong);
+	.guess {
+		fill: none;
+		stroke: var(--text-muted);
+		stroke-width: 1.5;
+		stroke-dasharray: 3 4;
 	}
 
-	.line.soft {
-		opacity: 0.6;
+	/* A red question mark wherever the words leave them guessing. */
+	.huh circle {
+		fill: var(--danger);
+		stroke: var(--bg);
+		stroke-width: 2;
+	}
+
+	.huh text {
+		font-size: 13px;
+		font-weight: 600;
+		fill: #fff;
 	}
 
 	.room {
@@ -614,8 +691,8 @@
 
 	.route {
 		fill: none;
-		stroke: var(--text);
-		stroke-width: 2;
+		stroke: var(--text-muted);
+		stroke-width: 1.5;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
@@ -624,14 +701,6 @@
 		fill: var(--text);
 		stroke: var(--surface);
 		stroke-width: 2;
-	}
-
-	.pin path {
-		fill: var(--danger);
-	}
-
-	.pin circle {
-		fill: #fff;
 	}
 
 	figcaption {
