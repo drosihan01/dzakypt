@@ -187,15 +187,15 @@
 				>{study.labels?.findings ?? 'What I found'}</svelte:element
 			>
 			{#if study.research}<div class="prose research"><Markdown text={study.research} /></div>{/if}
-			{#if study.researchFigure === 'manager-morning'}<MorningFigure />
-			{:else if study.researchFigure === 'shop-floor'}<FloorFigure />
-			{:else if study.researchShot}{@render picture(study.researchShot)}{/if}
+			{#if study.researchShot}{@render picture(study.researchShot)}{/if}
 			{#each study.findings as finding, i (finding.title)}
 				<div class="decision">
 					<svelte:element this={`h${sublevel}`} class="decision-title"
 						><span class="nth" aria-hidden="true">{nth(i)}</span>{finding.title}</svelte:element
 					>
 					<div class="prose"><Markdown text={finding.body} /></div>
+					{#if study.researchFigure === 'manager-morning'}<MorningFigure act={i} />
+					{:else if study.researchFigure === 'shop-floor'}<FloorFigure act={i} />{/if}
 				</div>
 			{/each}
 		</section>

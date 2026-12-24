@@ -345,7 +345,7 @@ export interface CaseStudy {
 	/** A picture of the research, such as a diagram, between the method
 	    and the findings. */
 	researchShot?: Image;
-	/** An animated figure in place of the picture, by name. */
+	/** Animated figures by name, one under each finding, in place of the picture. */
 	researchFigure?: 'manager-morning' | 'shop-floor';
 	/** What research turned up, numbered so the work after it can answer
 	    each one in turn. Markdown bodies. Left out, so is the section. */
@@ -634,7 +634,7 @@ Three things stood out, and each one shaped a part of the build.`,
 			},
 			{
 				title: 'Some answers have to be seen',
-				body: `Customers describe things, not names: "the fuzzy ball thing". And in a big store, "it's over there" helps nobody.`
+				body: `Customers describe things, not names: "Do you have a fuzzy ball?" The most staff get back over the store radio is "It's in toys".`
 			}
 		],
 		owned: [],
