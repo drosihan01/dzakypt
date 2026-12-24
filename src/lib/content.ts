@@ -1059,6 +1059,8 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		// Victor (backend engineer) built. Still a draft until
 		// there are screens of the wall builder and the task cards.
 		slug: 'evm-studio',
+		// Off the site for now, at his call. Drop `hidden` to bring it back.
+		hidden: true,
 		headline: 'made store displays sell 39% faster than planned',
 		brand: {
 			label: 'Large retail corporation',
