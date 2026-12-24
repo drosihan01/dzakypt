@@ -143,11 +143,12 @@ export const RESUME: Resume = {
 		{ label: 'dzakypt.com', href: 'https://dzakypt.com' },
 		{ label: 'linkedin.com/in/dzakyarosihan', href: 'https://www.linkedin.com/in/dzakyarosihan' }
 	],
-	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from field research to shipped product and proven value, across AI, enterprise, consumer and connected hardware. At a large retail corporation, started and built Manager Assistant, an AI operating layer for store managers valued at ~$4M a year, and led design of Team Assistant, a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
+	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from field research to shipped product and proven value, across AI, enterprise, consumer and connected hardware. At Kmart Group, started and built Manager Assistant, an AI operating layer for store managers valued at ~$4M a year, and led design of Team Assistant, a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
 	experience: [
 		{
 			title: 'Senior Product Designer',
-			org: 'Large retail corporation',
+			// The resume names the employer; the case studies and chat don't.
+			org: 'Kmart Group (Kmart and Target)',
 			period: 'Mar 2025 – Present',
 			// One run of bullets per project, each led by the project's name as
 			// the portfolio uses it ("Name: …"); the resume sets the name in
