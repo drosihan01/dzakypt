@@ -294,7 +294,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="DzakyPT: “Dzaky is a senior product designer”, above a chat box asking about the Kmart voice assistant."
+		content="DzakyPT: “Dzaky is a senior product designer”, above a chat box asking about the voice assistant."
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>

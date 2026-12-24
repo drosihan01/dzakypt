@@ -77,7 +77,7 @@ export const PROMPT_BATCHES: string[][] = [
 		'How can I contact him?'
 	],
 	[
-		'Tell me about the Kmart work',
+		'Tell me about the retail AI work',
 		'Can he work in the US?',
 		"What's in his toolkit?",
 		'Is he available right now?'
@@ -143,11 +143,11 @@ export const RESUME: Resume = {
 		{ label: 'dzakypt.com', href: 'https://dzakypt.com' },
 		{ label: 'linkedin.com/in/dzakyarosihan', href: 'https://www.linkedin.com/in/dzakyarosihan' }
 	],
-	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from field research to shipped product and proven value, across AI, enterprise, consumer and connected hardware. At Kmart Group, started and built Manager Assistant, an AI operating layer for store managers valued at ~$4M a year, and led design of Team Assistant, a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
+	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from field research to shipped product and proven value, across AI, enterprise, consumer and connected hardware. At a large retail corporation, started and built Manager Assistant, an AI operating layer for store managers valued at ~$4M a year, and led design of Team Assistant, a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
 	experience: [
 		{
 			title: 'Senior Product Designer',
-			org: 'Kmart Group (Kmart and Target)',
+			org: 'Large retail corporation',
 			period: 'Mar 2025 – Present',
 			// One run of bullets per project, each led by the project's name as
 			// the portfolio uses it ("Name: …"); the resume sets the name in
@@ -424,7 +424,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 		// Centre, the drawer and the trigger cards.
 		slug: 'manager-assist',
 		headline: 'built AI worth ~$4M a year',
-		brand: { label: 'Kmart and Target', bg: '#A0102A', fg: '#FFFFFF', logos: ['target', 'kmart'] },
+		brand: { label: 'Large retail corporation', bg: '#A0102A', fg: '#FFFFFF', logos: ['target', 'kmart'] },
 		draft: true,
 		name: 'Manager Assistant',
 		keywords: [
@@ -450,9 +450,9 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 		// internal tool or team names. Facts and numbers as he gave them, plus
 		// his Cycle 17 keynote (overview layout, workflows, devices, origin).
 		summary:
-			'An AI assistant for Kmart and Target store managers: one screen instead of a dozen systems, showing what needs attention and drafting the fix. 98% of pilot answers were backed by real store data; now rolling out to every store.',
-		org: 'Kmart and Target',
-		client: 'Kmart Group (Kmart and Target)',
+			'An AI assistant for store managers at a large retail corporation: one screen instead of a dozen systems, showing what needs attention and drafting the fix. 98% of pilot answers were backed by real store data; now rolling out to every store.',
+		org: 'Large retail corporation',
+		client: 'A large retail corporation',
 		tagline: "A store manager's morning on one screen, with the next step worked out.",
 		role: 'Senior Product Designer',
 		scope: ['Started the project', 'Ethnography', 'Design and architecture', 'The build', 'Evals, orchestration and harness tuning', 'Observability and telemetry', 'Valuation trial'],
@@ -462,12 +462,12 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
 			{ value: '82%', label: 'Judgement calls that got a clear recommendation' },
 			{ value: '~$4M', label: 'Value a year, as calculated with the finance team' }
 		],
-		problem: `Kmart and Target run hundreds of discount stores across Australia. Each store manager owns all of it: staff, shifts, deliveries, shelves and sales.
+		problem: `A large retail corporation runs hundreds of discount stores across Australia. Each store manager owns all of it: staff, shifts, deliveries, shelves and sales.
 
 Their day began in the back office, piecing the picture together one system at a time.
 
 **The question:** could a manager walk in and know what needs attention, and what to do, without that hour at the desk? A rough ChatGPT prototype proved they wanted the help.`,
-		research: `No Kmart project starts without ethnography. If it touches refilling clothing racks, unpacking deliveries or packing online orders for pickup, you do that job yourself until you understand it.
+		research: `No project there starts without ethnography. If it touches refilling clothing racks, unpacking deliveries or packing online orders for pickup, you do that job yourself until you understand it.
 
 I shadowed managers, worked alongside them and did the jobs myself. I asked, listened and let them talk, then went back through hours of recordings and notes. I stayed embedded at every stage.
 
@@ -525,7 +525,7 @@ Managers build their own and share them with every store, so a better way of wor
 			}
 		],
 		testing: [
-			`At Kmart, a project without a valuation trial and a modelled value counts as a failure. Manager Assistant ran in **three stores with 12 managers**, and I tested it with them in person.
+			`There, a project without a valuation trial and a modelled value counts as a failure. Manager Assistant ran in **three stores with 12 managers**, and I tested it with them in person.
 
 **Performance.** 271 questions took 1,625 lookups, about six systems each: the stitching-together managers used to do by hand.`,
 			[
@@ -561,7 +561,7 @@ Managers build their own and share them with every store, so a better way of wor
 	{
 		slug: 'frontline-agents',
 		headline: 'gave 30,000 store staff an AI they can talk to',
-		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', logos: ['target', 'kmart'] },
+		brand: { label: 'Large retail corporation', bg: '#141414', fg: '#FFFFFF', logos: ['target', 'kmart'] },
 		draft: true,
 		name: 'Team Assistant',
 		keywords: [
@@ -588,7 +588,7 @@ Managers build their own and share them with every store, so a better way of wor
 		// is "Testing", not "Valuation trial".
 		summary:
 			'An AI assistant that store staff can simply talk to while they work, and get a quick answer showing where it came from. Live across 300+ stores and 30,000 team members.',
-		org: 'Kmart and Target',
+		org: 'Large retail corporation',
 		tagline: 'Store staff ask out loud, mid-task, and get an answer they can trust.',
 		role: 'Senior Product Designer, design lead',
 		scope: [
@@ -599,7 +599,7 @@ Managers build their own and share them with every store, so a better way of wor
 			'The front end'
 		],
 		team: ['A backend engineer', 'A PM'],
-		client: 'Kmart Group (Kmart and Target)',
+		client: 'A large retail corporation',
 		period: 'Jul – Dec 2025',
 		impact: [
 			{ value: '300+', label: 'Stores live' },
@@ -607,12 +607,12 @@ Managers build their own and share them with every store, so a better way of wor
 			{ value: '−35%', label: 'Time for new staff to get up to speed' },
 			{ value: '+25%', label: 'Task completion' }
 		],
-		problem: `Kmart and Target staff run the floor in hundreds of stores. A customer wants a refund, someone asks where the yellow sweaters are, a delivery needs unpacking safely. Staff were expected to just know the answer.
+		problem: `Store staff run the floor in hundreds of stores. A customer wants a refund, someone asks where the yellow sweaters are, a delivery needs unpacking safely. Staff were expected to just know the answer.
 
 When they didn't, things went wrong quietly for years, because nobody was measuring it.
 
 **The question:** could anyone on the floor get the right answer, out loud and mid-task, however long they'd worked there?`,
-		research: `No Kmart project starts without ethnography. I spent 50+ hours on the shop floor alongside staff: doing the jobs, asking and listening.
+		research: `No project there starts without ethnography. I spent 50+ hours on the shop floor alongside staff: doing the jobs, asking and listening.
 
 Three things stood out, and each one shaped a part of the build.`,
 		// Public posts from r/KmartAustralia, read 24 Dec 2026 and quoted as
@@ -620,8 +620,8 @@ Three things stood out, and each one shaped a part of the build.`,
 		// the research itself, and the caption says so.
 		researchShot: {
 			src: '/work/frontline-ethnography.svg',
-			alt: 'Quotes from Kmart staff on Reddit, under the three findings. Their hands are full: "I can never pick up the phones due to how many customers need my help." The answers are buried: "Unless we work in a specific area a lot, we have no idea where a specific item may be." A wrong answer costs: "They don\'t teach us what to do in certain situations."',
-			caption: 'The same three things, in staff\'s own words on r/KmartAustralia.'
+			alt: 'Quotes from retail staff on Reddit, under the three findings. Their hands are full: "I can never pick up the phones due to how many customers need my help." The answers are buried: "Unless we work in a specific area a lot, we have no idea where a specific item may be." A wrong answer costs: "They don\'t teach us what to do in certain situations."',
+			caption: 'The same three things, in staff\'s own words on Reddit.'
 		},
 		findings: [
 			{
@@ -1060,7 +1060,7 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		slug: 'evm-studio',
 		headline: 'made store displays sell 39% faster than planned',
 		brand: {
-			label: 'Kmart and Target',
+			label: 'Large retail corporation',
 			bg: '#F3EEE6',
 			fg: '#1A1A1A',
 			logos: ['target', 'kmart'],
@@ -1088,8 +1088,8 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 		// unchanged.
 		summary:
 			"Head office designs how every store's displays should look, but every store has different stock. EVM Studio rebuilds the plan each morning around what that store actually has. In the pilot, stand-in items drove 85% of the display's sales, and it sold 39% faster than the original plan was forecast to.",
-		org: 'Kmart and Target',
-		client: 'Kmart Group (Kmart and Target)',
+		org: 'Large retail corporation',
+		client: 'A large retail corporation',
 		tagline: "Head office's display plans, rebuilt every morning around what each store actually has.",
 		role: 'Senior Product Designer',
 		scope: ['Ethnography', 'Product and design', 'The build'],
@@ -1099,7 +1099,7 @@ Running it alone adds a second problem. Someone has to write the questions, judg
 			{ value: '+39%', label: 'Faster sales than the original plan' },
 			{ value: '~$4M', label: 'Savings a year, modelled across 368 stores' }
 		],
-		problem: `Walk into the clothing section of a Kmart or Target and the first things you see are the displays: the big feature walls and tables where clothes are styled together into outfits. These spots sell the most. Each season, head office designs how they should look and sends every store the plan as a 40+ page PDF, drawn as if every store had every item in every size.
+		problem: `Walk into the clothing section of a big discount store and the first things you see are the displays: the big feature walls and tables where clothes are styled together into outfits. These spots sell the most. Each season, head office designs how they should look and sends every store the plan as a 40+ page PDF, drawn as if every store had every item in every size.
 
 They don't. At the pilot store, only **18 of 32** planned womenswear styles had enough sizes to put out as designed. So staff hunted the stockroom with handheld scanners, guessed at substitutes, or waited for the mid-week delivery, leaving the best spots in the store half-empty through the busiest days of a new range.
 
@@ -1345,7 +1345,7 @@ Ask me about the work and I'll go deep.`;
 	},
 	{
 		id: 'projects',
-		followUps: ['Tell me about the Kmart work', 'Why should I hire him?'],
+		followUps: ['Tell me about the retail AI work', 'Why should I hire him?'],
 		keywords: [
 			'project',
 			'projects',
@@ -1464,7 +1464,7 @@ This site's mine too: SvelteKit on Cloudflare.`
 		// proudest of. To come with the behavioural prompts.
 		reply: `Short version: understand the problem properly, build the smallest real thing that tests it, then stick with engineering until it ships. The stages are standard. The habits are where it gets interesting:
 
-- **I go where the work happens.** The Kmart assistant started with 50+ hours on the shop floor, and most of what shipped came from there, not the brief.
+- **I go where the work happens.** Team Assistant started with 50+ hours on the shop floor, and most of what shipped came from there, not the brief.
 - **I prototype in code.** A content-heavy screen behaves nothing like a Figma frame once the data's real, and engineering gets the actual thing, not a description of it.
 - **I'd rather argue early than hand over cleanly.** A disagreement is cheapest before anything's built.`
 	},
@@ -1497,7 +1497,7 @@ This site's mine too: SvelteKit on Cloudflare.`
 
 - **End to end.** Strategy and research up front, interaction and UI through the middle, then working prototypes and close work with engineering until it's live. You're not hiring a hand-off.
 - **Prototypes in code.** Decisions get made on real data, and engineering gets the thing, not a description of it.
-- **Proven where it's hard.** An AI operating layer for Kmart and Target store managers, valued at about $4M a year. A voice AI assistant live in 300+ Kmart stores. Two years at Frog on Asahi, Maruti Suzuki, Star Casino and Western Power.
+- **Proven where it's hard.** An AI operating layer for a large retail corporation's store managers, valued at about $4M a year. A voice AI assistant live in 300+ stores. Two years at Frog on Asahi, Maruti Suzuki, Star Casino and Western Power.
 
 Ask about Manager Assistant, Team Assistant or Aquinox and I'll tell you what was actually hard about it.`
 	},
