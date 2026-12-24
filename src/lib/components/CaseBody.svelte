@@ -25,6 +25,7 @@
 
 <script lang="ts">
 	import Divider from './Divider.svelte';
+	import MorningFigure from './MorningFigure.svelte';
 	import Markdown from './Markdown.svelte';
 	import { BOOKING, type CaseStudy, type Image, type Stat } from '#lib/content.js';
 
@@ -185,7 +186,8 @@
 				>{study.labels?.findings ?? 'What I found'}</svelte:element
 			>
 			{#if study.research}<div class="prose research"><Markdown text={study.research} /></div>{/if}
-			{#if study.researchShot}{@render picture(study.researchShot)}{/if}
+			{#if study.researchFigure === 'manager-morning'}<MorningFigure />
+			{:else if study.researchShot}{@render picture(study.researchShot)}{/if}
 			{#each study.findings as finding, i (finding.title)}
 				<div class="decision">
 					<svelte:element this={`h${sublevel}`} class="decision-title"

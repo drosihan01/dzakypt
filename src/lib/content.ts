@@ -345,6 +345,8 @@ export interface CaseStudy {
 	/** A picture of the research, such as a diagram, between the method
 	    and the findings. */
 	researchShot?: Image;
+	/** An animated figure in place of the picture, by name. */
+	researchFigure?: 'manager-morning';
 	/** What research turned up, numbered so the work after it can answer
 	    each one in turn. Markdown bodies. Left out, so is the section. */
 	findings?: { title: string; body: string }[];
@@ -475,9 +477,8 @@ Their day began in the back office, piecing the picture together one system at a
 I shadowed managers, worked alongside them and did the jobs myself. I asked, listened and let them talk, then went back through hours of recordings and notes. I stayed embedded at every stage.
 
 Three things stood out, and each one shaped a part of the build.`,
-		researchShot: {
-			alt: "Diagram: a manager's morning, walking between the back office and about a dozen systems, and where the three findings come from."
-		},
+		// A manager's morning in three acts, one per finding (MorningFigure).
+		researchFigure: 'manager-morning',
 		findings: [
 			{
 				title: 'A dozen systems before the day starts',
