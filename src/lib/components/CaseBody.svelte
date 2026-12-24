@@ -156,7 +156,7 @@
 				<dd>{study.client}</dd>
 			</div>
 		{/if}
-		{#if study.period}
+		{#if study.period && !study.factsWithoutTimeline}
 			<div>
 				<dt>Timeline</dt>
 				<dd>{study.period}</dd>

@@ -334,6 +334,9 @@ export interface CaseStudy {
 	client?: string;
 	/** Optional while a study is a draft and the dates aren't confirmed. */
 	period?: string;
+	/** Leaves the period out of the Role / Team / Client facts; it still shows
+	    in the header and the index. */
+	factsWithoutTimeline?: boolean;
 	/** Headline results, shown as tiles under the summary. Two to four. Left
 	    out entirely when there are no measured numbers yet. */
 	impact?: { value: string; label: string }[];
@@ -609,6 +612,7 @@ Managers build their own and share them with every store, so a better way of wor
 		team: ['A backend engineer', 'A PM'],
 		client: 'A large retail corporation',
 		period: 'Jul – Dec 2025',
+		factsWithoutTimeline: true,
 		impact: [
 			{ value: '300+', label: 'Stores live' },
 			{ value: '$40M', label: 'Projected return on investment' },
