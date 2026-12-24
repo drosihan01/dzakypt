@@ -21,6 +21,36 @@
 			...(study.shots?.length ? [{ id: 'gallery', label: 'Gallery' }] : [])
 		];
 	}
+
+	/** Plays a recording only while it's on screen, and never for anyone who
+	    asked for less motion: they get its still frame and the controls. */
+	function playWhenSeen(video: HTMLVideoElement) {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			video.controls = true;
+			return;
+		}
+		let seen = false;
+		const play = () =>
+			video.play().catch((e) => {
+				// Autoplay refused: let them start it. Anything else (a hidden
+				// tab, say) is retried when the tab is back.
+				if (e.name === 'NotAllowedError') video.controls = true;
+			});
+		const io = new IntersectionObserver(([entry]) => {
+			seen = entry.isIntersecting;
+			if (seen) play();
+			else video.pause();
+		});
+		const back = () => document.visibilityState === 'visible' && seen && play();
+		io.observe(video);
+		document.addEventListener('visibilitychange', back);
+		return {
+			destroy: () => {
+				io.disconnect();
+				document.removeEventListener('visibilitychange', back);
+			}
+		};
+	}
 </script>
 
 <script lang="ts">
@@ -67,7 +97,18 @@
      goes there. -->
 {#snippet picture(image: Image, lead = false)}
 	<figure class:bleed={lead} class:lead class:tall={!!image.ratio}>
-		{#if image.src}
+		{#if image.video}
+			<video
+				src={image.video}
+				poster={image.src}
+				aria-label={image.alt}
+				muted
+				loop
+				playsinline
+				preload="none"
+				use:playWhenSeen
+			></video>
+		{:else if image.src}
 			<img src={image.src} alt={image.alt} loading="lazy" />
 		{:else}
 			<div
@@ -563,7 +604,8 @@
 		margin-block: 0 var(--block);
 	}
 
-	img {
+	img,
+	video {
 		display: block;
 		width: 100%;
 		height: auto;
@@ -607,7 +649,8 @@
 	}
 
 	/* A tall picture, such as a phone screen, keeps to a phone's width. */
-	figure.tall img {
+	figure.tall img,
+	figure.tall video {
 		width: min(100%, 22rem);
 		margin-inline: auto;
 	}

@@ -2,6 +2,9 @@
 	import { RESUME } from '#lib/content.js';
 	import Signet from './Signet.svelte';
 	import { resumeMarkdown } from '#lib/resume-md.js';
+	import { goto } from '$app/navigation';
+	import { chat } from '#lib/chat.svelte.js';
+	import { returnSpot } from '#lib/return-spot.js';
 
 	/** On its own page (/resume) at true A4, with a print button, rather
 	    than as a card in the chat. */
@@ -49,6 +52,23 @@
 		items: g.items.split(/,\s*/).map((i) => i[0].toUpperCase() + i.slice(1))
 	}));
 
+	let frame: HTMLDivElement | undefined = $state();
+
+	/* Opening full screen, the way a case study does: note where the chat
+	   was, so closing puts it back there. */
+	function remember(e: MouseEvent) {
+		if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		returnSpot.chat = chat.activeId;
+		returnSpot.top = frame?.closest('.scroll')?.scrollTop ?? 0;
+	}
+
+	/* Back to the chat it was opened from; from a shared link, home. */
+	function close(e: Event) {
+		e.preventDefault();
+		if (returnSpot.chat !== undefined) history.back();
+		else goto('/');
+	}
+
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -74,8 +94,23 @@
 	width, so the chat's preview is the printed page scaled down, not a
 	different layout. Too narrow for that to be readable, it reflows.
 -->
-<div class="frame" class:standalone>
+<div class="frame" class:standalone bind:this={frame}>
 	<div class="tools">
+		{#if standalone}
+			<a class="tool back" href="/" onclick={close}>
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+					><path d="M6 6l12 12M18 6 6 18" /></svg
+				>
+				Close
+			</a>
+		{:else}
+			<a class="tool" href="/resume" onclick={remember}>
+				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+					><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg
+				>
+				Full screen
+			</a>
+		{/if}
 		<button type="button" class="tool" onclick={copy}>
 			{#if copied}
 				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
@@ -243,6 +278,11 @@
 		text-decoration: none;
 		cursor: pointer;
 		transition: background-color 120ms ease;
+	}
+
+	/* Closing sits apart from the rest, on the left. */
+	.back {
+		margin-right: auto;
 	}
 
 	.tool:hover {

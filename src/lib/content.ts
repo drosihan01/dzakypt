@@ -296,6 +296,10 @@ export interface Image {
 	    Left out, the page shows an empty frame in its place, with the alt
 	    text saying what goes there: a placeholder until the picture exists. */
 	src?: string;
+	/** A short screen recording, such as `/work/frontline-talk.mp4`: plays
+	    muted, on a loop, while it's on screen. `src` is then its still frame,
+	    shown before it loads and to anyone who asked for less motion. */
+	video?: string;
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
 	/** A tall shape, as CSS aspect-ratio (`9 / 16` for a phone). Set, the
@@ -658,9 +662,11 @@ Three things stood out, and each one shaped a part of the build.`,
 
 Typing stays for loud areas, hearing differences or preference. Talking is the fast way, not the only way.`,
 				shot: {
-					src: '/work/frontline-01.svg',
-					alt: 'Store radio on channel one and the assistant on channel two, both feeding a single headset, with a typed-input fallback beside it.',
-					caption: 'The store radio and the assistant in one headset, and typing for anyone who would rather not speak.'
+					src: '/work/frontline-talk.webp',
+					video: '/work/frontline-talk.mp4',
+					ratio: '374 / 818',
+					alt: 'A team member says "blue spikey ball"; the assistant answers with where it is, the stock count and matching products. Then they type "Afterpay" and get the store policy.',
+					caption: 'Asked out loud, then typed. Demo data.'
 				}
 			},
 			{
