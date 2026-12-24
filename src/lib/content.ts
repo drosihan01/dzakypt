@@ -180,7 +180,7 @@ export const RESUME: Resume = {
 			points: [
 				"Led the end-to-end experience for Aquinox, an in-home drinks system and companion app for Asahi: a drink tailored to the person at the tap in 3.2 seconds and two taps, and people said they'd pay twice the expected price.",
 				"Owned FASTag tolling, parking, service booking and the dealer locator in the app for Maruti Suzuki, India's largest carmaker (1M+ downloads, 4.7★ from 68.9K reviews), plus NEXA's entire car configurator line.",
-				"Created Australia Post's Next Gen Design System, unifying the app, the website and acquired businesses like StarTrack. In use today.",
+				"Set the visual direction for Australia Post's Next Gen Design System: the foundations and early components unifying the app, the website and acquired businesses like StarTrack. In use today.",
 				'Designed consumer and utility platforms at scale: a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
 				// Stockland figures from stockland.com.au/retail: 20 shopping centres,
 				// 90.9M visits a year (moving annual total at 30 June 2026).
@@ -845,14 +845,15 @@ Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on
 	{
 		// From Dzaky: made at Frog; the goal was one system to unify every
 		// Australia Post experience, from the app and website to acquired
-		// businesses like StarTrack; it's in use now. Still to come: his exact
-		// part and the team, dates, adoption numbers and what can be shown.
+		// businesses like StarTrack; it's in use now. His part: the visual
+		// direction, the foundations and the early components. Still to come:
+		// the team, dates and adoption numbers.
 		// Figures: 9.3M app users, 11.9M MyPost customers and ~2 billion items
 		// (FY26 annual report); 1.005 billion digital visits and 299,471
 		// MyPost Business customers (auspost.com.au fast facts, FY26); StarTrack fully bought out in 2012 (ACCC review, Post &
 		// Parcel).
 		slug: 'australia-post',
-		headline: 'created the design system unifying Australia Post',
+		headline: "set the visual direction for Australia Post's design system",
 		brand: { label: 'Australia Post', bg: '#DC1928', fg: '#FFFFFF', logos: ['auspost'] },
 		draft: true,
 		name: 'Next Gen Design System',
@@ -866,7 +867,7 @@ Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on
 			'design system'
 		],
 		summary:
-			"Australia Post's Next Gen Design System, made at Frog: one system to unify every experience, from the app and website to acquired businesses like StarTrack. It's in use today.",
+			"Australia Post's Next Gen Design System, made at Frog. I set its visual direction: the foundations and early components that unify every experience, from the app and website to acquired businesses like StarTrack. It's in use today.",
 		org: 'Frog, for Australia Post',
 		client: 'Australia Post',
 		tagline: 'One design system for every Australia Post experience: the app, the website and StarTrack.',
@@ -877,7 +878,11 @@ Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on
 			{ value: '299K', label: 'Businesses on MyPost Business' }
 		],
 		role: 'Product designer',
-		scope: ['Created the Next Gen Design System'],
+		scope: [
+			'Set the visual direction: how every experience should look',
+			'Built the foundations: the brand in colour, type and spacing',
+			'Designed the early components'
+		],
 		problem: `Australia Post is the country's national postal service, owned by the government. It delivers about 2 billion items a year and owns StarTrack, a freight and parcel business it fully bought in 2012.
 
 Customers meet it through many experiences: the app, the website, StarTrack and more.
