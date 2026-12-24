@@ -728,8 +728,8 @@ The result that mattered most was who used it. The service desk, where customers
 		],
 		note: 'The engagement is commercially sensitive, so this is a high-level overview. Happy to walk through the detail directly.',
 		cover: {
-			src: '/work/frontline-floor.jpg',
-			alt: 'A team member on the shop floor holds a phone running the assistant. They asked "Where are yellow sweaters?" and it answered with the closest matching products, each with its keycode and where it sits in the store.',
+			src: '/work/frontline-hero.webp',
+			alt: 'A team member on the shop floor holds a phone running the assistant. They asked for a "blue spikey ball" and it answered with where it is, the stock count and the closest matching products.',
 			caption: 'Asked out loud on the floor, answered with where to find it.'
 		},
 		shots: [
