@@ -220,8 +220,10 @@ export const RESUME: Resume = {
 			label: 'Tools',
 			items: 'Figma, React, Next.js, JavaScript, HTML/CSS, SQL, Supabase, Git'
 		}
-	]
-	// pdf: '/dzaky-rosihan.pdf'
+	],
+	// Printed from /resume by `npm run resume:pdf`; run it again after any
+	// change to the resume, so the download matches the page.
+	pdf: '/dzaky-rosihan-resume.pdf'
 };
 
 /**
@@ -1451,8 +1453,9 @@ This site's mine too: SvelteKit on Cloudflare.`
 		],
 		artifact: { kind: 'resume' },
 		// Deliberately one line. The sheet below is the answer — restating the
-		// roles here would be the same resume twice, once badly.
-		reply: `Here's the whole thing. Hit Copy if you want it as text.`
+		// roles here would be the same resume twice, once badly. "#copy-resume"
+		// is caught by MessageItem and copies the resume as Markdown.
+		reply: `You can [download](/dzaky-rosihan-resume.pdf) my resume as well, and click [this](#copy-resume) to copy it as an .md.`
 	},
 	{
 		id: 'process',

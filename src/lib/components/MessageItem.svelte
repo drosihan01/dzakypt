@@ -5,6 +5,7 @@
 	import Markdown from './Markdown.svelte';
 	import SourceBadges from './SourceBadges.svelte';
 	import { returnSpot } from '#lib/return-spot.js';
+	import { resumeMarkdown } from '#lib/resume-md.js';
 	import type { Message } from '#lib/types.js';
 
 	let { message }: { message: Message } = $props();
@@ -34,6 +35,22 @@
 	/* A reply's link to a case study's own page works like the study's expand
 	   button: closing the page comes back to this spot in the chat. */
 	function remember(e: MouseEvent) {
+		/* "#copy-resume" in a reply copies the resume as Markdown, and says so
+		   on the link for a moment. */
+		const copyLink = (e.target as Element).closest?.(
+			'a[href="#copy-resume"]'
+		) as HTMLElement | null;
+		if (copyLink) {
+			e.preventDefault();
+			navigator.clipboard
+				.writeText(resumeMarkdown())
+				.then(() => {
+					copyLink.dataset.copied = '';
+					setTimeout(() => delete copyLink.dataset.copied, 2000);
+				})
+				.catch(() => {});
+			return;
+		}
 		const link = (e.target as Element).closest?.('a[href^="/work/"]');
 		if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		returnSpot.chat = chat.activeId;
@@ -117,6 +134,12 @@
 </article>
 
 <style>
+	/* The "copy it as an .md" link confirms in place. */
+	.prose :global(a[data-copied])::after {
+		content: ' (copied)';
+		color: var(--text-muted);
+	}
+
 	.turn {
 		display: flex;
 		flex-direction: column;

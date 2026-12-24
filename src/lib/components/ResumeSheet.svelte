@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { RESUME } from '#lib/content.js';
 	import Signet from './Signet.svelte';
+	import { resumeMarkdown } from '#lib/resume-md.js';
 
 	/** On its own page (/resume) at true A4, with a print button, rather
 	    than as a card in the chat. */
@@ -51,41 +52,9 @@
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
-	/* Plain text in the order the sheet reads, so it pastes cleanly into an
-	   email, an application form or a doc. Links go in as full URLs, since the
-	   labels lose their targets once they are text. */
-	function asText(): string {
-		const r = RESUME;
-		const lines: string[] = [
-			r.name,
-			r.headline,
-			[r.location, r.workRights, r.email, ...r.links.map((l) => l.href)]
-				.filter(Boolean)
-				.join(' · '),
-			'',
-			r.summary,
-			'',
-			'EXPERIENCE'
-		];
-		for (const job of r.experience) {
-			lines.push('', `${job.title} · ${job.org}`);
-			if (job.period) lines.push(job.period);
-			if (job.summary) lines.push(job.summary);
-			for (const point of job.points ?? []) lines.push(`- ${point}`);
-		}
-		lines.push('', 'EDUCATION');
-		for (const course of r.education) {
-			lines.push('', `${course.title} · ${course.org}`);
-			if (course.period) lines.push(course.period);
-		}
-		lines.push('', 'SKILLS');
-		for (const group of r.skills) lines.push(`${group.label}: ${group.items}`);
-		return lines.join('\n');
-	}
-
 	async function copy() {
 		try {
-			await navigator.clipboard.writeText(asText());
+			await navigator.clipboard.writeText(resumeMarkdown());
 			copied = true;
 			clearTimeout(timer);
 			timer = setTimeout(() => (copied = false), 2000);
@@ -118,21 +87,14 @@
 					<path d="M5 15V5h10" />
 				</svg>
 			{/if}
-			<span aria-live="polite">{copied ? 'Copied' : 'Copy as text'}</span>
+			<span aria-live="polite">{copied ? 'Copied' : 'Copy as Markdown'}</span>
 		</button>
-		{#if standalone}
-			<button type="button" class="tool solid" onclick={() => print()}>
+		{#if RESUME.pdf}
+			<a class="tool solid" href={RESUME.pdf} download="{RESUME.name} Resume.pdf">
 				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
 					><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg
 				>
-				Save as PDF
-			</button>
-		{:else}
-			<a class="tool solid" href="/resume" target="_blank" rel="noopener">
-				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-					><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg
-				>
-				A4 PDF<span class="sr-only"> (opens in a new tab)</span>
+				Download PDF
 			</a>
 		{/if}
 	</div>
@@ -356,12 +318,15 @@
 		padding-bottom: 3.2em;
 	}
 
+	/* Ovo for the names, the person's and the companies': a serif voice
+	   against the sans body and the mono labels. Ovo has one weight, 400. */
 	h3 {
 		margin: 0;
-		font-size: 2.2em;
-		font-weight: 600;
-		line-height: 1.1;
-		letter-spacing: -0.02em;
+		font-family: var(--font-display);
+		font-size: 2.15em;
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: -0.01em;
 		white-space: nowrap;
 	}
 
@@ -451,13 +416,9 @@
 	}
 
 	.org {
-		font-size: 1.15em;
-		font-weight: 600;
-		line-height: 1.3;
-	}
-
-	.org span {
-		font-weight: 600;
+		font-family: var(--font-display);
+		font-size: 1.35em;
+		line-height: 1.25;
 	}
 
 	.meta {
@@ -541,9 +502,8 @@
 	}
 
 	.running span:first-child {
-		font-size: 1.3em;
-		font-weight: 600;
-		letter-spacing: -0.02em;
+		font-family: var(--font-display);
+		font-size: 1.5em;
 		color: var(--ink);
 	}
 
@@ -609,10 +569,13 @@
 			border-radius: 0;
 			box-shadow: none;
 			break-after: page;
+			/* A hair under A4, so rounding never spills a blank page. */
+			min-height: 296mm;
 		}
 
 		.page + .page {
 			margin-top: 0;
+			break-after: auto;
 		}
 	}
 </style>

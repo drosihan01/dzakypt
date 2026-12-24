@@ -17,7 +17,9 @@
 				>{span.text}</code
 			>{:else if span.external}<a href={span.href} target="_blank" rel="noreferrer noopener"
 				>{span.text}<span class="sr-only"> (opens in a new tab)</span></a
-			>{:else}<a href={span.href}>{span.text}</a>{/if}{/each}{/snippet}
+			>{:else}<a href={span.href} download={span.href.endsWith('.pdf') ? '' : undefined}
+				>{span.text}</a
+			>{/if}{/each}{/snippet}
 
 <!-- The caret rides inside the last block rather than after them all, so it
      sits at the end of the sentence being written instead of dropping to a
