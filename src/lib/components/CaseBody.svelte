@@ -97,7 +97,27 @@
      goes there. -->
 {#snippet picture(image: Image, lead = false)}
 	<figure class:bleed={lead} class:lead class:tall={!!image.ratio}>
-		{#if image.video}
+		{#if image.video && image.phone}
+			<!-- The recording on a drawn phone: bezel, camera cut-out and side
+			     buttons, all CSS. -->
+			<div class="phone" style:--screen={image.phone.screen}>
+				<span class="key volume" aria-hidden="true"></span>
+				<span class="key power" aria-hidden="true"></span>
+				<div class="screen">
+					<span class="island" aria-hidden="true"></span>
+					<video
+						src={image.video}
+						poster={image.src}
+						aria-label={image.alt}
+						muted
+						loop
+						playsinline
+						preload="none"
+						use:playWhenSeen
+					></video>
+				</div>
+			</div>
+		{:else if image.video}
 			<video
 				src={image.video}
 				poster={image.src}
@@ -653,6 +673,72 @@
 	figure.tall video {
 		width: min(100%, 22rem);
 		margin-inline: auto;
+	}
+
+	/* A drawn phone around a screen recording. Sizes are in em off the
+	   phone's own width, so the bezel and cut-out keep their proportions. */
+	.phone {
+		position: relative;
+		width: min(100%, 19rem);
+		margin-inline: auto;
+		padding: 0.6em;
+		font-size: min(4.5vw, 1rem);
+		border-radius: 3.1em;
+		background: #0c0c0d;
+		box-shadow:
+			inset 0 0 0 0.12em #3a3a3e,
+			inset 0 0 0 0.3em #111,
+			0 0 0 1px var(--border-strong),
+			0 1.5em 3em -1.5em rgb(0 0 0 / 0.45);
+	}
+
+	.screen {
+		overflow: hidden;
+		padding-top: 2.6em;
+		border-radius: 2.55em;
+		background: var(--screen);
+	}
+
+	.screen video {
+		width: 100%;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		background: var(--screen);
+	}
+
+	figure.tall .phone video {
+		width: 100%;
+	}
+
+	.island {
+		position: absolute;
+		top: 1.35em;
+		left: 50%;
+		width: 30%;
+		height: 1.55em;
+		border-radius: 1em;
+		background: #000;
+		transform: translateX(-50%);
+	}
+
+	.key {
+		position: absolute;
+		width: 0.22em;
+		border-radius: 0.2em;
+		background: #2a2a2d;
+	}
+
+	.volume {
+		top: 18%;
+		left: -0.2em;
+		height: 11%;
+	}
+
+	.power {
+		top: 24%;
+		right: -0.2em;
+		height: 14%;
 	}
 
 	/* The gallery: phone screens side by side, anything wide on its own row. */

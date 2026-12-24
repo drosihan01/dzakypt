@@ -300,6 +300,10 @@ export interface Image {
 	    muted, on a loop, while it's on screen. `src` is then its still frame,
 	    shown before it loads and to anyone who asked for less motion. */
 	video?: string;
+	/** Shown inside a drawn phone, for a recording of a phone screen. `screen`
+	    is the app's own background, which fills the strip above the recording
+	    where the camera cut-out sits. */
+	phone?: { screen: string };
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
 	/** A tall shape, as CSS aspect-ratio (`9 / 16` for a phone). Set, the
@@ -665,6 +669,7 @@ Typing stays for loud areas, hearing differences or preference. Talking is the f
 					src: '/work/frontline-talk.webp',
 					video: '/work/frontline-talk.mp4',
 					ratio: '374 / 818',
+					phone: { screen: '#111' },
 					alt: 'A team member says "blue spikey ball"; the assistant answers with where it is, the stock count and matching products. Then they type "Afterpay" and get the store policy.',
 					caption: 'Asked out loud, then typed. Demo data.'
 				}
