@@ -28,17 +28,25 @@
 
 	/** How many jobs fit on the first sheet; the rest, with skills and
 	    education, go on the second. Check both sheets after adding a role. */
-	const FIRST_SHEET_JOBS = 1;
+	const FIRST_SHEET_JOBS = 2;
 	const firstJobs = RESUME.experience.slice(0, FIRST_SHEET_JOBS);
 	const laterJobs = RESUME.experience.slice(FIRST_SHEET_JOBS);
 
-	/** The letterhead's contact stack, one detail a line. */
+	/** The portfolio heads the middle column; everything else stacks on the
+	    right, one detail a line. */
+	const site = RESUME.links[0];
 	const contact: { text: string; href?: string }[] = [
-		{ text: RESUME.location },
-		...(RESUME.workRights ? [{ text: RESUME.workRights }] : []),
 		{ text: RESUME.email, href: `mailto:${RESUME.email}` },
-		...RESUME.links.map((l) => ({ text: l.label, href: l.href }))
+		...RESUME.links.slice(1).map((l) => ({ text: l.label, href: l.href })),
+		{ text: RESUME.location },
+		...(RESUME.workRights ? [{ text: RESUME.workRights }] : [])
 	];
+
+	/** Skill rows as lists, one item a line, split where the copy has commas. */
+	const skills = RESUME.skills.map((g) => ({
+		label: g.label,
+		items: g.items.split(/,\s*/).map((i) => i[0].toUpperCase() + i.slice(1))
+	}));
 
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -88,10 +96,10 @@
 </script>
 
 <!--
-	A sheet of A4, set like a printed piece: the name large in Ovo, the contact
-	details as a letterhead strip, and every section on the same two-column
-	grid, its label in the narrow rail and its content in the wide column. The
-	paper stays white in dark mode, since it is a document, not interface.
+	Two sheets of A4, set like a minimal printed resume: the name, role and
+	contact across the top, then every section on the same grid, its label in
+	mono in the rail and its content beside it, each opening on a hairline.
+	The paper stays white in dark mode, since it is a document, not interface.
 
 	Everything inside is sized in em off one base set from the sheet's own
 	width, so the chat's preview is the printed page scaled down, not a
@@ -131,9 +139,9 @@
 
 	{#snippet jobEntry(job: (typeof RESUME.experience)[number])}
 		<div class="job">
-			<p class="when"><span class="org">{job.org}</span><span class="period">{job.period}</span></p>
-			<p class="title">{job.title}</p>
-			{#if job.summary}<p class="note">{job.summary}</p>{/if}
+			<p class="org">{job.org}, <span>{job.title}</span></p>
+			{#if job.period}<p class="meta">{job.period}</p>{/if}
+			{#if job.summary}<p class="meta">{job.summary}</p>{/if}
 			{#each groups(job.points ?? []) as group, i (i)}
 				<div class="group">
 					{#if group.project}<p class="project">{group.project}</p>{/if}
@@ -147,40 +155,45 @@
 
 	<article class="page" aria-labelledby="resume-name">
 		<header class="masthead">
-			<div class="name">
-				<h3 id="resume-name">{RESUME.name}</h3>
-				<p class="headline">{RESUME.headline}</p>
+			<h3 id="resume-name">{RESUME.name}</h3>
+			<div class="role">
+				<a class="site" href={site.href} target="_blank" rel="noreferrer noopener"
+					>Site: {site.label}</a
+				>
+				<p>{RESUME.headline}</p>
 			</div>
-			<address class="contact">
-				{#each contact as item (item.text)}
-					{#if item.href}
-						<a
-							href={item.href}
-							target={item.href.startsWith('mailto:') ? undefined : '_blank'}
-							rel="noreferrer noopener">{item.text}</a
-						>
-					{:else}
-						<span>{item.text}</span>
-					{/if}
-				{/each}
-			</address>
+			<div class="side">
+				<address class="contact">
+					{#each contact as item (item.text)}
+						{#if item.href}
+							<a
+								href={item.href}
+								target={item.href.startsWith('mailto:') ? undefined : '_blank'}
+								rel="noreferrer noopener">{item.text}</a
+							>
+						{:else}
+							<span>{item.text}</span>
+						{/if}
+					{/each}
+				</address>
+				<Signet class="signet" />
+			</div>
 		</header>
 
 		<section class="row" aria-labelledby="resume-profile">
-			<h4 id="resume-profile"><span>01</span>Profile</h4>
+			<h4 id="resume-profile">Profile</h4>
 			<p class="lede">{RESUME.summary}</p>
 		</section>
 
 		<section class="row" aria-labelledby="resume-experience">
-			<h4 id="resume-experience"><span>02</span>Experience</h4>
+			<h4 id="resume-experience">Experience</h4>
 			<div class="jobs">
 				{#each firstJobs as job (job.org + job.title)}{@render jobEntry(job)}{/each}
 			</div>
 		</section>
 
 		<footer>
-			<Signet class="mark" />
-			<span>dzakypt.com</span>
+			<span>{RESUME.name}</span>
 			<span class="folio">1 / 2</span>
 		</footer>
 	</article>
@@ -195,38 +208,39 @@
 
 		{#if laterJobs.length}
 			<section class="row" aria-labelledby="resume-experience-more">
-				<h4 id="resume-experience-more"><span>02</span>Experience, continued</h4>
+				<h4 id="resume-experience-more">Experience, cont.</h4>
 				<div class="jobs">
 					{#each laterJobs as job (job.org + job.title)}{@render jobEntry(job)}{/each}
 				</div>
 			</section>
 		{/if}
 
-		<section class="row" aria-labelledby="resume-skills">
-			<h4 id="resume-skills"><span>03</span>Skills</h4>
-			<dl class="skills">
-				{#each RESUME.skills as group (group.label)}
-					<div>
-						<dt>{group.label}</dt>
-						<dd>{group.items}</dd>
-					</div>
-				{/each}
-			</dl>
-		</section>
-
 		<section class="row" aria-labelledby="resume-education">
-			<h4 id="resume-education"><span>04</span>Education</h4>
+			<h4 id="resume-education">Education</h4>
 			<div>
 				{#each RESUME.education as course (course.title)}
 					<p class="org">{course.org}</p>
-					<p class="title">{course.title}</p>
-					{#if course.period}<p class="note">{course.period}</p>{/if}
+					{#if course.period}<p class="meta">{course.period}</p>{/if}
+					<p>{course.title}</p>
+				{/each}
+			</div>
+		</section>
+
+		<section class="row" aria-labelledby="resume-skills">
+			<h4 id="resume-skills">Skills</h4>
+			<div class="skills">
+				{#each skills as group (group.label)}
+					<div>
+						<p class="skill">{group.label}</p>
+						<ul>
+							{#each group.items as item (item)}<li>{item}</li>{/each}
+						</ul>
+					</div>
 				{/each}
 			</div>
 		</section>
 
 		<footer>
-			<Signet class="mark" />
 			<span>Portfolio and case studies at dzakypt.com</span>
 			<span class="folio">2 / 2</span>
 		</footer>
@@ -293,14 +307,14 @@
 
 	.page {
 		--ink: #16181d;
-		--muted: #5c6270;
-		--hair: #dcdde2;
+		--muted: #73777f;
+		--hair: #d9dadf;
 		/* 8.5pt on a 210mm sheet: 3mm, as a share of the sheet's width. */
 		font-size: calc(100cqw * 3 / 210);
 		min-height: calc(100cqw * 297 / 210);
 		display: flex;
 		flex-direction: column;
-		padding: 6.5em 7em 4em;
+		padding: 6em 6.5em 3.5em;
 		background: #ffffff;
 		color: var(--ink);
 		border-radius: 3px;
@@ -314,9 +328,7 @@
 	}
 
 	.page p,
-	.page ul,
-	.page dl,
-	.page dd {
+	.page ul {
 		margin: 0;
 	}
 
@@ -325,204 +337,186 @@
 		text-decoration: none;
 	}
 
+	/* Name, role and contact on the same columns as everything below: the
+	   name over the label rail, the role over the content column. */
+	.masthead,
+	.row {
+		display: grid;
+		grid-template-columns: 15em 1fr;
+		gap: 0 2em;
+	}
+
 	.masthead {
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 3em;
-		padding-bottom: 2.2em;
-		border-bottom: 1px solid var(--ink);
+		grid-template-columns: 15em 1fr auto;
+		align-items: start;
+		padding-bottom: 3.2em;
 	}
 
 	h3 {
 		margin: 0;
-		font-family: var(--font-display);
-		font-size: 5.2em;
-		font-weight: 400;
-		line-height: 0.95;
-		letter-spacing: -0.015em;
+		font-size: 2.2em;
+		font-weight: 600;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
 	}
 
-	.headline {
-		margin-top: 0.55em !important;
-		font-size: 1.45em;
+	.role {
+		padding-top: 0.35em;
+		font-size: 1.15em;
+	}
+
+	.site {
+		font-weight: 600;
+		text-decoration: underline !important;
+		text-underline-offset: 0.2em;
+	}
+
+	.role p {
 		color: var(--muted);
 	}
 
-	/* One detail a line, set right and quiet, so the name carries the top. */
+	.side {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 1.6em;
+		padding-top: 0.35em;
+	}
+
 	.contact {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-end;
-		gap: 0.15em;
-		max-width: 22em;
+		max-width: 19em;
 		font-style: normal;
-		font-size: 0.95em;
 		text-align: right;
-		color: var(--muted);
 	}
 
-	dt,
+	.side :global(.signet) {
+		width: 2.2em;
+		height: 2.2em;
+	}
+
+	/* Each section opens on a hairline, its label in mono in the rail. */
+	.row {
+		padding: 1.4em 0 2em;
+		border-top: 1px solid var(--hair);
+	}
+
 	h4 {
-		font-size: 0.78em;
-		font-weight: 600;
-		letter-spacing: 0.1em;
+		margin: 0.15em 0 0;
+		font-family: var(--font-mono);
+		font-size: 0.85em;
+		font-weight: 400;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--muted);
 	}
 
-	/* Every section on the same grid: label in the rail, content beside it. */
-	.row {
-		display: grid;
-		grid-template-columns: 11em 1fr;
-		gap: 0 2em;
-		padding-top: 3.4em;
-	}
-
-	h4 {
-		margin: 0.25em 0 0;
-	}
-
-	h4 span {
-		display: block;
-		margin-bottom: 0.3em;
-		font-family: var(--font-display);
-		font-size: 1.9em;
-		font-weight: 400;
-		letter-spacing: 0;
-		line-height: 1;
-		color: var(--ink);
-	}
-
 	.lede {
-		font-family: var(--font-display);
-		font-size: 1.32em;
-		line-height: 1.38;
 		text-wrap: pretty;
 	}
 
 	.jobs {
 		display: grid;
-		gap: 2.6em;
-	}
-
-	/* The company and its dates share a line, so the bullets get the full
-	   width of the column. */
-	.job {
-		padding-top: 0.2em;
-	}
-
-	.when {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1em;
-	}
-
-	.period {
-		flex: none;
-		font-size: 0.9em;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
+		gap: 2em;
 	}
 
 	.org {
-		font-family: var(--font-display);
-		font-size: 1.5em;
-		line-height: 1.2;
+		font-size: 1.15em;
+		font-weight: 600;
+		line-height: 1.3;
 	}
 
-	.title {
-		margin-top: 0.1em !important;
+	.org span {
 		font-weight: 600;
 	}
 
-	.note {
+	.meta {
 		margin-top: 0.15em !important;
 		color: var(--muted);
 	}
 
 	.group {
-		margin-top: 1.1em;
+		margin-top: 0.9em;
 	}
 
 	.project {
-		font-size: 0.78em;
+		margin-bottom: 0.15em !important;
 		font-weight: 600;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		margin-bottom: 0.2em !important;
 	}
 
-	ul {
+	.job ul {
 		padding: 0;
 		list-style: none;
 	}
 
-	li {
+	.job li {
 		position: relative;
-		padding-left: 1.1em;
+		padding-left: 1em;
 		text-wrap: pretty;
 	}
 
-	li + li {
-		margin-top: 0.45em;
+	.job li + li {
+		margin-top: 0.35em;
 	}
 
-	li::before {
+	.job li::before {
 		content: '';
 		position: absolute;
 		left: 0;
-		top: 0.68em;
-		width: 0.55em;
+		top: 0.7em;
+		width: 0.45em;
 		height: 1px;
-		background: var(--ink);
+		background: var(--muted);
 	}
 
+	/* Skills in columns, one item a line, the way a spec sheet lists them. */
 	.skills {
 		display: grid;
-		gap: 0.8em;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0 2em;
 	}
 
-	.skills div {
-		display: grid;
-		grid-template-columns: 4.5em 1fr;
-		gap: 1.2em;
+	.skill {
+		margin-bottom: 0.4em !important;
+		font-weight: 600;
 	}
 
-	.skills dt {
-		padding-top: 0.2em;
-		font-size: 0.78em;
-		color: var(--ink);
+	.skills ul {
+		padding: 0;
+		list-style: none;
+		color: var(--muted);
 	}
 
 	footer {
 		display: flex;
 		align-items: center;
-		gap: 0.7em;
 		margin-top: auto;
-		padding-top: 2em;
-		font-size: 0.85em;
+		padding-top: 1.5em;
+		font-family: var(--font-mono);
+		font-size: 0.8em;
+		letter-spacing: 0.04em;
 		color: var(--muted);
 	}
 
 	.folio {
 		margin-left: auto;
-		font-variant-numeric: tabular-nums;
 	}
 
 	.running {
 		display: flex;
 		justify-content: space-between;
-		padding-bottom: 1.2em;
-		border-bottom: 1px solid var(--ink);
-		font-size: 0.85em;
+		align-items: baseline;
+		padding-bottom: 3em;
 		color: var(--muted);
 	}
 
 	.running span:first-child {
-		font-family: var(--font-display);
-		font-size: 1.35em;
+		font-size: 1.3em;
+		font-weight: 600;
+		letter-spacing: -0.02em;
 		color: var(--ink);
 	}
 
@@ -531,57 +525,38 @@
 		margin-top: 1rem;
 	}
 
-	footer :global(.mark) {
-		width: 1.3em;
-		height: 1.3em;
-		color: var(--ink);
-	}
-
 	/* ---- Too narrow to read as a scaled page: reflow at a real size ---- */
 
 	@container sheet (max-width: 36rem) {
 		.page {
 			font-size: 0.8125rem;
 			min-height: 0;
-			padding: 1.5rem 1.25rem;
+			padding: 1.75rem 1.25rem;
 		}
 
-		h3 {
-			font-size: 2.75em;
-		}
-
+		.masthead,
 		.row,
-		.skills div {
+		.skills {
 			grid-template-columns: 1fr;
 		}
 
 		.masthead {
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 1em;
+			gap: 0.75em;
+			padding-bottom: 2em;
 		}
 
+		.side,
 		.contact {
 			align-items: flex-start;
 			text-align: left;
 		}
 
-		.when {
-			flex-wrap: wrap;
-		}
-
-		.skills div {
-			gap: 0.1em;
-		}
-
 		h4 {
-			margin-bottom: 0.75em;
+			margin-bottom: 0.9em;
 		}
 
-		h4 span {
-			display: inline;
-			margin-right: 0.4em;
-			font-size: 1.3em;
+		.skills {
+			gap: 1em;
 		}
 	}
 
