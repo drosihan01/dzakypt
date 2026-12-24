@@ -3,12 +3,15 @@
 		Team Assistant's ethnography in one moving picture: the shop floor, in
 		three acts that match the three findings.
 
-		1. Hands full: a shift runs along a bar; each question that comes in
-		   mid-task stops the work while someone types, and the stops show red.
+		1. Hands full: three jobs across a shift (replenishing with a box
+		   cutter, pushing cages, helping at self checkout). A customer stops
+		   each one mid-task; the job freezes while someone types, and the
+		   stops show red on the shift bar below.
 		2. Answers buried: 120+ documents stack up, a search lens wanders through
 		   them and misses the one that holds the answer.
-		3. Hard to say: "the fuzzy ball thing" could be any of five round things,
-		   and "where is it?" sends someone wandering the aisles into dead ends.
+		3. Hard to say: "the fuzzy ball thing?" gets "It's in toys" over the
+		   store radio, and that's all. It could be any of five round things,
+		   and "where in toys?" sends someone wandering the aisles into dead ends.
 		   It shows the confusion only; the answer to it is in the build.
 
 		The shift, the questions, the products and the map are illustrative and say so. One
@@ -21,7 +24,7 @@
 	const ACTS = [
 		{
 			label: 'Hands full',
-			dur: 8,
+			dur: 9.5,
 			caption: 'Questions come mid-task. Stopping to type is slow, and often unsafe or not allowed.'
 		},
 		{
@@ -34,7 +37,7 @@
 			label: 'Hard to say',
 			dur: 9,
 			caption:
-				'Customers describe things, not names, and directions get lost in a big store. Words alone leave everyone guessing.'
+				'Customers describe things, not names. The most the radio gives back is "It\'s in toys", so everyone is left guessing.'
 		}
 	];
 	const START = ACTS.map((_, i) => ACTS.slice(0, i).reduce((s, a) => s + a.dur, 0));
@@ -91,20 +94,33 @@
 	/** Rough width of a line of 14px text, for sizing bubbles around it. */
 	const textWidth = (s: string) => s.length * 7.1;
 
-	/* ---- Act 1: a shift, stopped by every question ---- */
+	/* ---- Act 1: three jobs, each stopped by a customer ---- */
 
-	const BAR = { x: 40, y: 222, w: 560, h: 12 };
+	const BAR = { x: 40, y: 228, w: 560, h: 10 };
 	const barX = (v: number) => BAR.x + BAR.w * v;
-	const STOPS = [
-		{ a: 0.16, b: 0.3, q: 'Where are the yellow sweaters?', x: 40, y: 56 },
-		{ a: 0.46, b: 0.6, q: 'Can I return this?', x: 232, y: 102 },
-		{ a: 0.74, b: 0.88, q: 'How do I unpack this safely?', x: 360, y: 148 }
-	];
+	/** The shift in thirds, one job each, lined up over the bar. Each job is
+	    interrupted part way by a customer's question. */
+	const JOBS = [
+		{ kind: 'box', label: 'Replenishing', q: 'Where are the yellow sweaters?' },
+		{ kind: 'cage', label: 'Pushing cages', q: 'Can I return this?' },
+		{ kind: 'checkout', label: 'Self checkout', q: 'Do you price match?' }
+	].map((job, i) => ({
+		...job,
+		cx: barX((i + 0.5) / 3),
+		from: i / 3,
+		to: (i + 1) / 3,
+		a: i / 3 + 0.12,
+		b: i / 3 + 0.26
+	}));
 	/** How far through the shift, linear: time doesn't ease. */
-	const shift = $derived(act === 0 ? clamp((local - 0.3) / 7) : 1);
-	const stopped = $derived(STOPS.filter((s) => shift >= s.a).length);
-	const typing = $derived(act === 0 && STOPS.some((s) => shift >= s.a && shift < s.b));
+	const shift = $derived(act === 0 ? clamp((local - 0.3) / 8.8) : 1);
+	const stopped = $derived(JOBS.filter((j) => shift >= j.a).length);
+	const typing = $derived(act === 0 && JOBS.some((j) => shift >= j.a && shift < j.b));
 	const dots = $derived('.'.repeat(Math.floor(local * 4) % 4));
+	/** Seconds spent working on a job so far: it stands still while stopped,
+	    so the knife, the cage and the scanner freeze mid-motion. */
+	const worked = (j: (typeof JOBS)[number]) =>
+		(Math.max(0, Math.min(shift, j.to) - j.from) - Math.max(0, Math.min(shift, j.b) - j.a)) * 9;
 
 	/* ---- Act 2: 120 documents and a lens that misses ---- */
 
@@ -221,11 +237,12 @@
 
 	const asks = [
 		{ text: 'The fuzzy ball thing?', y: 52, at: 0.2 },
-		{ text: 'Where is it?', y: 190, at: 4.2 }
+		{ text: 'Where in toys?', y: 190, at: 4.2 }
 	];
-	const mutters = [
-		{ text: '“Round… fluffy… toys, maybe?”', y: 120, at: 0.7 },
-		{ text: '“Past the… then left at…”', y: 258, at: 4.6 }
+	/** All the store radio gives back. */
+	const radio = [
+		{ text: "“It's in toys.”", y: 108, at: 0.8 },
+		{ text: '…', y: 246, at: 4.7 }
 	];
 	const pop = (a: number) => (act === 2 ? span(a, a + 0.5) : 1);
 	const mapIn = $derived(pop(4.8));
@@ -234,7 +251,7 @@
 <figure
 	class="floor"
 	bind:this={root}
-	aria-label="The shop floor in three acts. One: questions arrive mid-task, and each one stops the work while someone types. Two: the answers sit somewhere in 120-plus documents nobody could search, so staff ask around or guess. Three: some answers are hard to put into words. The fuzzy ball thing could be any of five products, and directions to it lead into dead ends."
+	aria-label="The shop floor in three acts. One: staff replenish with a box cutter in hand, push cages and help at self checkout, and a customer's question stops each job while they type. Two: the answers sit somewhere in 120-plus documents nobody could search, so staff ask around or guess. Three: a customer asks for the fuzzy ball thing, and the most the store radio gives back is “It's in toys”. It could be any of five products, and the search through the toy aisles hits dead ends."
 >
 	<div class="acts" role="group" aria-label="Acts">
 		{#each ACTS as a, i (a.label)}
@@ -260,24 +277,70 @@
 	<svg viewBox="0 0 640 340" aria-hidden="true" focusable="false">
 		<!-- Act 1 -->
 		<g class="scene" class:shown={act === 0}>
-			{#each STOPS as s (s.q)}
-				{@const shown = shift >= s.a}
-				{@const w = textWidth(s.q) + 28}
-				<g class="bubble" class:past={shift >= s.b} style="opacity: {shown ? 1 : 0}">
-					<line class="leader" x1={barX(s.a)} y1={s.y + 34} x2={barX(s.a)} y2={BAR.y - 4} />
-					<rect x={s.x} y={s.y} width={w} height="34" rx="17" />
-					<text class="say" x={s.x + 14} y={s.y + 22}>{s.q}</text>
+			{#each JOBS as j (j.kind)}
+				{@const on = shift >= j.from && shift < j.to}
+				{@const halted = shift >= j.a && shift < j.b}
+				{@const w = worked(j)}
+				<g class="job" class:on class:halted class:past={shift >= j.to}>
+					<rect class="panel" x={j.cx - 87} y="76" width="174" height="134" rx="12" />
+					{#if j.kind === 'box'}
+						{@const kx = Math.sin(w * 3) * 22}
+						<path class="flap" d="M{j.cx - 36} 124 l-12 -14 M{j.cx + 36} 124 l12 -14" />
+						<rect class="carton" x={j.cx - 36} y="124" width="72" height="46" rx="2" />
+						<rect class="tape" x={j.cx - 5} y="124" width="10" height="46" />
+						<g transform="translate({j.cx + kx} 118) rotate(-28)">
+							<path class="blade" d="M-12 0 L-1 -4 L-1 4 Z" />
+							<rect class="handle" x="-2" y="-4.5" width="30" height="9" rx="3" />
+						</g>
+					{:else if j.kind === 'cage'}
+						{@const ox = Math.sin(w * 1.6) * 16}
+						<g transform="translate({ox} 0)">
+							<rect class="cage" x={j.cx - 30} y="94" width="60" height="70" rx="2" />
+							{#each [15, 30, 45] as dx (dx)}
+								<line class="cage" x1={j.cx - 30 + dx} y1="94" x2={j.cx - 30 + dx} y2="164" />
+							{/each}
+							<line class="cage" x1={j.cx - 30} y1="130" x2={j.cx + 30} y2="130" />
+							<rect class="stock" x={j.cx - 24} y="140" width="22" height="20" rx="1" />
+							<rect class="stock" x={j.cx + 2} y="146" width="20" height="14" rx="1" />
+							<circle class="wheel" cx={j.cx - 22} cy="170" r="4.5" />
+							<circle class="wheel" cx={j.cx + 22} cy="170" r="4.5" />
+						</g>
+					{:else}
+						{@const bob = Math.sin(w * 4) * 7}
+						<rect class="kiosk" x={j.cx - 24} y="92" width="48" height="32" rx="4" />
+						<rect class="kiosk" x={j.cx - 4} y="124" width="8" height="34" />
+						<rect class="kiosk" x={j.cx - 32} y="156" width="64" height="12" rx="3" />
+						<line
+							class="beam"
+							x1={j.cx - 26}
+							y1="153"
+							x2={j.cx + 26}
+							y2="153"
+							style="opacity: {Math.sin(w * 18) > 0 && !halted ? 1 : 0.25}"
+						/>
+						<rect class="stock" x={j.cx + 10} y={134 + bob} width="18" height="12" rx="2" />
+					{/if}
+					<text class="label" x={j.cx} y="198" text-anchor="middle">{j.label}</text>
 				</g>
 			{/each}
-			<rect class="track" x={BAR.x} y={BAR.y} width={BAR.w} height={BAR.h} rx="6" />
-			<rect class="work" x={BAR.x} y={BAR.y} width={BAR.w * shift} height={BAR.h} rx="6" />
-			{#each STOPS as s (s.q)}
-				{#if shift > s.a}
+			{#each JOBS as j (j.kind)}
+				{@const bw = textWidth(j.q) + 28}
+				{@const bx = Math.min(600 - bw, Math.max(40, j.cx - bw / 2))}
+				<g class="bubble" style="opacity: {shift >= j.a && shift < j.b + 0.04 ? 1 : 0}">
+					<rect x={bx} y="28" width={bw} height="34" rx="17" />
+					<path class="tail" d="M{j.cx - 7} 61 L{j.cx} 72 L{j.cx + 7} 61" />
+					<text class="say" x={bx + 14} y="50">{j.q}</text>
+				</g>
+			{/each}
+			<rect class="track" x={BAR.x} y={BAR.y} width={BAR.w} height={BAR.h} rx="5" />
+			<rect class="work" x={BAR.x} y={BAR.y} width={BAR.w * shift} height={BAR.h} rx="5" />
+			{#each JOBS as j (j.kind)}
+				{#if shift > j.a}
 					<rect
 						class="stop"
-						x={barX(s.a) + 1}
+						x={barX(j.a) + 1}
 						y={BAR.y}
-						width={Math.max(0, barX(Math.min(shift, s.b)) - barX(s.a) - 2)}
+						width={Math.max(0, barX(Math.min(shift, j.b)) - barX(j.a) - 2)}
 						height={BAR.h}
 					/>
 				{/if}
@@ -287,16 +350,16 @@
 				<text class="typing" x={barX(shift) + 12} y={BAR.y - 8}>typing{dots}</text>
 			{/if}
 			<g class="legend">
-				<rect x="40" y="252" width="12" height="8" rx="2" class="key-work" />
-				<text class="tiny" x="58" y="260">Working</text>
-				<rect x="124" y="252" width="12" height="8" rx="2" class="key-stop" />
-				<text class="tiny" x="142" y="260">Stopped to type</text>
-				<text class="tiny" x="600" y="260" text-anchor="end">One shift, illustrative</text>
+				<rect x="40" y="256" width="12" height="8" rx="2" class="key-work" />
+				<text class="tiny" x="58" y="264">Working</text>
+				<rect x="124" y="256" width="12" height="8" rx="2" class="key-stop" />
+				<text class="tiny" x="142" y="264">Stopped by a question</text>
+				<text class="tiny" x="600" y="264" text-anchor="end">One shift, illustrative</text>
 			</g>
-			<text class="big" x="40" y="312">{stopped}</text>
-			<text class="small" x="76" y="312">times stopped to type</text>
-			<text class="big" x="600" y="312" text-anchor="end">0</text>
-			<text class="small" x="560" y="312" text-anchor="end">hands free</text>
+			<text class="big" x="40" y="314">{stopped}</text>
+			<text class="small" x="76" y="314">times stopped to type</text>
+			<text class="big" x="600" y="314" text-anchor="end">0</text>
+			<text class="small" x="560" y="314" text-anchor="end">hands free</text>
 		</g>
 
 		<!-- Act 2 -->
@@ -354,8 +417,13 @@
 					<text class="say" x="54" y={a.y + 22}>{a.text}</text>
 				</g>
 			{/each}
-			{#each mutters as m (m.text)}
-				<text class="mutter" x="44" y={m.y} style="opacity: {pop(m.at)}">{m.text}</text>
+			{#each radio as r (r.y)}
+				<g class="radio" style="opacity: {pop(r.at)}">
+					<line x1="51" y1={r.y - 4} x2="51" y2={r.y - 14} />
+					<rect x="44" y={r.y - 4} width="14" height="24" rx="3" />
+					<line x1="48" y1={r.y + 4} x2="54" y2={r.y + 4} />
+					<text x="68" y={r.y + 13}>{r.text}</text>
+				</g>
 			{/each}
 
 			<text class="tiny" x="300" y="56">Which one?</text>
@@ -399,6 +467,7 @@
 			{/each}
 
 			<g class="map" style="opacity: {mapIn}">
+				<text class="tiny" x="600" y="164" text-anchor="end">Toys</text>
 				<rect class="room" x="300" y="172" width="300" height="132" rx="10" />
 				{#each AISLES as x (x)}
 					<rect class="aisle" {x} y="188" width="30" height="84" rx="3" />
@@ -539,14 +608,79 @@
 		transition: opacity 300ms ease;
 	}
 
-	.bubble.past {
-		opacity: 0.55 !important;
+	/* Act 1 */
+	.panel {
+		fill: none;
+		stroke: var(--border);
+		transition: stroke 250ms ease;
 	}
 
-	/* Act 1 */
-	.leader {
+	.job {
+		opacity: 0.45;
+		transition: opacity 300ms ease;
+	}
+
+	.job.on {
+		opacity: 1;
+	}
+
+	.job.on .panel {
 		stroke: var(--border-strong);
-		stroke-dasharray: 2 4;
+	}
+
+	.job.halted .panel {
+		stroke: var(--danger);
+		stroke-width: 1.5;
+	}
+
+	.carton,
+	.cage,
+	.kiosk {
+		fill: none;
+		stroke: var(--text);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+
+	.flap {
+		fill: none;
+		stroke: var(--text);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+	}
+
+	.tape {
+		fill: var(--surface-2);
+	}
+
+	.handle,
+	.wheel {
+		fill: var(--text);
+	}
+
+	.blade {
+		fill: var(--bg);
+		stroke: var(--text);
+		stroke-width: 1.2;
+		stroke-linejoin: round;
+	}
+
+	.stock {
+		fill: var(--surface-2);
+		stroke: var(--text);
+		stroke-width: 1.2;
+	}
+
+	.beam {
+		stroke: var(--text-muted);
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+
+	.tail {
+		fill: var(--surface);
+		stroke: var(--border-strong);
+		stroke-linejoin: round;
 	}
 
 	.track {
@@ -635,7 +769,15 @@
 	}
 
 	/* Act 3 */
-	.mutter {
+	.radio rect,
+	.radio line {
+		fill: none;
+		stroke: var(--text-muted);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+	}
+
+	.radio text {
 		font-size: 14px;
 		font-style: italic;
 		fill: var(--text-muted);
