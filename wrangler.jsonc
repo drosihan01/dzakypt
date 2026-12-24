@@ -12,9 +12,25 @@
 		{ "pattern": "dzakypt.com", "custom_domain": true },
 		{ "pattern": "www.dzakypt.com", "custom_domain": true }
 	],
+	// Only what the code itself logs (errors, with no personal data). The
+	// per-request logs are off: they record request headers, and so the
+	// visitor's IP address, which the privacy policy says is not kept.
 	"observability": {
-		"enabled": true
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false
+		}
 	},
+	// What visitors ask and do, under a made-up name like "Amazing Otter". The
+	// privacy policy on the home screen lists every field. Schema in migrations/.
+	"d1_databases": [
+		{
+			"binding": "ANALYTICS",
+			"database_name": "dzakypt-analytics",
+			"database_id": "251815ff-d9c9-44ae-8bc5-9477064fdff4"
+		}
+	],
 	// Per-visitor limit on /api/ask, keyed by IP: every call spends Gemini
 	// quota. Set above anything a person typing reaches, so it only stops
 	// scripts. The endpoint keeps a per-isolate limiter of the same size behind it.
@@ -23,6 +39,12 @@
 			"name": "ASK_LIMIT",
 			"namespace_id": "1001",
 			"simple": { "limit": 20, "period": 60 }
+		},
+		// PIN tries on /api/telemetry, keyed by IP: four digits need a brake.
+		{
+			"name": "TELEMETRY_LIMIT",
+			"namespace_id": "1002",
+			"simple": { "limit": 10, "period": 60 }
 		}
 	]
 }

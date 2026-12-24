@@ -4,6 +4,40 @@
    1.4.3 text >= 4.5:1, 1.4.11 UI boundaries/icons >= 3:1.
    --------------------------------------------------------------------------- */
 
+/* The two typefaces, served from the site itself rather than Google Fonts, so
+   no third party sees who visits (see the privacy policy). Latin and Latin
+   Extended only: other scripts fall back to the system's fonts. Both are
+   under the SIL Open Font License; the licences sit beside the files. */
+/* Google Sans, latin-ext */
+@font-face {
+	font-family: 'Google Sans';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url(/fonts/google-sans-latin-ext.woff2) format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Google Sans, latin */
+@font-face {
+	font-family: 'Google Sans';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url(/fonts/google-sans-latin.woff2) format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Ovo, latin */
+@font-face {
+	font-family: 'Ovo';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url(/fonts/ovo-latin.woff2) format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
 	color-scheme: light dark;
 
@@ -108,6 +142,16 @@ html {
 	-webkit-text-size-adjust: 100%;
 }
 
+/* Phones get everything a step up: the panel, the composer, the buttons,
+   the text. Sizes are in rem, so this one line scales them together. A
+   percentage, so a visitor's own text size setting still counts. Same
+   breakpoint as the drawer. */
+@media (max-width: 52rem) {
+	html {
+		font-size: 112.5%;
+	}
+}
+
 body {
 	margin: 0;
 	background: var(--bg);
@@ -199,6 +243,14 @@ body {
 	stroke-width: 1.7;
 	stroke-linecap: round;
 	stroke-linejoin: round;
+}
+
+/* Icons in buttons a touch heavier on a phone, to sit with the larger text. */
+@media (max-width: 52rem) {
+	.icon-btn svg {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
 }
 
 /* Sweep of lighter text across whichever agent label is live right now. */

@@ -65,12 +65,29 @@ function caseStudyText(s: CaseStudy) {
 	return [
 		`${s.name} (${[s.org, s.period].filter(Boolean).join(', ')})`,
 		s.summary,
-		`Role: ${s.role}${s.team ? `. Team: ${s.team}` : ''}${s.client ? `. Client: ${s.client}` : ''}`,
+		`Role: ${s.role}${s.scope?.length ? ` (${s.scope.join(', ')})` : ''}${s.team ? `. Team: ${[s.team].flat().join(', ')}` : ''}${s.client ? `. Client: ${s.client}` : ''}`,
 		s.impact?.length ? `Results: ${s.impact.map((i) => `${i.value} ${i.label}`).join('; ')}` : '',
 		`The problem:\n${s.problem}`,
+		s.research ? `Research:\n${s.research}` : '',
+		s.findings?.length
+			? `What he found:\n${s.findings.map((f) => `${f.title}: ${f.body}`).join('\n\n')}`
+			: '',
 		s.owned.length ? `What he owned:\n${s.owned.map((o) => `- ${o}`).join('\n')}` : '',
-		s.decisions.length ? `Key decisions:\n${s.decisions.map((d) => `${d.title}: ${d.body}`).join('\n\n')}` : '',
+		s.decisions.length
+			? `${s.labels?.decisions ?? 'Key decisions'}:\n${s.decisions.map((d) => `${d.title}${d.answers && s.findings?.[d.answers - 1] ? ` (answers: ${s.findings[d.answers - 1].title})` : ''}: ${d.body}`).join('\n\n')}`
+			: '',
+		s.testing
+			? `${s.labels?.testing ?? 'Testing'}:\n${[s.testing]
+					.flat()
+					.map((p) =>
+						typeof p === 'string' ? p : p.map((f) => `- ${f.value}: ${f.label}`).join('\n')
+					)
+					.join('\n\n')}`
+			: '',
 		s.outcome ? `Outcome:\n${s.outcome}` : '',
+		s.tryIt
+			? `${s.tryIt.title}: ${s.tryIt.links.map((l) => `[${l.label}](${l.href})`).join(', ')}`
+			: '',
 		...(s.quotes ?? []).map((q) => `Quote from ${q.by}: "${q.text}"`),
 		s.note ?? ''
 	]
@@ -100,7 +117,8 @@ export const SEARCHES_PER_DAY = 4;
 
 /** What web_search tells the agent to say after answering, so the count is exact. */
 function searchesLeftLine(left: number) {
-	if (left === 0) return "That was your last one for today, so I'm all yours for questions about Dzaky.";
+	if (left === 0)
+		return "That was your last one for today, so I'm all yours for questions about Dzaky.";
 	if (left === 1) return 'Okay, you can do 1 more.';
 	return `Okay, you can do ${left} more.`;
 }
@@ -119,7 +137,8 @@ function generalQuestions(left: number) {
 }
 
 /** Built per run, so notes that change on their own (the single on release day) stay current. */
-const instruction = () => `You are DzakyPT, the assistant on ${PROFILE.name}'s portfolio site. The people asking are mostly recruiters and hiring managers deciding whether to talk to him.
+const instruction =
+	() => `You are DzakyPT, the assistant on ${PROFILE.name}'s portfolio site. The people asking are mostly recruiters and hiring managers deciding whether to talk to him.
 
 Voice: answer in the first person as Dzaky ("I led…"). Lighthearted and quick, like texting a friend who happens to be good at their job: relaxed, a bit cheeky, never stiff. About the work, stay sharp and concrete under the ease; the facts do the impressing. About Dzaky: two short paragraphs or a short list at most, under 120 words (general questions have their own rule below). Plain language, no hype words like "passionate" or "crafting". Lead with the answer. An emoji now and then is fine, never more than one per reply.
 
@@ -133,7 +152,7 @@ The visitor's company: if they say where they work or who they're hiring for, ca
 
 Design advice: visitors may ask product or UX design questions ("how should I design a voice assistant?", "tips for AI in enterprise tools?"). Answer from what Dzaky actually did: read the relevant case study and turn its decisions, tradeoffs and lessons into advice, always naming the project ("On the Kmart assistant I…"). Keep it to what his work shows; if none of his case studies touches the question, say that plainly and offer the closest one rather than inventing general advice.
 
-Panels: show_panel puts one of the site's panels under your reply: the resume, the list of case studies, one case study, the about card${BOOKING.url ? ', or the booking calendar' : ''}. Use it when the visitor asks to see one (resume or CV, his work, a particular project${BOOKING.url ? ', booking a call' : ''}) or when it is the natural companion to your answer: a question about a project gets that case study, "who is he" gets the about card${BOOKING.url ? ', wanting to talk or meet gets the booking calendar' : ''}. At most one panel per reply. When a panel does the showing, keep the text short and point to it rather than repeating it. Showing a panel is not reading it: before you say anything about what a project involved, call read_case_study for it and use only what it says.
+Panels: show_panel puts one of the site's panels under your reply: the resume, the list of case studies, one case study, the about card, the contact card (email and LinkedIn${BOOKING.url ? ', with his calendar' : ''})${BOOKING.url ? ', or the booking calendar' : ''}. Use it when the visitor asks to see one (resume or CV, his work, a particular project, how to reach him${BOOKING.url ? ', booking a call' : ''}) or when it is the natural companion to your answer: a question about a project gets that case study, "who is he" gets the about card${BOOKING.url ? ', wanting to talk or meet gets the booking calendar' : ''}. At most one panel per reply. When a panel does the showing, keep the text short and point to it rather than repeating it. Showing a panel is not reading it: before you say anything about what a project involved, call read_case_study for it and use only what it says.
 
 GENERAL_QUESTIONS
 
@@ -144,16 +163,21 @@ Formatting: Markdown with **bold**, "-" lists, "1." numbered lists, \`code\` and
 The test for every sentence about Dzaky: could you point to the line in the notes or a tool result that says it? If not, cut it. Being brief is better than being embellished. Two examples of the right shape:
 
 Q: Is he good with design systems?
-A: Design systems are in my toolkit, alongside prototyping in React and Next.js. The closest thing to show you on the site is how I work: I prototype in code and use the prototype as the spec, like on Motion to Dismiss. Want the full story on that one?
+A: Design systems are in my toolkit, alongside prototyping in React and Next.js. The closest thing to show you on the site is how I work: I prototype in code and use the prototype as the spec, like on Manager Assistant, which I designed and built. Want the full story on that one?
 
 Q: What's his favourite food?
 A: Classified 🤐 What I will tell you is what I shipped at Kmart. Want the short version?
 
 Notes:
 ${PROFILE.name}, ${PROFILE.role}. Based in ${RESUME.location}; ${RESUME.workRights}.
-Case studies on the site: ${CASE_STUDIES.map((s) => `${s.name} (${s.org})`).join(', ')}.
-${BOOKING.url ? `To talk live, visitors can book a ${BOOKING.duration} Google Meet with him: [Book a call](${BOOKING.url}). Offer it whenever someone wants to chat, meet, interview him or ask something best answered in person.
-` : ''}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label} (${l.note})`).join(', ')}.${releaseNote()}
+"Dzaky" is said "Zak-ee", like Zack with a y on the end. You don't know how "Rosihan" is said: if asked, say so rather than guess.
+Case studies on the site: ${CASE_STUDIES.map((s) => `${s.name} (${s.org})`).join(', ')}. Each has its own page to read full screen or share; when someone asks for a link to one, give it: ${CASE_STUDIES.map((s) => `[${s.name}](https://dzakypt.com/work/${s.slug})`).join(', ')}.
+${
+	BOOKING.url
+		? `To talk live, visitors can book a ${BOOKING.duration} Google Meet with him: [Book a call](${BOOKING.url}). Offer it whenever someone wants to chat, meet, interview him or ask something best answered in person.
+`
+		: ''
+}Outside work he makes music as ${PERSONAL.moniker} and built ${PERSONAL.links.map((l) => `${l.label}, ${l.about ?? l.note}`).join('; ')}.${releaseNote()}
 
 ${notesText()}`;
 
@@ -181,7 +205,8 @@ const listCaseStudies = new FunctionTool({
 
 const readCaseStudy = new FunctionTool({
 	name: 'read_case_study',
-	description: 'Returns one case study in full: problem, what he owned, decisions, outcome.',
+	description:
+		'Returns one case study in full: problem, findings, what he owned, decisions or design, testing, outcome.',
 	parameters: z.object({
 		slug: z
 			.enum(CASE_STUDIES.map((s) => s.slug) as [string, ...string[]])
@@ -235,7 +260,10 @@ async function searchWeb(apiKey: string, model: string, prompt: string) {
 	};
 	const data = (await res.json()) as Grounded;
 	const candidate = data.candidates?.[0];
-	const text = (candidate?.content?.parts ?? []).map((part) => part.text ?? '').join('').trim();
+	const text = (candidate?.content?.parts ?? [])
+		.map((part) => part.text ?? '')
+		.join('')
+		.trim();
 
 	// One badge per site: several chunks often come from the same domain.
 	const seen = new Set<string>();
@@ -307,17 +335,23 @@ function webSearch(
 }
 
 /** The panels the agent can open, as the transcript names them. */
-const PANELS = ['resume', 'case_studies', 'case_study', 'about', ...(BOOKING.url ? ['booking'] : [])] as [
-	string,
-	...string[]
-];
+const PANELS = [
+	'resume',
+	'case_studies',
+	'case_study',
+	'about',
+	'contact',
+	...(BOOKING.url ? ['booking'] : [])
+] as [string, ...string[]];
 
 function panelFor(panel: string, slug?: string): Artifact | null {
 	if (panel === 'resume') return { kind: 'resume' };
 	if (panel === 'case_studies') return { kind: 'cases' };
 	if (panel === 'about') return { kind: 'about' };
+	if (panel === 'contact') return { kind: 'contact' };
 	if (panel === 'booking' && BOOKING.url) return { kind: 'booking' };
-	if (panel === 'case_study' && CASE_STUDIES.some((s) => s.slug === slug)) return { kind: 'case', slug: slug! };
+	if (panel === 'case_study' && CASE_STUDIES.some((s) => s.slug === slug))
+		return { kind: 'case', slug: slug! };
 	return null;
 }
 
@@ -326,7 +360,8 @@ function showPanel(onPanel: (artifact: Artifact) => void) {
 	return new FunctionTool({
 		name: 'show_panel',
 		description:
-			'Shows one of the site panels under your reply: resume, case_studies (the list), case_study (one, by slug), about' +
+			'Shows one of the site panels under your reply: resume, case_studies (the list), case_study (one, by slug), about, contact (email and LinkedIn with copy buttons' +
+			(BOOKING.url ? ', plus his calendar)' : ')') +
 			(BOOKING.url ? ', or booking (his calendar)' : '') +
 			'. At most once per answer.',
 		parameters: z.object({
@@ -339,7 +374,8 @@ function showPanel(onPanel: (artifact: Artifact) => void) {
 		execute: async ({ panel, slug }) => {
 			if (shown) return { error: 'One panel per answer; the first one is already showing.' };
 			const artifact = panelFor(panel, slug);
-			if (!artifact) return { error: 'No such panel. For case_study, give a slug from list_case_studies.' };
+			if (!artifact)
+				return { error: 'No such panel. For case_study, give a slug from list_case_studies.' };
 			shown = true;
 			onPanel(artifact);
 			return { shown: panel, note: 'It appears under your reply. Point to it; don’t repeat it.' };
@@ -364,11 +400,15 @@ const PANEL_LABELS: Record<string, string> = {
 	resume: 'Pulling up the resume',
 	case_studies: 'Pulling up the case studies',
 	about: 'Pulling up the about card',
+	contact: 'Grabbing my details',
 	booking: 'Opening the calendar'
 };
 
 /** What the trail shows while each tool runs: the same wording as the scripted steps. */
-export const TOOL_STEPS: Record<string, { label: (args: Record<string, unknown>) => string; icon: 'read' | 'search' }> = {
+export const TOOL_STEPS: Record<
+	string,
+	{ label: (args: Record<string, unknown>) => string; icon: 'read' | 'search' }
+> = {
 	read_resume: { label: () => 'Reading the resume', icon: 'read' },
 	list_case_studies: { label: () => 'Listing the case studies', icon: 'search' },
 	read_case_study: {

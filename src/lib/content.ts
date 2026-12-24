@@ -64,8 +64,8 @@ export const BOOKING = {
 export const PANEL_LINKS: { label: string; prompt: string }[] = [
 	{ label: 'Case studies', prompt: 'Show me the case studies' },
 	{ label: 'Resume', prompt: 'Show me his resume' },
+	// Contact carries the calendar too, so booking needs no link of its own.
 	{ label: 'Contact', prompt: 'How can I contact him?' },
-	...(BOOKING.url ? [{ label: 'Book a call', prompt: 'Book a call with him' }] : []),
 	{ label: 'About', prompt: 'Who is Dzaky?' }
 ];
 
@@ -83,9 +83,9 @@ export const PROMPT_BATCHES: string[][] = [
 		'Is he available right now?'
 	],
 	[
-		'What happened at Frog?',
+		'What did he do at Frog?',
 		'Who is Dzaky?',
-		'How do I get in touch?',
+		'Can I book a call with him?',
 		"What's his design process?"
 	]
 ];
@@ -143,19 +143,22 @@ export const RESUME: Resume = {
 		{ label: 'dzakypt.com', href: 'https://dzakypt.com' },
 		{ label: 'linkedin.com/in/dzakyarosihan', href: 'https://www.linkedin.com/in/dzakyarosihan' }
 	],
-	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from discovery to shipped product across AI, enterprise, consumer and connected hardware. Leads design of a voice-first AI assistant live in 300+ Kmart stores, prototypes in code and partners with engineering through launch.`,
+	summary: `Senior product designer with 5+ years taking complex, ambiguous systems from field research to shipped product and proven value, across AI, enterprise, consumer and connected hardware. At Kmart Group, started and built Manager Assistant, an AI operating layer for store managers valued at ~$4M a year, and led design of Team Assistant, a voice-first assistant live in 300+ stores. Prototypes in code and partners with engineering through launch.`,
 	experience: [
 		{
 			title: 'Senior Product Designer',
-			org: 'Kmart Australia',
+			org: 'Kmart Group (Kmart and Target)',
 			period: 'Mar 2025 – Present',
+			// One run of bullets per project, each led by the project's name as
+			// the portfolio uses it ("Name: …"); the resume sets the name in
+			// bold. Figures only as the case studies state them.
 			points: [
-				'Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
-				'Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor design and testing with 45+ team members.',
-				'Built the knowledge base from scratch, turning 120+ legacy PDFs and decks into atomic, retrievable content through a purpose-built parser.',
-				'Owned the interaction model, conversation design and front-end build, partnering with a backend engineer and a PM.',
-				'Designed for the real floor: a two-channel VoIP setup that runs alongside radio comms, and text input as an accessible alternative to voice.',
-				'Drove adoption in the most demanding role: Service Desk became one of the heaviest user groups, validating the case for tenure-independent knowledge.'
+				'Manager Assistant: Started and led ethnography, design, system architecture and the build of an AI operating layer for store managers that pulls a dozen systems into one morning view and drafts the next move for the manager to approve. Valued with Finance at ~$4M a year in direct value and ~$24M in value it unlocks.',
+				'Manager Assistant: Piloted with 12 managers across three stores: 98.1% of answers grounded in real data and 82% of judgement calls answered with a clear recommendation. Now rolling out to every store, with new store tools delivered through it.',
+				'Team Assistant: Led design of a 0-to-1 voice-first AI assistant now live across 300+ stores and ~30,000 team members, against a $40M projected ROI.',
+				'Team Assistant: Raised intent-recognition accuracy 18%, cut new-staff ramp-up time 35% and lifted task completion 25% through 50+ hours of on-floor research and testing with 45+ team members.',
+				'Team Assistant: Owned the interaction model, conversation design and front end alongside a backend engineer and a PM, and built the knowledge base by parsing 120+ legacy PDFs and decks into retrievable content.',
+				"EVM Studio: Led product, design and the build of a tool that rebuilds head office's in-store display plans every morning around each store's live stock. In the pilot, stand-ins drove 85% of display revenue and units sold 39% faster than planned; modelled at ~$4M a year across 368 stores."
 			]
 		},
 		{
@@ -173,11 +176,15 @@ export const RESUME: Resume = {
 			title: 'Product Designer',
 			org: 'Frog',
 			period: 'Mar 2023 – Mar 2025',
-			summary: 'Clients: Asahi, Suzuki, Star Casino, Western Power, Stockland.',
+			summary: 'Clients: Asahi, Maruti Suzuki, Australia Post, Star Casino, Western Power, Stockland.',
 			points: [
-				'Led the end-to-end experience for Aquinox, a connected hardware and software product for Asahi: 45% faster selection, 20% less product waste and 2x perceived value in concept testing.',
-				'Designed consumer and utility platforms at scale: Suzuki mobility (1M+ downloads), a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
-				"Designed Stockland's shopping-centre websites."
+				"Led the end-to-end experience for Aquinox, an in-home drinks system and companion app for Asahi: a drink tailored to the person at the tap in 3.2 seconds and two taps, and people said they'd pay twice the expected price.",
+				"Owned FASTag tolling, parking, service booking and the dealer locator in the app for Maruti Suzuki, India's largest carmaker (1M+ downloads, 4.7★ from 68.9K reviews), plus NEXA's entire car configurator line.",
+				"Created Australia Post's Next Gen Design System, unifying the app, the website and acquired businesses like StarTrack. In use today.",
+				'Designed consumer and utility platforms at scale: a self-serve sign-up platform for Star Casino built for 50,000+ guests a year, and Western Power outage reporting (2.6M residents).',
+				// Stockland figures from stockland.com.au/retail: 20 shopping centres,
+				// 90.9M visits a year (moving annual total at 30 June 2026).
+				"Designed the websites for Stockland's 20 shopping centres, which draw 90.9M visits a year."
 			]
 		},
 		{
@@ -201,12 +208,12 @@ export const RESUME: Resume = {
 		{
 			label: 'Design',
 			items:
-				'Product strategy, interaction design, design systems, user research, usability testing, prototyping, accessibility (WCAG 2.1)'
+				'Product strategy, ethnography, valuation trials, A/B testing, interaction design, design systems, usability testing, prototyping, accessibility (WCAG 2.1)'
 		},
 		{
 			label: 'AI',
 			items:
-				'Conversational and voice UX, prompt and context engineering, MCP agents and connectors'
+				'Evals, agent orchestration, harness tuning, observability and telemetry, prompt and context engineering, MCP agents and connectors, conversational and voice UX'
 		},
 		{
 			label: 'Tools',
@@ -242,9 +249,19 @@ export const PERSONAL = {
 		{
 			label: 'summit.party',
 			href: 'https://summit.party',
-			note: 'Daily games, built for the fun of it.'
+			/** The tile's one line. */
+			note: 'A daily trivia climb with 5,000+ daily players. Name the answer, dodge the duds.',
+			/** What the agent knows about it, so it can explain the game. */
+			about:
+				'a daily trivia game he runs, with 5,000+ daily players. Each day is a new expedition up five camps; each camp asks a "Name a…" question, like "Name a season", and some correct answers are secretly duds (there, Summer and Winter): name one and you slip. Beat the clock with safe answers all the way to the summit, then share how high you got'
+		},
+		{
+			label: 'r/SummitParty',
+			href: 'https://www.reddit.com/r/SummitParty/',
+			note: 'Play Summit on Reddit too.',
+			about: 'the same game, also playable on Reddit'
 		}
-	]
+	] as { label: string; href: string; note: string; about?: string }[]
 };
 
 /** Whether the new single is out yet. Checked when asked, not at load. */
@@ -272,12 +289,21 @@ function releaseLine(): string {
 }
 
 export interface Image {
-	/** Put files in `static/work/` and reference them as `/work/aquinox-01.png`. */
-	src: string;
+	/** Put files in `static/work/` and reference them as `/work/aquinox-01.png`.
+	    Left out, the page shows an empty frame in its place, with the alt
+	    text saying what goes there: a placeholder until the picture exists. */
+	src?: string;
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
+	/** A tall shape, as CSS aspect-ratio (`9 / 16` for a phone). Set, the
+	    picture keeps to a phone's width and sits in a grid in the gallery;
+	    a placeholder takes the shape, a real image keeps its own. */
+	ratio?: string;
 	caption?: string;
 }
+
+/** A headline figure: the number, and what it measures. */
+export type Stat = { value: string; label: string };
 
 export interface CaseStudy {
 	slug: string;
@@ -294,10 +320,13 @@ export interface CaseStudy {
 	/** One line under the title on the index card: what it is, no numbers
 	    (the card shows those as figures beside it). */
 	tagline: string;
-	/** Job title on the project. */
+	/** Job title on the project. Short: the byline carries it too. */
 	role: string;
-	/** Who else was on it, when that says something about scope. */
-	team?: string;
+	/** What the role covered, as dot points under it. */
+	scope?: string[];
+	/** Who else was on it, when that says something about scope. A list
+	    reads as dot points. */
+	team?: string | string[];
 	/** The company, or the client and who it was for. */
 	client?: string;
 	/** Optional while a study is a draft and the dates aren't confirmed. */
@@ -307,21 +336,40 @@ export interface CaseStudy {
 	impact?: { value: string; label: string }[];
 	/** Why it mattered, to the people using it and to the business. Markdown. */
 	problem: string;
+	/** How the research was done, in plain words, before what it found.
+	    Markdown. */
+	research?: string;
+	/** A picture of the research, such as a diagram, between the method
+	    and the findings. */
+	researchShot?: Image;
+	/** What research turned up, numbered so the work after it can answer
+	    each one in turn. Markdown bodies. Left out, so is the section. */
+	findings?: { title: string; body: string }[];
+	/** Headings to use in place of "What I found", "Key decisions" and
+	    "Testing", when those aren't what the sections are. */
+	labels?: { findings?: string; decisions?: string; testing?: string };
 	/** What Dzaky personally owned, as distinct from the team. An empty list
 	    leaves the section out, for a draft that hasn't got there yet. */
 	owned: string[];
 	/** The few calls that shaped the work, each with what it cost. Markdown.
 	    Empty leaves the section out. */
-	decisions: { title: string; body: string; shot?: Image }[];
+	decisions: { title: string; body: string; shot?: Image; answers?: number }[];
+	/** How it was tested, what testing changed, and for a valuation trial
+	    what it was worth. Markdown, or parts in order: markdown strings and
+	    rows of big figures, set like the results at the top. */
+	testing?: string | (string | Stat[])[];
 	/** What changed. Markdown. Left out until there is something to say. */
 	outcome?: string;
 	/** Said by stakeholders and users, with their role. */
 	quotes?: { text: string; by: string }[];
+	/** Where to try the real thing, such as app store links, under a line
+	    like "Download the app yourself". */
+	tryIt?: { title: string; links: { label: string; href: string }[]; note?: string };
 	/** A closing line, such as what can't be shown publicly. */
 	note?: string;
 	/** Sits at the top of the panel. */
 	cover?: Image;
-	/** Shown after "What I did". */
+	/** The gallery, after the outcome. */
 	shots?: Image[];
 	/**
 	 * Still being written up. The card gets an "In progress" chip, the study
@@ -329,9 +377,36 @@ export interface CaseStudy {
 	 * story. Delete the line once the write-up is done.
 	 */
 	draft?: boolean;
+	/**
+	 * Kept here but off the site entirely: not listed, not matched, and not
+	 * something the live agent can read. For a study waiting on its screens.
+	 */
+	hidden?: boolean;
+	/**
+	 * Finishes "Dzaky is a product designer that has …" on the case study's
+	 * card on the home screen. Keep it short, and to facts the case study
+	 * states.
+	 */
+	headline?: string;
+	/**
+	 * The card on the home screen: a solid brand colour standing in for a
+	 * thumbnail. `label` is the brand's name (what a screen reader hears when
+	 * logos stand in for it), and `fg` must read on `bg` at 4.5:1.
+	 */
+	brand?: {
+		label: string;
+		bg: string;
+		fg: string;
+		/** Logos shown in place of the label, drawn in `fg` unless `logoColour`. */
+		logos?: BrandLogo[];
+		/** Keep the logos' own colours: only on pale cards, where they read. */
+		logoColour?: boolean;
+	};
 }
 
-export const CASE_STUDIES: CaseStudy[] = [
+export type BrandLogo = 'kmart' | 'target' | 'suzuki' | 'asahi' | 'auspost';
+
+const ALL_CASE_STUDIES: CaseStudy[] = [
 	// ---------------------------------------------------------------------
 	// Every number, date, role and client here is real, drawn from Dzaky's own
 	// case study and resume. Structured the way design hiring managers at big
@@ -340,15 +415,158 @@ export const CASE_STUDIES: CaseStudy[] = [
 	// it is left out, not bracketed — this is what recruiters read.
 	// ---------------------------------------------------------------------
 	{
-		slug: 'frontline-agents',
+		// His flagship, so it leads the list and answers "show me an interesting
+		// case study". From his project write-up, kept public-safe: no internal
+		// links, store numbers, repo names or staff names; percentages and
+		// rounded estimates only (cleared by him). Cycle 16 was all him; in
+		// cycle 17 Victor (backend engineer) extended the data aggregation on
+		// his architecture and data mapping. A draft until there are screens of the Control
+		// Centre, the drawer and the trigger cards.
+		slug: 'manager-assist',
+		headline: 'built AI worth ~$4M a year',
+		brand: { label: 'Kmart and Target', bg: '#A0102A', fg: '#FFFFFF', logos: ['target', 'kmart'] },
 		draft: true,
-		name: 'Agents for Retail Frontliners',
+		name: 'Manager Assistant',
 		keywords: [
 			// Not a description of the work — it is how the first quick prompt
 			// reaches this study. Strong keywords count triple, so "show me an
 			// interesting case study" opens this one rather than scoring 1 on the
 			// projects index for "case study".
 			'interesting',
+			'manager assist',
+			'mai',
+			'store manager',
+			'store managers',
+			'control centre',
+			'operating layer',
+			'decant',
+			'rostering',
+			'roster',
+			'workflows',
+			'watchlist'
+		],
+		// Written for the general public, not retail insiders: plain words for
+		// the store's jobs (no "decant", "dock", "rostered", "manifest"), and no
+		// internal tool or team names. Facts and numbers as he gave them, plus
+		// his Cycle 17 keynote (overview layout, workflows, devices, origin).
+		summary:
+			'An AI assistant for Kmart and Target store managers: one screen instead of a dozen systems, showing what needs attention and drafting the fix. 98% of pilot answers were backed by real store data; now rolling out to every store.',
+		org: 'Kmart and Target',
+		client: 'Kmart Group (Kmart and Target)',
+		tagline: "A store manager's morning on one screen, with the next step worked out.",
+		role: 'Senior Product Designer',
+		scope: ['Started the project', 'Ethnography', 'Design and architecture', 'The build', 'Evals, orchestration and harness tuning', 'Observability and telemetry', 'Valuation trial'],
+		team: ['Solo at first', 'A backend engineer joined for phase two, extending data access on my architecture'],
+		impact: [
+			{ value: '98.1%', label: 'Answers backed by real store data' },
+			{ value: '82%', label: 'Judgement calls that got a clear recommendation' },
+			{ value: '~$4M', label: 'Value a year, as calculated with the finance team' }
+		],
+		problem: `Kmart and Target run hundreds of discount stores across Australia. Each store manager owns all of it: staff, shifts, deliveries, shelves and sales.
+
+Their day began in the back office, piecing the picture together one system at a time.
+
+**The question:** could a manager walk in and know what needs attention, and what to do, without that hour at the desk? A rough ChatGPT prototype proved they wanted the help.`,
+		research: `No Kmart project starts without ethnography. If it touches refilling clothing racks, unpacking deliveries or packing online orders for pickup, you do that job yourself until you understand it.
+
+I shadowed managers, worked alongside them and did the jobs myself. I asked, listened and let them talk, then went back through hours of recordings and notes. I stayed embedded at every stage.
+
+Three things stood out, and each one shaped a part of the build.`,
+		researchShot: {
+			alt: "Diagram: a manager's morning, walking between the back office and about a dozen systems, and where the three findings come from."
+		},
+		findings: [
+			{
+				title: 'A dozen systems before the day starts',
+				body: `45 to 60 minutes across about a dozen systems: five sets of reports, plus schedules, tasks, training, email and deliveries.`
+			},
+			{
+				title: 'Every report looks backwards',
+				body: `Reports show yesterday. Why, and what to do next, was left to the manager.`
+			},
+			{
+				title: 'Nothing joins up',
+				body: `The systems don't talk, and update at different speeds: sales live, tasks hourly, wages daily. Checking tonight's delivery against tonight's shifts meant doing it by hand.`
+			}
+		],
+		owned: [],
+		labels: { findings: 'Ethnography', decisions: 'Design and build', testing: 'Valuation trial' },
+		decisions: [
+			{
+				title: 'Straight to the answer',
+				answers: 1,
+				body: `Every question used to mean walking back to the office, logging in, setting filters, opening the next system, writing notes and piecing it together. Now managers ask wherever they are, on the store computer, a tablet, a phone or a handheld scanner, and get one answer.
+
+Quick, and extremely accurate. Code pulls from every system and does the maths; the AI only explains, because an AI doing maths will sometimes make numbers up. Missing data shows as "Unavailable", never a zero that looks real. Figures match how head office calculates them.`,
+				shot: {
+					alt: 'A manager asking on a phone on the shop floor: one answer drawn from several systems, with its sources.',
+					ratio: '9 / 16'
+				}
+			},
+			{
+				title: 'Systems Diagnosis',
+				answers: 2,
+				body: `The assistant diagnoses the store and puts the numbers a manager should see in front of them, based on whatever is going wrong today. A panel links each number to the work behind it and picks the top three. Below, actions sorted worst first, each with its cause, source, freshness and a one-tap next step.
+
+It doesn't take away what they're used to: a personal watchlist of the numbers they always check, curated by the managers themselves. Tap anything and the chat beside it explains.`,
+				shot: {
+					alt: "Systems Diagnosis: the numbers to see today, the panel linking them to work, actions worst first, and the manager's own watchlist."
+				}
+			},
+			{
+				title: 'Workflows: expertise for everyone',
+				answers: 3,
+				body: `Workflows, built with store managers, package operational expertise so any manager can use it. One cross-checks who hasn't been trained yet against today's roster, giving a list of people you can train today. Another builds a customer satisfaction (NPS) graph for reporting. Others suggest display changes that lift sales, or staff the day's delivery down to time per pallet.
+
+Managers build their own and share them with every store, so a better way of working doesn't stay in one. Anything that changes the store, like a shift change, comes back as a draft to approve.`,
+				shot: {
+					alt: "The training workflow: team members not yet trained, checked against today's roster."
+				}
+			}
+		],
+		testing: [
+			`At Kmart, a project without a valuation trial and a modelled value counts as a failure. Manager Assistant ran in **three stores with 12 managers**, and I tested it with them in person.
+
+**Performance.** 271 questions took 1,625 lookups, about six systems each: the stitching-together managers used to do by hand.`,
+			[
+				{ value: '98.1%', label: 'Answers backed by real data; none of the five misses got a number wrong' },
+				{ value: '82%', label: 'Judgement calls that got a clear recommendation' },
+				{ value: '~40%', label: 'Chats with a follow-up, almost always after a good answer' },
+				{ value: '45/46', label: 'Workflow runs finished' }
+			],
+			`**Value.** Modelled by the company's data and finance teams. Saved time counted as evidence, not money; only changed paid hours counted.`,
+			[
+				{ value: '~$4M', label: 'Direct value a year' },
+				{ value: '~$24M', label: 'Value unlocked by getting existing planning tools used' },
+				{ value: '$0.9–1.9M', label: 'A year from better scheduling alone, across 269 stores' }
+			],
+			`**What changed.**
+
+- **Ahead, not back.** Managers asked about tomorrow's delivery, not yesterday's sales. The overview became a planner for the next day or two.
+- **Nobody pressed the workflow buttons.** None of 46 runs started from one; managers pasted our ready-made instructions instead, including a 28,000-character delivery plan used 11 times. Workflows became cards that appear when the data arrives.
+- **Two jobs, two screens.** Store managers plan at a desk; shift managers spend 90% of the shift on the floor. It split into a desktop hub and a phone card deck.`
+		],
+		outcome: `**Rolling out to every store.** After the trial, the business is taking Manager Assistant to all its stores, and wants new store tools delivered through it rather than as more separate systems. The pilot became the platform.
+
+**Next:** track which suggestions managers accept, change or reject; replace pasted instructions with cards that appear on their own; keep staff records out of chats; move from drafting changes to making them.`,
+		cover: {
+			alt: 'Manager Assistant on the store computer: the overview a manager sees first thing in the morning.'
+		},
+		shots: [
+			{ alt: 'The desktop hub where store managers plan.' },
+			{ alt: 'The quick-tap card deck for managers on the shop floor.', ratio: '9 / 16' },
+			{ alt: 'The assistant on a handheld scanner.', ratio: '9 / 16' }
+		]
+	},
+	{
+		slug: 'frontline-agents',
+		headline: 'gave 30,000 store staff an AI they can talk to',
+		brand: { label: 'Kmart and Target', bg: '#141414', fg: '#FFFFFF', logos: ['target', 'kmart'] },
+		draft: true,
+		name: 'Team Assistant',
+		keywords: [
+			// Its earlier title, so anyone who saw it on the resume still lands here.
+			'agents for retail frontliners',
 			'kmart',
 			'voice',
 			'voice ai',
@@ -362,34 +580,40 @@ export const CASE_STUDIES: CaseStudy[] = [
 			'stores',
 			'conversational'
 		],
+		// Written for the general public: plain words for the shop floor and the
+		// tech (no "intent recognition", "atomic chunks", "VoIP", "Decant
+		// Manager"). Facts and numbers unchanged.
 		summary:
-			'A voice-first AI assistant that gives store teams instant, sourced answers mid-task. Live across 300+ stores and 30,000 team members.',
-		org: 'Kmart',
-		tagline: 'Voice-first AI that gives store teams sourced answers mid-task.',
-		role: 'Design engineer',
-		team: 'With a backend engineer and a PM',
-		client: 'Kmart Australia',
+			'An AI assistant that store staff can simply talk to while they work, and get a quick answer showing where it came from. Live across 300+ stores and 30,000 team members.',
+		org: 'Kmart and Target',
+		tagline: 'Store staff ask out loud, mid-task, and get an answer they can trust.',
+		role: 'Senior Product Designer, design lead',
+		scope: ['Ethnography', 'Interaction and conversation design', 'The front end'],
+		team: ['A backend engineer', 'A PM'],
+		client: 'Kmart Group (Kmart and Target)',
 		period: 'Jul – Dec 2025',
 		impact: [
 			{ value: '300+', label: 'Stores live' },
-			{ value: '$40M', label: 'Projected ROI' },
-			{ value: '−35%', label: 'New-staff ramp-up time' },
+			{ value: '$40M', label: 'Projected return on investment' },
+			{ value: '−35%', label: 'Time for new staff to get up to speed' },
 			{ value: '+25%', label: 'Task completion' }
 		],
-		problem: `A half-century-old company with no retrievable knowledge base. New hires and veterans alike were expected to simply know the answer: a policy detail, an edge case, what to do when something went wrong. When they didn't, they asked around, guessed, or told the customer the wrong thing.
+		problem: `Picture working on the floor of a Kmart or Target. A customer wants to return something, someone asks where the yellow sweaters are, a delivery needs unpacking safely. Staff were expected to just know the answer: a policy detail, an unusual case, what to do when something went wrong.
+
+The company is half a century old, and what it knew was spread across long documents nobody could search. When staff didn't know, they asked around, guessed, or told the customer the wrong thing.
 
 That cost showed up in five places at once:
 
-- **Compliance:** inconsistent answers become inconsistent standards.
-- **Safety:** an incorrect crisis response leads to incidents.
-- **Revenue:** poor resolution, lost trust, churn.
-- **Productivity:** time spent hunting for an answer instead of serving a customer.
-- **Psychological safety:** staff expected to know, with nowhere to turn.
+- **Consistency:** different answers in different stores means different standards.
+- **Safety:** the wrong response in an emergency leads to incidents.
+- **Sales:** problems left unsolved, lost trust, customers who don't come back.
+- **Time:** minutes spent hunting for an answer instead of serving a customer.
+- **Confidence:** staff expected to know, with nowhere to turn.
 
-Across 200+ stores it had been quietly breaking down for years, unnoticed because nobody was measuring it. The position we took: knowledge shouldn't depend on tenure or memory.`,
-		outcome: `Live across 300+ stores and around 30,000 team members, against a $40M projected ROI. Intent-recognition accuracy rose 18%, ramp-up time for new staff fell 35% and task completion rose 25%.
+Across 200+ stores it had been quietly going wrong for years, unnoticed because nobody was measuring it. The position we took: knowing the answer shouldn't depend on how long you've worked there or what you happen to remember.`,
+		outcome: `Live across 300+ stores and around 30,000 team members, against a projected $40M return. It got 18% better at understanding what people were asking, new staff got up to speed 35% faster, and task completion rose 25%.
 
-The result that mattered most was who used it. Service Desk, the role with the least slack and some of the longest tenure in the building, became one of the heaviest user groups, mostly on return policy. If experienced staff in the hardest role still reached for it constantly, the premise held.`,
+The result that mattered most was who used it. The service desk, where customers bring returns and problems, has the least spare time and some of the longest-serving staff in the store. It became one of the heaviest users, mostly for questions about the returns policy. If experienced staff in the hardest job still reached for it all the time, the idea worked.`,
 		quotes: [
 			{
 				text: 'No retailer has ever done this before, this is innovation.',
@@ -400,105 +624,415 @@ The result that mattered most was who used it. Service Desk, the role with the l
 		],
 		note: 'The engagement is commercially sensitive, so this is a high-level overview. Happy to walk through the detail directly.',
 		owned: [
-			'Product strategy and the voice-first interaction model',
-			"Conversation design, including how it behaves when it doesn't know",
-			'Research on the shop floor: 50+ hours live with staff, 45+ team members tested',
-			'The knowledge base: 120+ legacy documents parsed into atomic, retrievable pieces',
-			'The front end'
+			'The product plan, and the call to make it something you talk to',
+			"How it talks, including what it does when it doesn't know",
+			'Research on the shop floor: 50+ hours alongside staff, and testing with 45+ team members',
+			'Its library of answers: 120+ old documents broken into small pieces it can find and quote',
+			'The front end: the part people see and use'
 		],
 		decisions: [
 			{
-				title: 'Voice first, with text as the fallback',
-				body: `Staff need answers mid-task: hands on a box cutter, decanting stock, serving a customer at the register. Stopping to type is slow, and in a lot of those moments it isn't safe or compliant either. Voice was the only interface that let someone ask without putting down what they were holding.
+				title: 'Talk first, type if you need to',
+				body: `Staff need answers in the middle of a task: holding a box cutter, unpacking stock, serving a customer at the register. Stopping to type is slow, and in many of those moments it isn't safe or allowed either. Speaking was the only way to ask without putting down what they were holding.
 
-**Tradeoff:** voice made it a hardware problem too. We built a two-channel VoIP setup and upgraded headsets so the assistant runs alongside radio comms, with no switching devices mid-task. Text input went in for loud floors, hearing differences or simple preference. Voice is the fast path, not the only path.`,
+**Tradeoff:** speaking made it a hardware problem too. We set up upgraded headsets with two channels, the store radio on one and the assistant on the other, so nobody switches devices mid-task. Typing stayed for loud areas, hearing differences or simple preference. Talking is the fast way, not the only way.`,
 				shot: {
 					src: '/work/frontline-01.svg',
 					alt: 'Store radio on channel one and the assistant on channel two, both feeding a single headset, with a typed-input fallback beside it.',
 					caption:
-						'Two channels into one headset, so nobody switches hardware mid-task — and a typed path for anyone who cannot or would rather not speak.'
+						"The store radio and the assistant in one headset, so nobody swaps devices mid-task, and typing for anyone who can't or would rather not speak."
 				}
 			},
 			{
-				title: 'Speed before everything',
-				body: `Testing showed slowness alone was enough to kill trust, even when the answer underneath was correct. Help only counts if it arrives as fast as the moment does.
+				title: "Fast, or it doesn't count",
+				body: `Testing showed that a slow answer was enough to lose people's trust, even when it was right. Help only counts if it arrives while the moment is still happening.
 
-**Tradeoff:** a dedicated engineer, brought on solely to solve for latency. No amount of accuracy matters if it lands too late to use.`
+**Tradeoff:** an engineer brought on just to make it faster. No amount of accuracy matters if the answer comes too late to use.`
 			},
 			{
-				title: 'When unsure, default to safety',
-				body: `Calibration means knowing what to do when the system doesn't know. Someone facing a safety incident should not be negotiating with an AI that can't help them.
+				title: 'When unsure, play it safe',
+				body: `The assistant has to know what to do when it doesn't know. Someone dealing with a safety emergency shouldn't be going back and forth with an AI that can't help them.
 
-**Tradeoff:** the unknown case falls back to an internet search and an instruction to call triple zero. The ideal answer was the Decant Manager, but under genuine uncertainty the safest answer wins.`,
+**Tradeoff:** when it can't find an answer it trusts, it falls back to a web search and tells them to call triple zero, Australia's emergency number. The ideal answer would have been the manager in charge of unpacking deliveries, but when it's genuinely unsure, the safest answer wins.`,
 				shot: {
 					src: '/work/frontline-03.svg',
-					alt: 'A safety query passing through a confidence gate that falls below threshold, routing to an internet search and an instruction to call triple zero.',
-					caption: 'The unknown-answer path. When unsure, default to safety.'
+					alt: "A safety question the assistant isn't sure about, sent to a web search and an instruction to call triple zero.",
+					caption: "What happens when it doesn't know: play it safe."
 				}
 			},
 			{
 				title: 'Teach it how to answer, not just what to know',
-				body: `There was no source of truth to plug into, so we built one: policy, protocols, training modules, product, signage, laws, manuals and contracts. 120+ documents, mostly long legacy PDFs and decks never built to be searched, broken into atomic, retrievable pieces by a purpose-written parser. A testing suite then trained how it responds, so the answer that comes back matches what a real person asking a real question needs.`,
+				body: `There was nothing to plug it into, so we built it: policies, procedures, training, products, signs, laws, manuals and contracts. 120+ documents, mostly long old PDFs and slide decks never meant to be searched, broken into small self-contained pieces by a tool written for the job, so the assistant can find exactly the right one. A set of tests then shaped how it replies, so the answer that comes back is what a real person asking a real question needs.`,
 				shot: {
 					src: '/work/frontline-02.svg',
 					alt: 'A four-stage pipeline: 120-plus legacy PDFs and decks, into a parser that splits, tags and embeds them, into a grid of atomic chunks, into ranked retrieval.',
-					caption: 'Legacy documents nobody could search, broken into pieces that could be.'
+					caption: 'Old documents nobody could search, broken into pieces that could be.'
 				}
 			}
 		],
 		cover: {
-			src: '/work/frontline-cover.svg',
-			alt: 'The assistant mid-query: a live waveform beside the spoken question, an answer returned in under a second with its policy source cited, and the knowledge categories it drew on underneath.',
-			caption: 'A question asked hands-free, answered with its source attached.'
+			src: '/work/frontline-floor.jpg',
+			alt: 'A team member on the shop floor holds a phone running the assistant. They asked "Where are yellow sweaters?" and it answered with the closest matching products, each with its keycode and where it sits in the store.',
+			caption: 'Asked out loud on the floor, answered with where to find it.'
 		}
 	},
 	{
-		slug: 'motion-to-dismiss',
+		// The FASTag story (context, problems, the question, what he designed,
+		// result) is from his own write-up. Launch numbers still to come.
+		// From Dzaky: part of a larger Frog squad; he owned FASTag, parking,
+		// service booking with the dealer locator in the app, and NEXA's whole
+		// configurator line. Ratings, downloads, chart position, reviews and
+		// screens from the App Store (India) and Google Play (India) listings,
+		// read 13 Dec 2026; reviews quoted verbatim, reviewers not named. The
+		// app has moved on since his time, so the reviews are of the app as
+		// it is now. Dates, what was hard and NEXA screens still to come.
+		slug: 'maruti-suzuki',
+		headline: 'designed for a 4.7★ car app with 1M+ downloads',
+		brand: { label: 'Maruti Suzuki', bg: '#1C3F94', fg: '#FFFFFF', logos: ['suzuki'] },
 		draft: true,
-		name: 'Motion to Dismiss',
-		// No bare 'ember' (it is inside "remember", "November") and no bare 'motion'
-		// ("motion design" is a skills question). `name` already contributes
-		// 'motion to dismiss' as a strong keyword.
-		keywords: ['ember ai', 'gibson dunn', 'gibson', 'legal', 'law firm', 'litigation', 'dismiss', 'documents'],
-		summary:
-			'Document classification, multi-level objection review and drafting, folded into one guided workflow for Gibson Dunn.',
-		org: 'Ember AI',
-		tagline: 'Classification, objection review and drafting as one guided legal workflow.',
-		role: 'Product designer',
-		client: 'Gibson Dunn, through Ember AI',
-		period: '2026 – ongoing',
-		problem: `A Motion to Dismiss is assembled rather than written. You classify what's in the document set, work objections at several levels, then draft against whatever survives. Each is a different kind of attention, and when they live in separate tools, the state of a matter ends up held in someone's head and in a folder structure.`,
-		outcome: `Client review cycles compressed, and far less is lost between design and build: the prototype is the specification, so there's no second translation step. The work is ongoing.`,
-		owned: [
-			'End-to-end design across classification, objection review and drafting',
-			'Functional prototypes in code, used as the specification',
-			'Design decisions with the client, run as async walkthroughs'
+		name: 'Suzuki Super App',
+		keywords: [
+			'super app',
+			'maruti',
+			'maruti suzuki',
+			'suzuki',
+			'nexa',
+			'fastag',
+			'india',
+			'configurator',
+			'car',
+			'parking',
+			'dealer',
+			'service booking'
 		],
+		summary:
+			"Features for the Maruti Suzuki app, the companion app for India's largest carmaker: 1M+ downloads and rated 4.7★ from 68.9K reviews. Plus the whole car configurator line for NEXA, its premium range.",
+		org: 'Frog, for Maruti Suzuki',
+		client: 'Maruti Suzuki',
+		tagline:
+			"India's largest carmaker: tolls, parking, service booking and dealers in the app, and NEXA's car configurator.",
+		role: 'Product designer',
+		scope: [
+			'FASTag tolling',
+			'Parking',
+			'Service booking and the dealership locator',
+			"NEXA's entire car configurator line"
+		],
+		team: 'Part of a larger Frog squad',
+		impact: [
+			{ value: '4.7★', label: 'Google Play rating, from 68.9K reviews' },
+			{ value: '4.6★', label: 'App Store rating, from 14K ratings' },
+			{ value: '1M+', label: 'Android downloads' },
+			{ value: '#3', label: 'Top free in Auto & Vehicles on Google Play' }
+		],
+		tryIt: {
+			title: 'Download the app yourself',
+			links: [
+				{ label: 'App Store', href: 'https://apps.apple.com/in/app/maruti-suzuki/id6692616543' },
+				{ label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.maruti.icp' }
+			],
+			note: 'Available in India.'
+		},
+		problem: `Two pieces of work for India's largest carmaker: features in the Maruti Suzuki app, and NEXA's entire car configurator line. This is the story of one of them, **FASTag**.
+
+FASTag is India's mandatory toll tag: a tag on the windscreen pays tolls automatically, so every Maruti Suzuki owner already has one. Managing it, though, is spread across banks, toll booths, payment apps and text alerts.
+
+**The question:** could FASTag feel like part of owning the car, set up, topped up and tracked from one trusted place?`,
+		findings: [
+			{
+				title: 'Getting a tag is a chore',
+				body: `Drivers buy one from a bank or toll booth, hand over ID documents and type in vehicle details the manufacturer already has.`
+			},
+			{
+				title: 'Recharging is scattered',
+				body: `Every issuer has its own portal or app, so topping up means remembering where your tag came from.`
+			},
+			{
+				title: 'Nobody owns the experience',
+				body: `The car, the tag and the payments sit with different companies, so nowhere shows the full picture.`
+			},
+			{
+				title: 'You find out too late',
+				body: `Drivers learn about a low balance or a charge from a text after the fact, sometimes stuck at the barrier or paying a penalty.`
+			}
+		],
+		owned: [],
+		labels: { findings: 'What made it hard', decisions: 'What I designed' },
 		decisions: [
 			{
-				title: 'One workflow, not three tools',
-				body: `Classification, objection review and drafting are designed as one guided workflow rather than three products. Each stage hands the next enough context that nobody has to re-establish where they are.`
+				title: 'Setup tied to the car',
+				answers: 1,
+				body: `The app already knows the owner, the car and its registration, so FASTag links straight to them. Nothing to re-enter.`,
+				shot: {
+					alt: "Setup: FASTag linked to the owner's car and registration.",
+					ratio: '9 / 16'
+				}
 			},
 			{
-				title: 'Prototype in code, not in Figma',
-				body: `It's a content-heavy application, so most of the real design problem is density and hierarchy under actual documents. A four-hundred-page matter behaves nothing like a Figma frame, and the interaction decisions that matter only surface at real volume.
+				title: 'Recharge on the spot',
+				answers: 2,
+				body: `Top up in a few taps, whenever it's needed, even right before or during a trip.`,
+				shot: {
+					alt: 'The FASTag recharge flow.',
+					ratio: '9 / 16'
+				}
+			},
+			{
+				title: 'One place for everything',
+				answers: 3,
+				body: `Balance, recharges and toll activity sit beside the rest of the owner's car services. A step toward everything about owning a Suzuki living in one app.`,
+				shot: {
+					src: '/work/suzuki-my-car.webp',
+					alt: 'My Car: the owner’s car with quick actions for Challan, FASTag with its balance, and Policy.',
+					caption: 'My Car, with the FASTag balance in its quick actions.',
+					ratio: '720 / 1561'
+				}
+			}
+		],
+		outcome: `FASTag is live in the Maruti Suzuki app: owners set it up, recharge it and keep track of it in one place.
 
-**Payoff:** the prototype is the specification, so nothing is lost translating design into build.`
+**For the business,** it gives people a reason to open the app regularly, not just at service time, which strengthens the case for the super app.
+
+Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on the App Store** from 14K ratings.`,
+		quotes: [
+			{
+				text: "The app's design is really clean and modern. Everything is easy to find, and it runs smoothly without any lag. Checking car details and booking a service has become so much easier now.",
+				by: '5★ review on Google Play, December 2026'
 			},
 			{
-				title: 'Walkthroughs, not decks',
-				body: `Nuanced decisions go to the client as async walkthroughs instead of slide decks, so they review the real behaviour rather than a picture of it.`
+				text: 'This app is really convenient, it has a dashboard to keep track of the essentials (PUC, Fastag, Insurance, Warranty, etc.) for your car. The UI is also really clean, visually very appealing.',
+				by: '4★ review on Google Play, September 2026'
+			},
+			{
+				text: 'A very useful app with most of the details pertaining to my Car including the Fastag balance and recharge.',
+				by: '5★ review on Google Play, September 2026'
+			}
+		],
+		note: 'Ratings, reviews and screens from the app’s store listings, December 2026. The app has kept evolving since my time on it.',
+		cover: {
+			src: '/work/suzuki-home.webp',
+			alt: 'The Maruti Suzuki app home screen: top offerings including Book Service, Buy Accessories, Recharge FASTag, Check for Challan and Service Hub.',
+			caption: 'Home, with FASTag recharge one tap away.',
+			ratio: '720 / 1561'
+		},
+		shots: [
+			{
+				src: '/work/suzuki-service.webp',
+				alt: 'Book a Service: pick a car, see due periodic services, then a booking card with the date, a Rush day tag and the service centre with its address.',
+				caption: 'Service booking and the dealership locator, which I designed.',
+				ratio: '720 / 1561'
+			},
+			{
+				src: '/work/suzuki-compare.webp',
+				alt: 'Car Comparison: one car added, a slot to add another, and NEXA and Arena suggestions.',
+				caption: 'Comparing cars.',
+				ratio: '720 / 1561'
+			},
+			{
+				src: '/work/suzuki-accessories.webp',
+				alt: 'Buy Accessories: categories such as body graphics, bumper protectors and mud flaps, for the owner’s car.',
+				caption: 'Genuine accessories.',
+				ratio: '720 / 1561'
+			},
+			{
+				src: '/work/suzuki-rewards.webp',
+				alt: 'Rewards: lifetime and redeemable loyalty points, progress to the next tier, and benefits.',
+				caption: 'Rewards.',
+				ratio: '720 / 1561'
 			}
 		]
 	},
 	{
-		// Early draft: the problem and his role, from his own description. Dates,
-		// team, what he owned, decisions and outcome to come.
+		// From Dzaky: made at Frog; the goal was one system to unify every
+		// Australia Post experience, from the app and website to acquired
+		// businesses like StarTrack; it's in use now. Still to come: his exact
+		// part and the team, dates, adoption numbers and what can be shown.
+		// Figures: 9.3M app users, 11.9M MyPost customers and ~2 billion items
+		// (FY26 annual report); 1.005 billion digital visits and 299,471
+		// MyPost Business customers (auspost.com.au fast facts, FY26); StarTrack fully bought out in 2012 (ACCC review, Post &
+		// Parcel).
+		slug: 'australia-post',
+		headline: 'created the design system unifying Australia Post',
+		brand: { label: 'Australia Post', bg: '#DC1928', fg: '#FFFFFF', logos: ['auspost'] },
+		draft: true,
+		name: 'Next Gen Design System',
+		keywords: [
+			'australia post',
+			'auspost',
+			'aus post',
+			'startrack',
+			'star track',
+			'next gen',
+			'design system'
+		],
+		summary:
+			"Australia Post's Next Gen Design System, made at Frog: one system to unify every experience, from the app and website to acquired businesses like StarTrack. It's in use today.",
+		org: 'Frog, for Australia Post',
+		client: 'Australia Post',
+		tagline: 'One design system for every Australia Post experience: the app, the website and StarTrack.',
+		impact: [
+			{ value: '9.3M', label: 'AusPost app users' },
+			{ value: '1B+', label: 'Digital visits a year' },
+			{ value: '11.9M', label: 'MyPost customers' },
+			{ value: '299K', label: 'Businesses on MyPost Business' }
+		],
+		role: 'Product designer',
+		scope: ['Created the Next Gen Design System'],
+		problem: `Australia Post is the country's national postal service, owned by the government. It delivers about 2 billion items a year and owns StarTrack, a freight and parcel business it fully bought in 2012.
+
+Customers meet it through many experiences: the app, the website, StarTrack and more.
+
+**The goal:** one design system to unify all of them.`,
+		owned: [],
+		decisions: [],
+		outcome: `The Next Gen Design System is in use today.`,
+		cover: {
+			src: '/work/auspost-home.webp',
+			alt: 'The auspost.com.au home page: a red hero, a card to track a delivery or search the site, and quick links.',
+			caption: 'auspost.com.au, built on the Next Gen Design System.'
+		},
+		// Screens from the live site (December 2026) and the app's App Store
+		// listing.
+		shots: [
+			{
+				src: '/work/auspost-startrack.webp',
+				alt: 'The StarTrack business page, in StarTrack blue.',
+				caption: 'StarTrack: the same system in its own colours.'
+			},
+			{
+				src: '/work/auspost-business.webp',
+				alt: 'The MyPost Business landing page, with a sign-up button and tabs.'
+			},
+			{
+				src: '/work/auspost-business-features.webp',
+				alt: 'MyPost Business feature cards in a carousel.'
+			},
+			{
+				src: '/work/auspost-locations.webp',
+				alt: 'A search card to find a location or service, with a type menu and filters.'
+			},
+			{
+				src: '/work/auspost-app-track.webp',
+				alt: 'The app: tracking one parcel, with a safe-place option.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-dark.webp',
+				alt: 'The app in dark mode: a list of tracked parcels.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-notify.webp',
+				alt: 'The app: a delivery notification.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-collect.webp',
+				alt: 'The app: a QR code to collect a parcel at a Post Office.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-safe-place.webp',
+				alt: 'The app: a photo showing where a parcel was left.',
+				ratio: '720 / 1558'
+			},
+			{
+				src: '/work/auspost-app-collect-for-me.webp',
+				alt: 'The app: a form to let someone else collect a parcel.',
+				ratio: '720 / 1558'
+			}
+		]
+	},
+	{
+		// His own product. Facts from him (5,000+ daily players, the control
+		// tower) and from the live game and its privacy policy. How players
+		// find it and next-day return rates still to come, plus screens.
+		slug: 'summit',
+		// Off the site until there are control tower screens to show. To bring
+		// it back, drop `hidden` (its card line was 'made a game with 5,000+
+		// daily players').
+		hidden: true,
+		brand: { label: 'Summit', bg: '#141F38', fg: '#F5ECD9' },
+		draft: true,
+		name: 'Summit',
+		keywords: ['summit', 'summit.party', 'trivia', 'daily game', 'game', 'reddit', 'control tower'],
+		summary:
+			'A daily trivia climb I designed, built and run on my own, with 5,000+ daily players on the web and Reddit. Some right answers are secretly duds, and a control tower I built shows me every player, question and piece of feedback.',
+		org: 'Personal project',
+		tagline: 'A daily trivia climb with 5,000+ daily players. Name the answer, dodge the duds.',
+		role: 'Everything: game design, the build and running it day to day',
+		team: 'Solo',
+		period: '2026 – ongoing',
+		impact: [
+			{ value: '5,000+', label: 'Daily players' },
+			{ value: '2', label: 'Places to play: the web and Reddit' }
+		],
+		problem: `A daily game lives or dies on one thing: whether people come back tomorrow. That takes a puzzle that's quick to start, fair but not easy, and fresh every day.
+
+Running it alone adds a second problem. Someone has to write the questions, judge how hard they are, read every complaint and keep the whole thing healthy, and that someone is one person with a day job.`,
+		owned: [
+			'The game design: five camps, "Name a…" questions, duds and the clock',
+			'The build, on the web and on Reddit',
+			'The control tower: an observability dashboard for players, upcoming question banks, feedback and every metric',
+			'A question bank that groups itself by difficulty'
+		],
+		decisions: [
+			{
+				title: 'Some right answers are traps',
+				body: `Each camp asks a "Name a…" question, like "Name a season", where lots of answers are correct. But some correct answers are duds: for seasons, Summer and Winter make you slip. Name a safe one to climb, and race the clock all the way to the summit.
+
+**Payoff:** easy to start, since everyone can name a season, but never obvious. Every answer is a small bet.`
+			},
+			{
+				title: 'Feedback in one tap',
+				body: `After a climb, players can say what went wrong in a tap: the question was confusing, the duds felt unfair, my answer should have counted, it was too hard. All of it lands in the control tower.
+
+**Payoff:** I hear about a bad question the day it goes out, from the people who just played it.`
+			},
+			{
+				title: 'A control tower for a team of one',
+				body: `An observability dashboard for the whole game: who's playing, the question banks coming up, every piece of feedback and every metric behind it. Underneath, the question bank groups itself by difficulty, so upcoming days are lined up without hand-sorting.
+
+**Payoff:** one person can see the game's health at a glance and keep it fresh and fair without a team.`
+			},
+			{
+				title: 'Built to be shared',
+				body: `Every climb ends in a result worth posting, with "Can you reach the summit?" as the invite. And the game runs on Reddit as well as the web, where the community already is.
+
+**Payoff:** players bring the next players.`
+			},
+			{
+				title: 'Keep as little as possible',
+				body: `The game needs very little to run, so it keeps very little: the answers given, how far a climb got and whether the clock ended it. Hashed IP addresses are deleted after 48 hours.
+
+**Payoff:** nothing worth leaking, and nothing to explain away.`
+			}
+		],
+		outcome: `**5,000+ people play every day**, across the web and Reddit, and the control tower lets one person watch the players, the questions and the feedback without a team.`
+	},
+	{
+		// From Dzaky's project write-up. Kept public-safe on purpose: no internal
+		// links, warehouse table names, store numbers or exact sales figures.
+		// Percentages and rounded estimates are cleared by him. The ~$4M uses
+		// only the labour and markdown drivers of his model, whose arithmetic
+		// checks out; the recovered-sales driver doesn't, so it is left out.
+		// He led and built it all, except the geofencing aggregation, which
+		// Victor (backend engineer) built. Still a draft until
+		// there are screens of the wall builder and the task cards.
 		slug: 'evm-studio',
+		headline: 'made store displays sell 39% faster than planned',
+		brand: {
+			label: 'Kmart and Target',
+			bg: '#F3EEE6',
+			fg: '#1A1A1A',
+			logos: ['target', 'kmart'],
+			logoColour: true
+		},
 		draft: true,
 		name: 'EVM Studio',
 		keywords: [
 			'evm',
+			'easy visual merchandising',
 			'visual merchandising',
 			'merchandising',
 			'planogram',
@@ -506,57 +1040,144 @@ The result that mattered most was who used it. Service Desk, the role with the l
 			'apparel',
 			'clothing',
 			'garment',
+			'window',
+			'substitution',
 			'store layout',
 			'miro'
 		],
+		// Written for the general public: plain words for retail (no "focal
+		// walls", "size depth", "settable", "Spaceman"). Facts and numbers
+		// unchanged.
 		summary:
-			'One workspace where merchandising, design and visual merchandising plan a range together, connected to real stock and real store dimensions.',
-		org: 'Kmart',
-		tagline: 'Range planning, garment design and store layouts in one connected workspace.',
-		role: 'Product lead, working across product management and design',
-		problem: `A range passes through four teams, and none of them work in the same place. Merchandising plans in Spaceman. Design works in its own garment software. Visual merchandising lays out displays in Illustrator and Publisher. Supply chain sits outside all of it. And the store teams who actually build the displays get a PDF at the end.
-
-So nobody shares one up-to-date version, and every store gets the same plan whether or not it fits its space or its stock.
-
-EVM Studio puts the plans and designs in one shared workspace, connected to stock and to each store's real dimensions. Each store gets a plan tailored to it, and everyone can see how it will look in the store before anything ships.`,
-		owned: [],
-		decisions: []
-	},
-	{
-		slug: 'aquinox',
-		draft: true,
-		name: 'Aquinox',
-		keywords: ['aquinox', 'asahi', 'connected', 'hardware', 'device'],
-		summary:
-			'A connected hardware and software experience for Asahi — 45% faster selection, 20% less product waste, double the perceived value in concept testing.',
-		org: 'Frog, for Asahi',
-		tagline: 'A connected product, with hardware and software designed as one.',
-		role: 'Product designer',
-		client: 'Asahi, at Frog',
-		period: '2023 – 2025',
+			"Head office designs how every store's displays should look, but every store has different stock. EVM Studio rebuilds the plan each morning around what that store actually has. In the pilot, stand-in items drove 85% of the display's sales, and it sold 39% faster than the original plan was forecast to.",
+		org: 'Kmart and Target',
+		client: 'Kmart Group (Kmart and Target)',
+		tagline: "Head office's display plans, rebuilt every morning around what each store actually has.",
+		role: 'Senior Product Designer',
+		scope: ['Ethnography', 'Product and design', 'The build'],
+		team: ['Solo', 'A backend engineer on the location-based data'],
 		impact: [
-			{ value: '+45%', label: 'Selection speed' },
-			{ value: '−20%', label: 'Product waste' },
-			{ value: '2×', label: 'Perceived value' }
+			{ value: '85%', label: 'Display sales from stand-in items' },
+			{ value: '+39%', label: 'Faster sales than the original plan' },
+			{ value: '~$4M', label: 'Savings a year, modelled across 368 stores' }
 		],
-		problem: `Aquinox is a connected product: hardware on one side, software on the other, and a decision in the middle that only makes sense when you consider both. Design either half on its own and you get something that works in a demo and fails on a bench.`,
-		outcome: `Selection speed up 45% and product waste down 20%, and the two are the same finding: most of the waste came from the wrong choice rather than from overuse. Perceived value doubled in concept testing.`,
+		problem: `Walk into the clothing section of a Kmart or Target and the first things you see are the displays: the big feature walls and tables where clothes are styled together into outfits. These spots sell the most. Each season, head office designs how they should look and sends every store the plan as a 40+ page PDF, drawn as if every store had every item in every size.
+
+They don't. At the pilot store, only **18 of 32** planned womenswear styles had enough sizes to put out as designed. So staff hunted the stockroom with handheld scanners, guessed at substitutes, or waited for the mid-week delivery, leaving the best spots in the store half-empty through the busiest days of a new range.
+
+Underneath that, four teams plan each range in four different places: the team planning shelf space in a store-layout tool, the designers in their own clothing software, the display team in design and publishing software, and supply chain outside all of it. The store only gets the PDF at the end.`,
 		owned: [
-			'The end-to-end experience, hardware and software',
-			'The selection flow, settled together with the physical product'
+			'Where the product went, from defining the problem to the store pilot',
+			"Turning an expert's eye for displays into rules a computer can check",
+			'What store staff see: task cards with photos, sent to the app they already use',
+			"Building it: a web app running on Cloudflare with Google's Gemini AI model, fed by each store's live stock and sales"
 		],
 		decisions: [
 			{
-				title: 'Design both halves together',
-				body: `The interface couldn't be fitted around the hardware's constraints after the fact. The selection flow and the physical product were settled together, and the arguments about where each decision belonged, in the device or in the app, were the real work.`
+				title: 'Rules decide what fits, AI decides what looks good',
+				body: `Strict checks come first. Anything out of stock, short on sizes or too big for the display is ruled out before the AI sees it. Only then does the AI judge colour, shape and how the outfits work together.
+
+**Payoff:** the AI can't put an item on the wall that isn't in the store. It only ever picks between things that are.`
 			},
 			{
-				title: 'Make the right choice fast',
-				body: `Selection was the centre of it: getting someone to the right choice quickly, with enough information to be confident and not so much that they stall.`
+				title: 'Stand-ins, not gaps',
+				body: `An item only counts as ready to display with at least two of it in each size group, and a display only passes when 70% of it is ready. Below that, stand-ins fill the gaps in a set order: the same style in another colour first, then a similar cut, a piece that goes with the outfit, a proven best seller, and finally whatever looks closest.
+
+**Payoff:** the display goes up on Monday instead of waiting for stock. The best seller on the pilot wall was a stand-in, making 18% of the display's sales.`
+			},
+			{
+				title: 'Swap back when the stock arrives',
+				body: `The system keeps track of what's actually on display. When a delivery brings back enough sizes of the planned item, the store gets a task to put the original back up.
+
+**Payoff:** stores sell from day one and still end up with the designer's plan, instead of choosing one or the other.`
+			},
+			{
+				title: 'Send tasks where staff already work',
+				body: `Store teams won't log into a separate AI tool halfway through changing a display. So the instructions go out as task cards with photos, in the store task app they already use.
+
+**Payoff:** what head office intended is finally what ends up on the wall.`
 			}
-		]
+		],
+		outcome: `Tested on one womenswear display wall at one store. Stand-ins drove **85%** of the display's sales and **87%** of the items sold. The display sold items **39% faster** than the original plan was forecast to. Spots that would normally have sat empty sold stock on both the day the stand-ins went up and the day the originals went back.
+
+Modelled across all 368 clothing stores, that's about **52,000 staff hours a year** back on the shop floor (roughly $2M) and around **$2M a year** less lost to markdowns, the discounts needed to clear unsold stock: about **$4M a year** before counting a single extra sale.
+
+But it's one display over two days, so the next step is a fair comparison across a group of about 20 similar stores before it goes to every store.`
+	},
+	{
+		// From his Frog case study deck (Jun – Sep 2024); cleared by him to use.
+		// The resume quotes the same figures. A draft until there are screens
+		// of the unit and the app.
+		slug: 'aquinox',
+		// The one playful line among serious ones: each beat tops the last.
+		headline: 'designed a tap… that has a touchscreen?… and facial recognition?!',
+		brand: { label: 'Asahi', bg: '#CFE3D6', fg: '#0B2A5B', logos: ['asahi'], logoColour: true },
+		draft: true,
+		name: 'Aquinox',
+		keywords: [
+			'aquinox',
+			'asahi',
+			'connected',
+			'hardware',
+			'device',
+			'dispenser',
+			'beverage',
+			'drinks',
+			'companion app',
+			'facial recognition'
+		],
+		summary:
+			"An in-home drinks system for Asahi, designed at Frog: a dispenser over the kitchen sink that recognises who's standing at it and pours anything from water to premium drinks the way that person likes them, with a companion app. A fully tailored drink takes 3.2 seconds and two taps, and people said they'd pay twice the expected price.",
+		org: 'Frog, for Asahi',
+		tagline: 'Your drink, the way you like it, two taps from the kitchen sink.',
+		role: 'Lead product designer for the over-sink unit, with a supporting hand on the companion app: concepts, research, interaction design, the design system and rapid prototyping',
+		team: "A Frog team of two lead product designers (one per stream), a product manager, a creative technologist, two junior designers and a UX researcher, working alongside the client's industrial and brand design teams",
+		client: 'Asahi, at Frog',
+		period: 'Jun – Sep 2024',
+		impact: [
+			{ value: '3.2s', label: 'To pour a drink tailored to your profile' },
+			{ value: '2 taps', label: 'To your usual drink, any time of day' },
+			{ value: '2×', label: "What people said they'd pay vs the expected price" }
+		],
+		problem: `Australia's cost of living was squeezing household budgets, and families were cutting back on nights out. The client's drinks sales were falling with them. The way forward was to bring the drinks home, into the moments people entertain there.
+
+But a home drinks dispenser is a non-essential purchase. Handy access to the right drinks wasn't enough on its own: it needed a personal experience that set it apart and justified the price.`,
+		owned: [
+			'The interface built into the over-sink unit, from concept to tested design',
+			'A supporting hand on the companion app: profiles, favourite drinks and tracking',
+			'Components for the shared design system, used across both interfaces',
+			'Research and workshops with client stakeholders, and rapid prototypes to test with'
+		],
+		decisions: [
+			{
+				title: 'One tap to your drink, the way you like it',
+				body: `The unit recognises who's at the sink by their face and brings up their profile: their usual drinks, already set to their size, carbonation and temperature. One tap pours it, and it can still be changed mid-way if they change their mind.
+
+**Tradeoff:** every setting is a chance to add friction. So customisation lives in the profile, set once, and the pour itself stays simple: personalisation as a reward, not a chore.
+
+**Payoff:** a fully tailored drink in 3.2 seconds and two taps.`
+			},
+			{
+				title: 'Every drink on one screen',
+				body: `Instead of rows of buttons and settings menus, one layout holds every drink, so moving between them is almost instant. That matters most when you're pouring for guests with different tastes and don't want to stop the conversation to do it.`
+			},
+			{
+				title: 'Water first, the right drink at the right moment',
+				body: `Most of what a household pours is water, but the business needed the product to sell its drinks. Water is always one step away. Because the unit knows who's in front of it, the client's drinks are put in front of the right person in the house at the right time, rather than pushed at everyone.
+
+**Payoff:** something people use all day, that still earns its keep commercially.`
+			},
+			{
+				title: 'Design for the build',
+				body: `The screen lived on a physical product still being engineered, with industrial, digital and brand design all running in parallel towards a pilot. Weekly reviews with the client and the industrial design team, and three rounds of in-home testing, meant designs were checked against real material and technical limits, and the findings fed back into the industrial and brand design too.`
+			}
+		],
+		outcome: `The unit's interface, the companion app and a launch website came together as one experience, ready for a pilot at the end of 2024. In the client's results, a drink fully tailored to someone's profile took **3.2 seconds** and **two taps**, and when asked what they'd pay, people named **twice the expected price** of the unit.`
 	}
 ];
+
+/** The case studies on the site: everything but the hidden ones. */
+export const CASE_STUDIES = ALL_CASE_STUDIES.filter((study) => !study.hidden);
 
 export interface Topic {
 	id: string;
@@ -594,7 +1215,7 @@ function caseStudyTopic(study: CaseStudy): Topic {
 		keywords: [],
 		strongKeywords: [study.name.toLowerCase(), ...study.keywords.map((k) => k.toLowerCase())],
 		followUps: ['What else has he shipped?', 'How can I contact him?'],
-		reasoning: `They asked about ${study.name} specifically. The card below carries the whole thing, so this line just hands over to it — summarising it here as well would be the same text twice.`,
+		reasoning: `They asked about ${study.name}. The card has the whole story, so hand over to it instead of telling it twice.`,
 		steps: [
 			{
 				label: `Opening the ${study.name} case study`,
@@ -604,10 +1225,15 @@ function caseStudyTopic(study: CaseStudy): Topic {
 			},
 			{ label: 'Laying it out', icon: 'write', ms: 450 }
 		],
-		reply: study.decisions.length
-			? `Here's ${study.name}: the result, what I owned, the decisions that shaped it, and what changed.`
-			: `Here's ${study.name}. It's early: the problem and my role are written up, and the rest is on the way.`
+		reply: `Here's ${study.name}.${study.decisions.length ? '' : ' Still early: the problem and my role are up, the rest is on its way.'} I recommend [expanding it](/work/${study.slug}) for a better reading experience.`
 	};
+}
+
+/** "Four", not "4", at the start of a sentence. */
+function countWord(n: number) {
+	return (
+		['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n] ?? String(n)
+	);
 }
 
 /** Asking to talk goes straight to the calendar rather than the contact list. */
@@ -631,9 +1257,9 @@ function bookingTopic(): Topic {
 			'hop on a call',
 			'catch up'
 		],
-		reasoning: `They want to talk. The calendar is quicker than an email thread, so put it in front of them.`,
-		steps: [{ label: 'Opening his calendar', icon: 'read', ms: 500 }],
-		reply: `Grab a time that suits you. It's a ${BOOKING.duration} Google Meet, and the calendar shows times in your own time zone.`
+		reasoning: `They want to talk. A calendar beats an email thread.`,
+		steps: [{ label: 'Opening my calendar', icon: 'read', ms: 500 }],
+		reply: `Love that. Grab whatever time suits: it's ${BOOKING.duration} on Google Meet, and the calendar shows times in your time zone.`
 	};
 }
 
@@ -656,7 +1282,7 @@ export const TOPICS: Topic[] = [
 			'introduce',
 			'lugialazerr'
 		],
-		reasoning: `A question about the person, not the portfolio. Lead with the human half and let the work be something they can ask for.`,
+		reasoning: `They want the person, not the portfolio. Keep it human and let them ask for the work.`,
 		steps: [
 			{
 				label: 'Reading the bio',
@@ -668,15 +1294,15 @@ export const TOPICS: Topic[] = [
 		artifact: { kind: 'about' },
 		// A getter, so the single's line flips on release day without a deploy.
 		get reply() {
-			return `I'm Dzaky Rosihan.
+			return `Hey, I'm Dzaky 👋
 
+- Senior product designer by day: 5+ years making complex, messy systems easy to use.
 - Based in **Melbourne, Australia**.
-- Amateur musician — it goes out under the name **LUGIALAZERR**.${releaseLine()}
-- Training casually for an **Ironman**, which is mostly an exercise in finding out how early I can get up.
-- Building daily games at [summit.party](https://summit.party), for no better reason than that they're fun to make.
-- Product designer by day: five-plus years turning technically complex, ambiguous systems into something people can actually use.
+- I make music as **LUGIALAZERR**.${releaseLine()}
+- Training casually for an **Ironman**, which mostly means finding out how early I can get up.
+- I made [summit.party](https://summit.party), a daily trivia climb with **5,000+ daily players**: five "Name a…" questions, where some right answers are secretly duds that send you sliding back down. Play it there or on [r/SummitParty](https://www.reddit.com/r/SummitParty/). Built purely for fun.
 
-Ask about the work and I'll go into it.`;
+Ask me about the work and I'll go deep.`;
 		}
 	},
 	{
@@ -696,8 +1322,8 @@ Ask about the work and I'll go into it.`;
 		],
 		// The Frog clients that did not get their own card still need somewhere
 		// to land, and 'frog' itself means the agency, not one project.
-		strongKeywords: ['suzuki', 'star casino', 'western power', 'stockland', 'frog'],
-		reasoning: `An overview question. Hand over the cards and let them pick — dumping every full case study here would not get read.`,
+		strongKeywords: ['star casino', 'western power', 'stockland', 'frog'],
+		reasoning: `Big-picture question. Show the cards and let them pick; every case study in full would never get read.`,
 		steps: [
 			{
 				label: 'Pulling up the case studies',
@@ -714,9 +1340,9 @@ Ask about the work and I'll go into it.`;
 		artifact: { kind: 'cases' },
 		// The cards carry the names, the one-liners and the dates, so this is the
 		// part they cannot: the work that never got a card of its own.
-		reply: `${CASE_STUDIES.length === 4 ? 'Four' : CASE_STUDIES.length === 3 ? 'Three' : CASE_STUDIES.length} worth a look — pick one and I'll walk you through it.
+		reply: `${countWord(CASE_STUDIES.length)} worth a look. Pick one and I'll walk you through it.
 
-Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, a self-serve sign-up platform built for 50,000+ guests a year; Western Power, outage reporting for 2.6M residents; and Stockland's shopping-centre sites. Ask about any of those by name.`
+Also from my time at Frog: self-serve sign-up for Star Casino (50,000+ guests a year), outage reporting for Western Power (2.6M residents) and the websites for Stockland's 20 shopping centres (90.9M visits a year).`
 	},
 	{
 		id: 'skills',
@@ -737,9 +1363,17 @@ Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, a sel
 			'react',
 			'typescript',
 			'capabilities',
+			'evals',
+			'orchestration',
+			'harness',
+			'observability',
+			'telemetry',
+			'a/b',
+			'ab testing',
+			'experiment',
 			'use'
 		],
-		reasoning: `Tools question. Worth splitting craft from the things that are really just file formats, and being honest about the code side.`,
+		reasoning: `Toolkit question. Group it by craft, and be straight about how far the code goes.`,
 		steps: [
 			{
 				label: 'Checking the toolkit',
@@ -748,18 +1382,20 @@ Also at Frog: Suzuki, a mobility platform with 1M+ downloads; Star Casino, a sel
 				ms: 650
 			}
 		],
-		reply: `- **Product** — product strategy, discovery-to-launch ownership, customer research, usability testing, KPI definition, executive storytelling.
-- **Design** — complex systems and workflow design, interaction and visual design, design systems, high-fidelity prototyping, motion, accessibility to WCAG 2.1. Figma day to day.
-- **Code** — JavaScript, React, Next.js, HTML and CSS, Git, SQL, Supabase, REST APIs. Enough to prototype in the real thing and to be precise with engineers.
-- **AI** — prompt and context engineering, agent orchestration over MCP, conversational and voice UX. I've built internal agents and custom MCP connectors for Miro, Basecamp and workforce systems.
+		reply: `Figma day to day, code whenever the real thing beats a mock-up.
 
-This site is SvelteKit on Cloudflare, and I wrote it.`
+- **Product:** strategy, starting my own bets and owning them to launch, ethnography, usability testing, defining KPIs, valuation trials, A/B testing, and selling the story to execs.
+- **Design:** complex systems and workflows, interaction and visual design, design systems, high-fidelity prototyping, motion, accessibility to WCAG 2.1.
+- **Code:** JavaScript, React, Next.js, HTML and CSS, Git, SQL, Supabase, REST APIs. Enough to prototype for real and talk precisely with engineers.
+- **AI:** evals, agent orchestration, harness tuning, observability and telemetry, prompt and context engineering, agents over MCP, conversational and voice UX. On Manager Assistant I ran the evals, orchestration and harness tuning myself, and I build observability and telemetry into every project. I've also built internal agents and custom MCP connectors for Miro, Basecamp and workforce systems.
+
+This site's mine too: SvelteKit on Cloudflare.`
 	},
 	{
 		id: 'resume',
 		followUps: ['Why should I hire him?', 'How can I contact him?'],
 		keywords: ['resume', 'cv', 'experience', 'career', 'history', 'years', 'worked', 'where'],
-		reasoning: `They want the track record. Hand over the document itself rather than paraphrasing it — a resume is a thing you scan, not a thing you read out.`,
+		reasoning: `They want the track record. Show the actual resume instead of reading it out.`,
 		steps: [
 			{
 				label: 'Opening the resume',
@@ -770,12 +1406,12 @@ This site is SvelteKit on Cloudflare, and I wrote it.`
 				},
 				ms: 800
 			},
-			{ label: 'Summarising the last few roles', icon: 'write', ms: 550 }
+			{ label: 'Laying it out', icon: 'write', ms: 550 }
 		],
 		artifact: { kind: 'resume' },
 		// Deliberately one line. The sheet below is the answer — restating the
 		// roles here would be the same resume twice, once badly.
-		reply: `Here it is in full.`
+		reply: `Here's the whole thing. Hit Copy if you want it as text.`
 	},
 	{
 		id: 'process',
@@ -784,15 +1420,15 @@ This site is SvelteKit on Cloudflare, and I wrote it.`
 		// Without these, "how do you work" ties with the projects topic on the
 		// word "work" and loses on declaration order.
 		strongKeywords: ['design process', 'how do you work', 'ways of working', 'your approach'],
-		reasoning: `Process questions go wrong when they turn into a diagram. Describe what he actually does instead.`,
+		reasoning: `Process question. Skip the double-diamond diagram and say what actually happens.`,
 		steps: [{ label: 'Writing it out', icon: 'write', ms: 700 }],
-		reply: `Understand the problem properly, build the smallest real thing that tests it, then stay with engineering until it ships. Nothing unusual in the stages — the parts worth describing are the habits.
+		// The third habit wants a real story under it: the disagreement he's
+		// proudest of. To come with the behavioural prompts.
+		reply: `Short version: understand the problem properly, build the smallest real thing that tests it, then stick with engineering until it ships. The stages are standard. The habits are where it gets interesting:
 
-I go to where the work happens before I design for it. The Kmart assistant started with 50+ hours on the shop floor, and most of what shipped came out of that rather than out of the brief.
-
-I prototype in code rather than in prototyping tools. A content-heavy screen behaves nothing like a Figma frame at real volume, and the decisions that matter only show up once the data is real. It also removes a translation step: engineering gets the thing, not a description of it.
-
-I'd rather argue early than hand over cleanly. [The disagreement you're proudest of having had — the one where being right mattered more than being easy to work with.]`
+- **I go where the work happens.** The Kmart assistant started with 50+ hours on the shop floor, and most of what shipped came from there, not the brief.
+- **I prototype in code.** A content-heavy screen behaves nothing like a Figma frame once the data's real, and engineering gets the actual thing, not a description of it.
+- **I'd rather argue early than hand over cleanly.** A disagreement is cheapest before anything's built.`
 	},
 	{
 		id: 'pitch',
@@ -809,7 +1445,7 @@ I'd rather argue early than hand over cleanly. [The disagreement you're proudest
 			'what makes him',
 			'what makes you'
 		],
-		reasoning: `A pitch question. Argue it from the work rather than from adjectives — anyone can claim to be collaborative.`,
+		reasoning: `The big one. Argue it from the work, not adjectives; anyone can say they're collaborative.`,
 		steps: [
 			{ label: 'Pulling the track record', icon: 'search', ms: 700 },
 			{
@@ -819,15 +1455,13 @@ I'd rather argue early than hand over cleanly. [The disagreement you're proudest
 				ms: 650
 			}
 		],
-		reply: `Three answers, and they are the same answer: I close the gap between the idea and the thing that ships.
+		reply: `Because I close the gap between the idea and the thing that ships.
 
-I work end to end. Discovery and product strategy at the front, interaction and interface design through the middle, then working code prototypes and close work with engineering until it is live. You are not hiring a hand-off.
+- **End to end.** Strategy and research up front, interaction and UI through the middle, then working prototypes and close work with engineering until it's live. You're not hiring a hand-off.
+- **Prototypes in code.** Decisions get made on real data, and engineering gets the thing, not a description of it.
+- **Proven where it's hard.** An AI operating layer for Kmart and Target store managers, valued at about $4M a year. A voice AI assistant live in 300+ Kmart stores. Two years at Frog on Asahi, Maruti Suzuki, Star Casino and Western Power.
 
-I prototype in code, not in Figma. A content-heavy screen behaves nothing like a frame at real volume, and the decisions that matter only surface once the data is real. Engineering gets the thing, not a description of it.
-
-And I have done it on problems that resist it. A voice AI assistant live across 300+ Kmart stores. An AI-assisted legal workflow for Gibson Dunn at Ember AI. Two years at Frog on Asahi, Suzuki, Star and Western Power: a mobility app with 1M+ downloads, self-serve sign-up for 50,000+ guests a year, outage reporting for 2.6M residents.
-
-Ask about any of those and I will walk you through what was actually hard about it.`
+Ask about Manager Assistant, Team Assistant or Aquinox and I'll tell you what was actually hard about it.`
 	},
 	{
 		id: 'contact',
@@ -836,15 +1470,11 @@ Ask about any of those and I will walk you through what was actually hard about 
 		// "available for work" would otherwise tie with the projects topic on
 		// "work" and lose on declaration order.
 		strongKeywords: ['contact', 'available', 'hiring', 'freelance', 'get in touch'],
-		reasoning: `Make this one short. Every extra sentence is a reason not to send the email.`,
-		steps: [{ label: 'Fetching contact details', icon: 'read', ms: 500 }],
-		// The booking card carries the call; the list is for everything else.
-		...(BOOKING.url ? { artifact: { kind: 'booking' as const } } : {}),
-		reply: `- **Email** — [dzakyayrosihan@gmail.com](mailto:dzakyayrosihan@gmail.com)
-- **LinkedIn** — [linkedin.com/in/dzakyarosihan](https://www.linkedin.com/in/dzakyarosihan)
-- **Portfolio** — [dzakypt.com](https://dzakypt.com)
-
-Based in Melbourne, and open to the right role, here or in the US.`
+		reasoning: `They want to get in touch. Keep it short: every extra line is a reason not to hit send.`,
+		steps: [{ label: 'Grabbing my details', icon: 'read', ms: 500 }],
+		// The card carries email, LinkedIn (each with a copy button) and the call.
+		artifact: { kind: 'contact' },
+		reply: `I'm in Melbourne and open to the right role, here or in the US. Email, LinkedIn${BOOKING.url ? ' or a call' : ''}: all below.`
 	},
 	...(BOOKING.url ? [bookingTopic()] : []),
 	{
@@ -868,15 +1498,24 @@ Based in Melbourne, and open to the right role, here or in the US.`
 			'work in the us',
 			'united states'
 		],
-		reasoning: `A US hiring question. Lead with yes, then why the E-3 is easy on the employer, since that is what they are really asking.`,
+		// Checked December 2026. The $100k H-1B payment was vacated in court on
+		// 8 June 2026 and isn't being collected, but it's under appeal and the
+		// proclamation was extended, hence "tied up in court". The $250 visa
+		// integrity fee is law but not yet collected, so it's left out. The LCA
+		// has no government filing fee. Re-check these before relying on them.
+		reasoning: `US hiring question. Lead with yes, then show how cheap and quick the E-3 is for the employer next to an H-1B, because that's the real question.`,
 		steps: [{ label: 'Checking work rights', icon: 'read', ms: 500 }],
-		reply: `Yes. He's an Australian citizen, so he's eligible for the **E-3**, a US work visa only Australians can get, and he's open to relocating.
+		reply: `Yep. I'm Australian, so I qualify for the **E-3**: a US work visa only Australians can get. I have a Bachelor of Design, which covers the degree requirement, and I'm open to relocating.
 
-For an employer it's much lighter than an H-1B:
+The short version for an employer: it's **mad cheap**, and quick.
 
-- **No lottery.** The yearly cap is rarely close to full, so there's no draw to wait on.
-- **No petition.** The employer files one Labor Condition Application; he applies at a US consulate, usually within weeks.
+- **About $0 in government fees for you.** Hiring me from Australia, there's no USCIS petition. You file a Labor Condition Application with the Department of Labor, which is free, and then I apply at the US consulate and pay the $315 visa fee myself. Your only real cost is the immigration lawyer, if you use one.
+- **No lottery.** The E-3 has its own cap, 10,500 a year for Australians only, and it hasn't come close to filling. An H-1B means a $215 registration, a draw you might lose, and an October start at the earliest.
+- **No $100,000 payment.** The $100k charge on new H-1B hires from abroad is tied up in court right now, but it's still on the table. It has never applied to the E-3.
+- **Weeks, not months.** The labour application usually clears in about a week, then it's a consulate interview.
 - **Two years at a time,** renewable with no limit.
+
+What you do commit to: paying at least the prevailing wage for the role, which you'd be doing anyway.
 
 Happy to walk your recruiting or immigration team through it: [dzakyayrosihan@gmail.com](mailto:dzakyayrosihan@gmail.com).`
 	},
@@ -887,7 +1526,7 @@ export const FALLBACK: Topic = {
 	id: 'fallback',
 	keywords: [],
 	followUps: ['Who is Dzaky?', 'Show me an interesting case study'],
-	reasoning: `Nothing in that maps to a topic I hold. Say what I can cover rather than guessing at an answer.`,
+	reasoning: `Nothing I've got matches that. Better to say what I can cover than guess.`,
 	steps: [
 		{
 			label: 'Looking for a match',
@@ -900,15 +1539,15 @@ export const FALLBACK: Topic = {
 			ms: 600
 		}
 	],
-	reply: `I can cover:
+	reply: `Hmm, I couldn't get to that one. Here's what I can definitely help with:
 
-- Who Dzaky is and how he works
-- The case studies — ${CASE_STUDIES.map((s) => s.name).join(', ')}
-- What's in his toolkit
-- His resume
-- How to reach him
+- Who I am and how I work
+- My case studies: ${CASE_STUDIES.map((s) => s.name).join(', ')}
+- What's in my toolkit
+- My resume
+- How to reach me
 
-Which of those would be useful?`
+Which one?`
 };
 
 /**
@@ -930,6 +1569,15 @@ const PREPARED = new Set(
 	].map((prompt) => bare(prompt))
 );
 
+/**
+ * A study's result as a standalone line: the home card's headline, which
+ * finishes "Dzaky has…", given its capital. The name when it has none.
+ */
+export function studyHeadline(study: CaseStudy) {
+	const line = study.headline ?? study.name;
+	return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
 /** The question a case-study card asks when it is clicked. */
 export function caseStudyPrompt(study: CaseStudy) {
 	return `Tell me about ${study.name}`;
@@ -937,7 +1585,9 @@ export function caseStudyPrompt(study: CaseStudy) {
 
 /** A prompt as it would be typed: no case, quotes or closing punctuation. */
 function bare(text: string) {
-	return plain(text).replace(/[\s?.!]+$/, '').trim();
+	return plain(text)
+		.replace(/[\s?.!]+$/, '')
+		.trim();
 }
 
 export function wantsLive(text: string): boolean {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TelemetryCard from './TelemetryCard.svelte';
 	import { PERSONAL, releaseIsOut } from '#lib/content.js';
 
 	/** Pre-save until release day, then the same link lists the streaming services. */
@@ -27,10 +28,17 @@
 			<!-- The single being pushed gets the card's one filled button: it is the
 			     thing he wants people to do here. -->
 			{#if PERSONAL.newRelease}
-				<a class="presave" href={PERSONAL.newRelease.href} target="_blank" rel="noreferrer noopener">
+				<a
+					class="presave"
+					href={PERSONAL.newRelease.href}
+					target="_blank"
+					rel="noreferrer noopener"
+				>
 					<span class="tag">New single</span>
 					{out ? 'Listen to' : 'Pre-save'} “{PERSONAL.newRelease.title}”
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" /></svg>
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+						><path d="M7 17 17 7M9 7h8v8" /></svg
+					>
 					<span class="sr-only"> (opens in a new tab)</span>
 				</a>
 			{/if}
@@ -51,6 +59,8 @@
 			</svg>
 		</a>
 	{/each}
+
+	<TelemetryCard />
 </div>
 
 <style>

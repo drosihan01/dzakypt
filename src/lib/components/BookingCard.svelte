@@ -1,5 +1,60 @@
 <script lang="ts">
 	import { BOOKING, PROFILE } from '#lib/content.js';
+
+	const ZONE = 'Australia/Melbourne';
+
+	// Null until mounted: the server has no idea where the visitor is.
+	let now = $state<Date | null>(null);
+
+	$effect(() => {
+		now = new Date();
+		const tick = setInterval(() => (now = new Date()), 15_000);
+		return () => clearInterval(tick);
+	});
+
+	const time = $derived(
+		now &&
+			now
+				.toLocaleTimeString('en-AU', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' })
+				.replace(/\s/g, ' ')
+	);
+
+	// Melbourne's wall clock minus the visitor's, in hours.
+	const gap = $derived.by(() => {
+		if (!now) return '';
+		const part = (type: string) =>
+			Number(
+				new Intl.DateTimeFormat('en-US', {
+					timeZone: ZONE,
+					hourCycle: 'h23',
+					year: 'numeric',
+					month: 'numeric',
+					day: 'numeric',
+					hour: 'numeric',
+					minute: 'numeric'
+				})
+					.formatToParts(now!)
+					.find((p) => p.type === type)!.value
+			);
+		const there = Date.UTC(
+			part('year'),
+			part('month') - 1,
+			part('day'),
+			part('hour'),
+			part('minute')
+		);
+		const here = Date.UTC(
+			now.getFullYear(),
+			now.getMonth(),
+			now.getDate(),
+			now.getHours(),
+			now.getMinutes()
+		);
+		const hours = Math.round((there - here) / 1_800_000) / 2;
+		if (!hours) return '';
+		const n = Math.abs(hours);
+		return `${n} ${n === 1 ? 'hour' : 'hours'} ${hours > 0 ? 'ahead of' : 'behind'} you`;
+	});
 </script>
 
 <!--
@@ -20,6 +75,13 @@
 		<div class="text">
 			<h4 id="booking-title">Book a call with {PROFILE.name.split(' ')[0]}</h4>
 			<p>{BOOKING.duration} on Google Meet · times in your time zone</p>
+			{#if time}
+				<p class="now">
+					<span class="dot" aria-hidden="true"></span>It's {time} in Melbourne{gap
+						? ` · ${gap}`
+						: ''}
+				</p>
+			{/if}
 		</div>
 
 		<a class="pick" href={BOOKING.url} target="_blank" rel="noopener noreferrer">
@@ -80,6 +142,21 @@
 		margin: 0.125rem 0 0;
 		font-size: 0.875rem;
 		color: var(--text-muted);
+	}
+
+	.now {
+		display: flex;
+		align-items: center;
+		gap: 0.4375rem;
+		margin-top: 0.25rem;
+	}
+
+	.dot {
+		flex: none;
+		width: 0.4375rem;
+		height: 0.4375rem;
+		border-radius: 50%;
+		background: #22a861;
 	}
 
 	/* The site's one filled button style, so it reads as the thing to press. */

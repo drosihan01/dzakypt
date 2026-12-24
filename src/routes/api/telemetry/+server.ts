@@ -1,0 +1,177 @@
+/**
+ * POST /api/telemetry — the PIN-locked dashboard in the About panel.
+ *
+ * Totals only: counts, rates and timings out of the visitor log. Never a
+ * question, an answer, a visitor's name or anything finer than a country, so
+ * a guessed PIN gives away nothing personal.
+ *
+ * Entering the PIN also marks that browser as Dzaky's: it sends its
+ * pseudonym, whose rows are deleted here, and logs nothing from then on.
+ *
+ * The PIN is a secret (`wrangler secret put TELEMETRY_PIN`; `.env`
+ * locally), never in the code. A few tries a minute per address keeps four
+ * digits from being guessed by script.
+ */
+import { env } from 'cloudflare:workers';
+import { TELEMETRY_PIN } from '$app/env/private';
+import type { RequestHandler } from './$types';
+
+const RANGES = new Set([7, 30, 90]);
+const PER_MINUTE = 10;
+const hits = new Map<string, number[]>();
+
+/** Per isolate, behind Cloudflare's own limiter. */
+function allow(key: string) {
+	const now = Date.now();
+	const recent = (hits.get(key) ?? []).filter((t) => now - t < 60_000);
+	recent.push(now);
+	hits.set(key, recent);
+	if (hits.size > 5000) hits.delete(hits.keys().next().value!);
+	return recent.length <= PER_MINUTE;
+}
+
+const reply = (status: number, body: object) =>
+	new Response(JSON.stringify(body), {
+		status,
+		headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
+	});
+
+/** Days are counted on Melbourne's clock (AEDT; close enough in winter). */
+const DAY = `date(at, '+11 hours')`;
+
+/** Where an outbound click or copy went, in words. */
+function destination(target: string) {
+	const copied = target.startsWith('copy:');
+	const url = copied ? target.slice(5) : target;
+	if (url.startsWith('mailto:')) return copied ? 'Email copied' : 'Email opened';
+	if (url.includes('linkedin.com')) return copied ? 'LinkedIn copied' : 'LinkedIn opened';
+	if (url.includes('calendar.app.google') || url.includes('calendar.google'))
+		return 'Calendar opened';
+	if (url.includes('summit.party')) return 'summit.party';
+	if (/spotify|distrokid/.test(url)) return 'Music';
+	if (/apps\.apple|play\.google/.test(url)) return 'App stores';
+	return 'Other links';
+}
+
+function percentile(sorted: number[], p: number) {
+	if (!sorted.length) return null;
+	return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
+}
+
+export const POST: RequestHandler = async ({ request, getClientAddress }) => {
+	const ip = request.headers.get('cf-connecting-ip') ?? getClientAddress();
+	const limiter = env.TELEMETRY_LIMIT;
+	const limited = limiter ? !(await limiter.limit({ key: ip })).success : false;
+	if (limited || !allow(ip)) return reply(429, { error: 'slow_down' });
+
+	const body = (await request.json().catch(() => null)) as {
+		pin?: unknown;
+		days?: unknown;
+		forget?: unknown;
+	} | null;
+	const pin = env.TELEMETRY_PIN ?? TELEMETRY_PIN;
+	if (!pin) return reply(503, { error: 'unavailable' });
+	if (typeof body?.pin !== 'string' || body.pin !== pin) return reply(401, { error: 'wrong_pin' });
+
+	const db = env.ANALYTICS;
+	if (!db) return reply(503, { error: 'unavailable' });
+
+	// The PIN was entered in this browser, so it is Dzaky's own: what it
+	// logged before it was marked comes out, so his visits don't count.
+	if (typeof body.forget === 'string' && body.forget.trim())
+		await db
+			.prepare('DELETE FROM events WHERE visitor = ?')
+			.bind(body.forget.trim().slice(0, 60))
+			.run();
+
+	const days = RANGES.has(Number(body.days)) ? Number(body.days) : 30;
+	const since = new Date(Date.now() - days * 86_400_000).toISOString();
+	const q = <T>(sql: string) =>
+		db
+			.prepare(sql)
+			.bind(since)
+			.all<T>()
+			.then((r) => r.results ?? []);
+
+	const [totals, daily, topics, clicks, timings, countries, devices, tools] = await Promise.all([
+		q<Record<string, number | string | null>>(`
+			SELECT
+				count(DISTINCT visitor) AS visitors,
+				count(DISTINCT CASE WHEN chat IS NOT NULL THEN visitor || '|' || chat END) AS conversations,
+				sum(kind = 'view') AS views,
+				sum(kind IN ('ask', 'tap')) AS questions,
+				sum(kind = 'ask') AS asks,
+				sum(kind = 'ask' AND outcome = 'answered') AS answered,
+				sum(kind = 'ask' AND outcome = 'error') AS errors,
+				sum(kind = 'ask' AND outcome = 'rate_limited') AS limited,
+				sum(kind = 'rate' AND outcome = 'up') AS up,
+				sum(kind = 'rate' AND outcome = 'down') AS down,
+				max(at) AS last
+			FROM events WHERE at >= ?`),
+		q<{ day: string; visitors: number; questions: number }>(`
+			SELECT ${DAY} AS day, count(DISTINCT visitor) AS visitors, sum(kind IN ('ask', 'tap')) AS questions
+			FROM events WHERE at >= ? GROUP BY day ORDER BY day`),
+		q<{ topic: string; n: number }>(`
+			SELECT topic, count(*) AS n FROM events
+			WHERE at >= ? AND kind IN ('ask', 'tap') AND topic IS NOT NULL
+			GROUP BY topic ORDER BY n DESC LIMIT 6`),
+		q<{ target: string; n: number }>(`
+			SELECT target, count(*) AS n FROM events
+			WHERE at >= ? AND kind = 'click' AND target IS NOT NULL GROUP BY target`),
+		q<{ ms: number }>(`
+			SELECT ms FROM events
+			WHERE at >= ? AND kind = 'ask' AND outcome = 'answered' AND ms IS NOT NULL
+			ORDER BY ms LIMIT 5000`),
+		q<{ label: string; n: number }>(`
+			SELECT country AS label, count(DISTINCT visitor) AS n FROM events
+			WHERE at >= ? AND country IS NOT NULL GROUP BY country ORDER BY n DESC LIMIT 5`),
+		q<{ label: string; n: number }>(`
+			SELECT device AS label, count(DISTINCT visitor) AS n FROM events
+			WHERE at >= ? AND device IS NOT NULL GROUP BY device ORDER BY n DESC`),
+		q<{ tools: string }>(`
+			SELECT tools FROM events WHERE at >= ? AND kind = 'ask' AND tools IS NOT NULL AND tools != ''`)
+	]);
+
+	// Every day in the range, quiet ones as zero, so the chart has no gaps.
+	const byDay = new Map(daily.map((d) => [d.day, d]));
+	const series = Array.from({ length: days }, (_, i) => {
+		const day = new Date(Date.now() + 11 * 3_600_000 - (days - 1 - i) * 86_400_000)
+			.toISOString()
+			.slice(0, 10);
+		const hit = byDay.get(day);
+		return { day, visitors: hit?.visitors ?? 0, questions: hit?.questions ?? 0 };
+	});
+
+	const outbound = new Map<string, number>();
+	for (const c of clicks) {
+		const where = destination(c.target);
+		outbound.set(where, (outbound.get(where) ?? 0) + c.n);
+	}
+
+	const toolCounts = new Map<string, number>();
+	for (const row of tools)
+		for (const name of row.tools
+			.split(',')
+			.map((t) => t.trim())
+			.filter(Boolean))
+			toolCounts.set(name, (toolCounts.get(name) ?? 0) + 1);
+
+	const ms = timings.map((t) => t.ms);
+	const top = (m: Map<string, number>, n = 6) =>
+		[...m]
+			.sort((a, b) => b[1] - a[1])
+			.slice(0, n)
+			.map(([label, n]) => ({ label, n }));
+
+	return reply(200, {
+		days,
+		totals: totals[0] ?? {},
+		latency: { p50: percentile(ms, 50), p95: percentile(ms, 95), n: ms.length },
+		series,
+		topics,
+		outbound: top(outbound),
+		countries,
+		devices,
+		tools: top(toolCounts, 5)
+	});
+};

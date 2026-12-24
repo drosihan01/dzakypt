@@ -1,16 +1,41 @@
 <script lang="ts">
-	import CaseFull from '#lib/components/CaseFull.svelte';
 	import Composer from '#lib/components/Composer.svelte';
 	import FollowUps from '#lib/components/FollowUps.svelte';
 	import MessageItem from '#lib/components/MessageItem.svelte';
+	import Headline from '#lib/components/Headline.svelte';
 	import PromptList from '#lib/components/PromptList.svelte';
+	import ComposerRing from '#lib/components/ComposerRing.svelte';
+	import PrivacyPolicy from '#lib/components/PrivacyPolicy.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import { chat } from '#lib/chat.svelte.js';
-	import { PROFILE } from '#lib/content.js';
-	import { MediaQuery } from 'svelte/reactivity';
+	import { returnSpot } from '#lib/return-spot.js';
 	import { fade } from 'svelte/transition';
+	import { afterNavigate } from '$app/navigation';
 
 	const RAIL_KEY = 'dzakypt:rail';
+
+	/** The privacy policy, a popup over the home screen rather than a page. */
+	let privacy = $state<HTMLDialogElement | null>(null);
+
+	/* `/#privacy` opens it, so the consent prompt on any page can link here:
+	   on arrival, after an in-app navigation (the router handles that link),
+	   or a plain hash change. The hash comes off again, so a reload doesn't
+	   reopen it. */
+	function openFromHash() {
+		if (location.hash !== '#privacy' || !privacy) return;
+		history.replaceState(history.state, '', location.pathname + location.search);
+		if (!privacy.open) privacy.showModal();
+	}
+	afterNavigate(openFromHash);
+	$effect(() => {
+		window.addEventListener('hashchange', openFromHash);
+		return () => window.removeEventListener('hashchange', openFromHash);
+	});
+
+	/* On a phone the suggestions sit with the heading in the middle of the
+	   screen; wider, they hang under the composer. Same breakpoint as the CSS. */
+	const narrow = new MediaQuery('max-width: 52rem');
 
 	let drawer = $state(false);
 	let collapsed = $state(false);
@@ -77,10 +102,6 @@
 		};
 	}
 
-	/* On a phone the suggestions sit with the greeting in the middle of the
-	   screen; wider, they hang under the composer. Same breakpoint as the CSS. */
-	const narrow = new MediaQuery('max-width: 52rem');
-
 	$effect(() => {
 		chat.restore();
 		try {
@@ -107,11 +128,11 @@
 	// question can come from the composer, the home suggestions or the panel's
 	// topic menu, and the list itself changes on every token of the reply. The
 	// counter moves once, when someone actually asks something.
-	let seen = 0;
+	let seen = chat.asked;
 
 	/** Where each conversation was left, so reopening one returns to it. */
 	const parked = new Map<string, number>();
-	let reopened = 0;
+	let reopened = chat.opened;
 
 	/** How far the newest exchange is short of filling the viewport, in px. */
 	let tail = $state(0);
@@ -204,6 +225,21 @@
 		});
 
 		return () => cancelAnimationFrame(frame);
+	});
+
+	/* Back from a case study's own page (CaseArticle's expand link). Leaving
+	   for that page unmounted the chat, so put it back where it was: once,
+	   and only if it's still the conversation the study was opened from. */
+	$effect(() => {
+		if (!scroller || returnSpot.chat === undefined) return;
+		const { chat: from, top } = returnSpot;
+		returnSpot.chat = undefined;
+		if (from !== chat.activeId) return;
+		const el = scroller;
+		requestAnimationFrame(() => {
+			measureTail();
+			requestAnimationFrame(() => el.scrollTo({ top, behavior: 'auto' }));
+		});
 	});
 
 	$effect(() => {
@@ -315,10 +351,7 @@
 				<div class="column">
 					{#if chat.isEmpty}
 						<section class="welcome" aria-labelledby="welcome-heading">
-							<h2 id="welcome-heading">{PROFILE.greeting}</h2>
-							{#if narrow.current}
-								<PromptList />
-							{/if}
+							<Headline id="welcome-heading" />
 						</section>
 					{:else}
 						<!--
@@ -360,7 +393,15 @@
 						</button>
 					{/if}
 
-					<Composer />
+					<!-- On a phone the suggestions sit just above the composer, where a
+					     thumb already is; wider, they hang below it. -->
+					{#if chat.isEmpty && narrow.current}
+						<PromptList per={2} />
+					{/if}
+
+					<!-- On the home screen a ring round the composer times the
+					     heading and the suggestions. -->
+					<ComposerRing on={chat.isEmpty}><Composer /></ComposerRing>
 
 					<!-- Once there are answers to doubt. On the empty screen the
 					     suggestions sit here instead. -->
@@ -368,17 +409,49 @@
 						<p class="caveat">AI can make mistakes. Check anything important with Dzaky.</p>
 					{/if}
 
-					<!-- Narrow screens show the suggestions under the greeting instead. -->
 					{#if chat.isEmpty && !narrow.current}
 						<PromptList />
 					{/if}
 				</div>
 			</div>
+
+			{#if chat.isEmpty}
+				<footer class="legal">
+					<p>
+						Use of DzakyPT is subject to its
+						<button type="button" onclick={() => privacy?.showModal()}>Privacy Policy</button>.
+					</p>
+				</footer>
+			{/if}
 		</main>
 	</div>
 </div>
 
-<CaseFull />
+
+<!-- Escape, the button or a click on the backdrop closes it. -->
+<dialog
+	class="policy"
+	aria-labelledby="policy-title"
+	bind:this={privacy}
+	onclick={(e) => e.target === privacy && privacy?.close()}
+>
+	<div class="sheet">
+		<div class="head">
+			<h2 id="policy-title">Privacy Policy</h2>
+			<form method="dialog">
+				<button class="icon-btn">
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="M6 6l12 12M18 6 6 18" />
+					</svg>
+					<span class="sr-only">Close</span>
+				</button>
+			</form>
+		</div>
+		<div class="body">
+			<PrivacyPolicy />
+		</div>
+	</div>
+</dialog>
 
 <p class="sr-only" role="status">
 	{chat.activity || chat.announcement}
@@ -450,12 +523,14 @@
 		padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
 	}
 
+	/* Small print, set like the privacy line on the home screen. */
 	.caveat {
 		margin: 0.5rem 0 0;
 		font-size: 0.75rem;
 		line-height: 1rem;
 		text-align: center;
 		color: var(--text-muted);
+		opacity: 0.55;
 	}
 
 	.jump {
@@ -552,39 +627,148 @@
 	}
 
 	.stage {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		flex: 1;
 		min-height: 0;
 	}
 
-	/* Empty state: greeting and composer sit together in the middle, the way
-	   Claude, ChatGPT and Grok all open — but nudged above the true centre.
-	   Optical centre sits higher than geometric centre, and the prompt list
-	   hanging below the composer weights the group downward. */
-	.stage.blank {
-		justify-content: center;
-		padding-bottom: 6vh;
+	/* The small print, pinned to the foot of the empty screen. */
+	.legal {
+		position: absolute;
+		inset: auto 0 1rem;
+		padding-inline: 1rem;
+		color: var(--text-muted);
+		/* Quieter than the rest of the muted text: small print, there when looked for. */
+		opacity: 0.55;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		text-align: center;
 	}
 
+	.legal p {
+		margin: 0;
+	}
+
+	/* A link inside the sentence: underlined, so it reads as one. */
+	.legal button {
+		padding: 0.25rem 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+
+	.legal button:hover {
+		color: var(--text);
+		text-decoration-color: currentColor;
+	}
+
+	.policy {
+		width: min(32rem, calc(100vw - 2rem));
+		padding: 0;
+		border: 1px solid var(--border);
+		border-radius: 20px;
+		background: var(--bg);
+		color: var(--text);
+		box-shadow: 0 24px 64px rgb(0 0 0 / 0.3);
+	}
+
+	.policy::backdrop {
+		background: rgb(0 0 0 / 0.4);
+		backdrop-filter: blur(2px);
+	}
+
+	.policy[open] {
+		animation: pop 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	@keyframes pop {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem) scale(0.98);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.policy[open] {
+			animation: none;
+		}
+	}
+
+	/* Title and Close stay put; the policy between them scrolls. */
+	.sheet {
+		display: flex;
+		flex-direction: column;
+		max-height: min(44rem, calc(100dvh - 3rem));
+		padding: 1.5rem 1.5rem 1.25rem;
+	}
+
+	.sheet .body {
+		min-height: 0;
+		margin: 0 -1.5rem;
+		padding: 0 1.5rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+	}
+
+	/* Title on the left, the close button in the top right corner, pulled
+	   out into the padding so its icon lines up with the text's edge. */
+	.head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin: -0.5rem -0.75rem 0.75rem 0;
+	}
+
+	.sheet h2 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 1.5rem;
+		font-weight: 400;
+	}
+
+	/* Empty state: heading and composer sit together in the middle, the way
+	   Claude, ChatGPT and Grok all open — but nudged above the true centre,
+	   where the eye puts it. The prompt list hanging below the composer weights
+	   the group downward. */
+	.stage.blank {
+		justify-content: safe center;
+		padding-bottom: 6vh;
+		/* On a short laptop screen the whole group scrolls rather than
+		   squashing. `safe` keeps the top reachable. */
+		overflow-y: auto;
+	}
+
+	/* A size container, so cards in an answer can measure the whole pane and
+	   run wider than the text column (see .wide in MessageItem). */
 	.scroll {
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		padding-block: 1rem 0;
+		container-type: inline-size;
 	}
 
 	.stage.blank .scroll {
-		flex: 0 1 auto;
+		flex: none;
 		overflow: visible;
 	}
 
 	.column {
+		--gutter: 1rem;
 		width: 100%;
 		max-width: var(--measure);
 		margin-inline: auto;
-		padding-inline: 1rem;
+		padding-inline: var(--gutter);
 	}
 
 	.log {
@@ -616,7 +800,7 @@
 	   that suited the old sans pinches it. `pretty` keeps the last line off an
 	   orphan; `balance` was actively worse, evening the lines by breaking the
 	   compound noun. */
-	.welcome h2 {
+	.welcome :global(h2) {
 		max-width: 46rem;
 		margin: 0 auto;
 		text-align: center;
@@ -630,7 +814,7 @@
 		font-family: var(--font-display);
 		/* The whole line is a name and a title now, so it runs smaller than
 		   the old two-word invitation to stay on one line on a laptop. */
-		font-size: clamp(2rem, 1.25rem + 1.6vw, 2.5rem);
+		font-size: clamp(1.375rem, 0.875rem + 0.9vw, 1.75rem);
 		font-weight: 400;
 		line-height: 1.15;
 		/* On a phone it takes two lines; balanced, they come out even. */
@@ -676,7 +860,7 @@
 
 		/* 20px reading margin for the greeting and the transcript. */
 		.column {
-			padding-inline: 1.25rem;
+			--gutter: 1.25rem;
 		}
 
 		.welcome {
@@ -685,13 +869,20 @@
 
 		/* Full width of the column rather than the composer's inset: on a
 		   phone this is the whole screen's headline. */
-		.welcome h2 {
+		.welcome :global(h2) {
 			padding-inline: 0;
-			font-size: 2rem;
+			font-size: 1.5625rem;
 		}
 
-		.welcome :global(.prompts) {
-			margin-top: 1.25rem;
+		/* A touch more than the rest of the phone step-up (see app.css): zoom
+		   rather than scale, so the logos take the space they show at. */
+		.welcome :global(.crest) {
+			zoom: 1.125;
+		}
+
+		/* Above the composer here, so the gap goes under the list. */
+		.dock :global(.prompts) {
+			margin: 0 0 0.625rem;
 		}
 
 		/* Docked: a 12px gutter each side and 8px off the floor, or the home
@@ -706,6 +897,23 @@
 
 		.dock .column {
 			padding-inline: 0.75rem;
+		}
+
+		/* The composer is on the floor here, so the link sits just under it. */
+		.stage.blank .dock {
+			padding-bottom: 0.25rem;
+		}
+
+		/* One line on a phone, under the larger base size. */
+		.caveat {
+			font-size: 0.6875rem;
+		}
+
+		.legal {
+			position: static;
+			flex: none;
+			font-size: 0.6875rem;
+			padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 		}
 	}
 </style>

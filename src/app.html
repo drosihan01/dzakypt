@@ -16,18 +16,11 @@
 				/* storage blocked — fall back to prefers-color-scheme */
 			}
 		</script>
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<!-- Google Sans for everything, Ovo for display headings, in one request.
-		     Google Sans is variable, so its whole weight range is a single file;
-		     Ovo ships one 400 upright and nothing else. No italics — nothing in
-		     the UI sets them, and a face you never use is a download you never
-		     need. display=swap so text paints in the fallback rather than
-		     waiting on the network. -->
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Ovo&family=Google+Sans:wght@400..700&display=swap"
-		/>
+		<!-- Google Sans for everything, Ovo for display headings, self-hosted
+		     (the @font-face rules are in app.css). Preloaded so text paints in
+		     the right face rather than swapping a moment later. -->
+		<link rel="preload" href="/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/ovo-latin.woff2" as="font" type="font/woff2" crossorigin />
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

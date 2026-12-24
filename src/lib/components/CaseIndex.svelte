@@ -1,225 +1,278 @@
 <script lang="ts">
 	import { chat } from '#lib/chat.svelte.js';
-	import { CASE_STUDIES, caseStudyPrompt } from '#lib/content.js';
-	import Signet from './Signet.svelte';
-
-	/** "Stores live" reads as "300+ stores live" once it follows its figure.
-	    Only the first letter drops, so "Projected ROI" keeps its acronym. */
-	const lower = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
+	import { CASE_STUDIES, caseStudyPrompt, studyHeadline } from '#lib/content.js';
 </script>
 
 <!--
-	Built to be scanned in a few seconds by someone with a stack of portfolios:
-	who it was for, what it is, what it did, and what it looks like.
+	The case studies as a contents page rather than a wall of cards: numbered
+	rows between hairlines, read down the column at the same width as the text.
+	Each row says who it was for and when, what it did (the headline, in the
+	display serif) and the one figure that proves it. The brand survives as a
+	single dot of its colour, so the list stays quiet.
 
-	The image sits on the right at a size where it can actually be read. A study
-	with no image yet gets the signet on a quiet tile instead of a letter, so
-	the three cards keep one rhythm and the gap reads as deliberate. Drop a
-	`cover` into the study in content.ts and it replaces the tile.
-
-	Each card is one button, not a card with a link inside it. The whole thing
-	is the target, which is both the larger hit area and the honest one: there
-	is nothing else on a card to click.
-
-	Clicking asks the question rather than opening a panel, so picking a study
-	from the index and typing its name reach the same place: a turn in the
-	transcript carrying the case-study artefact.
+	Each row is one button. Clicking asks the question rather than opening a
+	panel, so picking a study here and typing its name reach the same place: a
+	turn in the transcript carrying the case-study artefact.
 -->
-<ul class="index" aria-label="Case studies">
-	{#each CASE_STUDIES as study (study.slug)}
-		<li>
-			<button type="button" onclick={() => chat.send(caseStudyPrompt(study))}>
-				<span class="detail">
-					<span class="meta">
-						{[study.org, study.period].filter(Boolean).join(' · ')}
-						{#if study.draft}<span class="draft">In progress</span>{/if}
+<ol class="index" aria-label="Case studies">
+	{#each CASE_STUDIES as study, i (study.slug)}
+		{@const stat = study.impact?.[0]}
+		<li style="--i: {i}">
+			<button
+				type="button"
+				class="row"
+				style="--dot: {study.brand?.bg ?? 'var(--text-muted)'}"
+				onclick={() => chat.send(caseStudyPrompt(study))}
+			>
+				<span class="nth" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+
+				<span class="main">
+					<span class="kicker">
+						<span class="dot" aria-hidden="true"></span>
+						{study.brand?.label ?? study.org}{#if study.period}<span class="sep" aria-hidden="true"
+								>·</span
+							>{study.period}{/if}
 					</span>
-					<span class="name">{study.name}</span>
-					<span class="tagline">{study.tagline}</span>
-					{#if study.impact?.length}
-						<span class="figures">
-							{#each study.impact.slice(0, 2) as stat (stat.label)}
-								<span class="figure"><b>{stat.value}</b> {lower(stat.label)}</span>
-							{/each}
-						</span>
-					{/if}
+					<span class="headline">{study.headline ? studyHeadline(study) : study.tagline}</span>
+					<span class="name">
+						{study.name}
+						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<path d="M5 12h14m0 0-6-6m6 6-6 6" />
+						</svg>
+					</span>
 				</span>
 
-				{#if study.cover}
-					<!-- Decorative here: the text beside it already says what this
-					     is, and the cover's own description is read in full once the
-					     study is open. -->
-					<span class="media">
-						<img src={study.cover.src} alt="" loading="lazy" />
-					</span>
-				{:else}
-					<span class="media empty" aria-hidden="true">
-						<Signet class="mark" />
+				{#if stat}
+					<span class="stat">
+						<span class="value">{stat.value}</span>
+						<span class="what">{stat.label}</span>
 					</span>
 				{/if}
 			</button>
 		</li>
 	{/each}
-</ul>
+</ol>
 
 <style>
 	.index {
-		display: grid;
-		gap: 0.5rem;
-		margin: 0.875rem 0 0;
+		margin: 1rem 0 0;
 		padding: 0;
 		list-style: none;
+		border-top: 1px solid var(--border);
 	}
 
-	button {
+	li {
+		border-bottom: 1px solid var(--border);
+	}
+
+	.row {
+		position: relative;
 		display: grid;
-		grid-template-columns: 1fr 12rem;
-		grid-template-areas: 'detail media';
-		align-items: center;
-		gap: 1.25rem;
+		grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+		align-items: start;
+		gap: 0 1.25rem;
 		width: 100%;
-		padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-lg);
-		background: var(--bg);
-		color: inherit;
+		padding: 1.375rem 0 1.5rem;
+		border: 0;
+		background: none;
+		color: var(--text);
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
-		transition:
-			background 120ms ease,
-			border-color 120ms ease;
+		isolation: isolate;
 	}
 
-	button:hover {
+	/* The hover wash runs a little past the text on both sides, so the words
+	   stay on the column's edge while the highlight has room to breathe. */
+	.row::before {
+		content: '';
+		position: absolute;
+		inset: 0.25rem -0.75rem;
+		z-index: -1;
+		border-radius: 14px;
 		background: var(--surface);
-		border-color: var(--border-strong);
+		opacity: 0;
+		transition: opacity 200ms ease;
 	}
 
-	.detail {
-		grid-area: detail;
+	.row:hover::before {
+		opacity: 1;
+	}
+
+	.row:focus-visible {
+		outline: none;
+	}
+
+	.row:focus-visible::before {
+		opacity: 1;
+		outline: 2px solid var(--focus);
+	}
+
+	/* Old-style figures in the serif, like a book's contents. */
+	.nth {
+		padding-top: 0.125rem;
+		font-family: var(--font-display);
+		font-size: 0.9375rem;
+		color: var(--text-muted);
+		font-variant-numeric: oldstyle-nums;
+	}
+
+	.main {
 		display: grid;
+		gap: 0.375rem;
 		min-width: 0;
-		padding-block: 0.25rem;
 	}
 
-	/* Company first: it is the word a recruiter's eye looks for. */
-	.meta {
-		margin-bottom: 0.25rem;
-		font-size: 0.8125rem;
-		color: var(--text-muted);
-	}
-
-	/* Outlined rather than filled: a status, not a call to action. */
-	.draft {
-		display: inline-block;
-		margin-left: 0.375rem;
-		padding: 0 0.5rem;
-		border: 1px solid var(--border-strong);
-		border-radius: 999px;
+	.kicker {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0 0.5rem;
 		font-size: 0.75rem;
-		line-height: 1.25rem;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 		color: var(--text-muted);
-		white-space: nowrap;
+	}
+
+	/* The brand, reduced to its colour. The ring keeps a pale one visible. */
+	.dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--dot);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+	}
+
+	.sep {
+		opacity: 0.6;
+	}
+
+	.headline {
+		font-family: var(--font-display);
+		font-size: 1.4375rem;
+		line-height: 1.2;
+		text-wrap: balance;
 	}
 
 	.name {
-		font-family: var(--font-display);
-		font-size: 1.25rem;
-		line-height: 1.25;
-	}
-
-	.tagline {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
 		margin-top: 0.125rem;
-		font-size: 0.9375rem;
-		line-height: 1.45;
-		color: var(--text-muted);
-	}
-
-	/* The results, as figures: value in the text colour and weight, its label
-	   muted after it, so the numbers carry the row at a glance. */
-	.figures {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
-		margin-top: 0.625rem;
 		font-size: 0.875rem;
 		color: var(--text-muted);
+		transition: color 200ms ease;
 	}
 
-	.figure b {
-		font-weight: 600;
+	.name svg {
+		width: 0.9375rem;
+		height: 0.9375rem;
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		opacity: 0;
+		transform: translateX(-4px);
+		transition:
+			opacity 200ms ease,
+			transform 200ms ease;
+	}
+
+	.row:hover .name {
 		color: var(--text);
 	}
 
-	/* 16:10, the shape of a screen, so a UI cover crops the least. */
-	.media {
-		grid-area: media;
-		display: block;
-		aspect-ratio: 16 / 10;
-		overflow: hidden;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
+	.row:hover .name svg,
+	.row:focus-visible .name svg {
+		opacity: 1;
+		transform: none;
 	}
 
-	.media img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		/* UI reads from the top left, so that is the part worth keeping. */
-		object-position: left top;
-		transition: transform 300ms ease;
-	}
-
-	button:hover .media img {
-		transform: scale(1.03);
-	}
-
-	.empty {
+	/* The proof, set like a pull figure: big serif numerals, what they
+	   measure in small type under them. */
+	.stat {
 		display: grid;
-		place-items: center;
-		color: var(--text-muted);
+		justify-items: end;
+		gap: 0.25rem;
+		max-width: 10rem;
+		padding-top: 1.125rem;
+		text-align: right;
 	}
 
-	.empty :global(.mark) {
-		width: 1.75rem;
-		height: 1.75rem;
-		opacity: 0.5;
+	.value {
+		font-family: var(--font-display);
+		font-size: 2rem;
+		line-height: 1;
+		letter-spacing: -0.01em;
+		white-space: nowrap;
+	}
+
+	.what {
+		font-size: 0.75rem;
+		line-height: 1.35;
+		color: var(--text-muted);
+		text-wrap: balance;
+	}
+
+	/* The rows arrive one after another, like a page being set. */
+	@media (prefers-reduced-motion: no-preference) {
+		li {
+			animation: arrive 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			animation-delay: calc(80ms + var(--i) * 70ms);
+		}
+	}
+
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem);
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.media img,
-		button:hover .media img {
+		.row::before,
+		.name,
+		.name svg {
 			transition: none;
+		}
+
+		.name svg {
 			transform: none;
 		}
 	}
 
-	/* A phone has no room beside the text, so a real image moves on top and
-	   runs the card's full width. The signet tile goes: a wide banner with
-	   nothing in it would only push the study down the screen. */
-	@media (max-width: 30rem) {
-		button {
-			grid-template-columns: 1fr;
-			grid-template-areas:
-				'media'
-				'detail';
-			gap: 0.75rem;
-			padding: 0.5rem 0.5rem 0.875rem;
+	/* A phone: the figure moves under the headline instead of beside it. */
+	@media (max-width: 36rem) {
+		.row {
+			grid-template-columns: 1.75rem minmax(0, 1fr);
+			gap: 0 0.75rem;
 		}
 
-		.detail {
-			padding: 0 0.5rem;
+		.stat {
+			grid-column: 2;
+			grid-row: 2;
+			display: flex;
+			align-items: baseline;
+			gap: 0.5rem;
+			max-width: none;
+			padding-top: 0.75rem;
+			text-align: left;
 		}
 
-		.name {
-			font-size: 1.125rem;
+		.value {
+			font-size: 1.5rem;
 		}
 
-		.empty {
-			display: none;
+		.headline {
+			font-size: 1.3125rem;
+		}
+
+		.name svg {
+			opacity: 1;
+			transform: none;
 		}
 	}
 </style>
