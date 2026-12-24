@@ -681,9 +681,12 @@ Typing stays for loud areas, hearing differences or preference. Talking is the f
 
 A set of tests then shaped how it replies, so the answer is what a real person asking a real question needs.`,
 				shot: {
-					src: '/work/frontline-02.svg',
-					alt: 'A four-stage pipeline: 120-plus legacy PDFs and decks, into a parser that splits, tags and embeds them, into a grid of atomic chunks, into ranked retrieval.',
-					caption: 'Old documents nobody could search, broken into pieces that could be.'
+					src: '/work/frontline-source.webp',
+					video: '/work/frontline-source.mp4',
+					ratio: '376 / 816',
+					phone: { screen: '#111' },
+					alt: 'Told "Someone left their wallet at the register", the assistant gives the lost property steps and links the procedure they came from.',
+					caption: 'The steps, and the procedure they came from. Demo data.'
 				}
 			},
 			{
@@ -691,8 +694,12 @@ A set of tests then shaped how it replies, so the answer is what a real person a
 				answers: 3,
 				body: `When the answer is a thing or a place, the assistant shows it. Ask for a fuzzy ball and it brings up the matching products from the catalogue. Ask where something is and it shows it on a map.`,
 				shot: {
-					alt: 'The assistant answering "fuzzy ball" with matching products from the catalogue, and showing where one is on a map of the store.',
-					caption: 'Asked for a fuzzy ball, it shows the products and where to find them.'
+					src: '/work/frontline-show.webp',
+					video: '/work/frontline-show.mp4',
+					ratio: '374 / 818',
+					phone: { screen: '#111' },
+					alt: 'Asked for a "blue bouncy ball", the assistant shows matching products with stock and shelf, then pins the spot on a map of the store.',
+					caption: 'The products to pick from, then the spot on the map. Demo data.'
 				}
 			}
 		],
