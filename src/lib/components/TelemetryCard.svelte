@@ -15,6 +15,8 @@
 		countries: Row[];
 		devices: Row[];
 		tools: Row[];
+		/** Bots seen in the range, left out of every total. */
+		bots: number;
 		feed: FeedEvent[];
 	};
 
@@ -332,7 +334,10 @@
 				{@render bars('Devices', deviceRows, 'No visits yet.')}
 			</div>
 
-			<p class="foot">No questions, answers or anything finer than a country.</p>
+			<p class="foot">
+				{#if data.bots}{data.bots} {data.bots === 1 ? 'bot' : 'bots'} left out of these totals.
+				{/if}No questions, answers or anything finer than a country.
+			</p>
 		</section>
 	</div>
 {:else}

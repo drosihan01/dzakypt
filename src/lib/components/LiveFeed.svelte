@@ -14,6 +14,8 @@
 		referrer: string | null;
 		country: string | null;
 		device: string | null;
+		/** Looks like a bot (a data centre, no language, a headless window): greyed out. */
+		bot: boolean;
 	};
 </script>
 
@@ -127,10 +129,12 @@
 		return `${Math.round(h / 24)}d`;
 	}
 
-	/** Who's been active in the last five minutes. */
+	/** Who's been active in the last five minutes, bots aside. */
 	const here = $derived(
 		new Set(
-			events.filter((e) => now - Date.parse(e.at) < 5 * 60_000 && e.visitor).map((e) => e.visitor)
+			events
+				.filter((e) => now - Date.parse(e.at) < 5 * 60_000 && e.visitor && !e.bot)
+				.map((e) => e.visitor)
 		).size
 	);
 </script>
@@ -139,7 +143,8 @@
 	What visitors are doing, newest first, as it happens: who (their
 	pseudonym), what (a page, a topic, a question to the AI, a link out),
 	where from and when. Never what anyone typed. A run of things by one
-	visitor sits under their name once, like messages in a thread.
+	visitor sits under their name once, like messages in a thread. Bots
+	stay in, greyed out and marked, so a crawler doesn't pass for a person.
 -->
 <section class="feed" aria-label="Live feed">
 	<header>
@@ -155,13 +160,13 @@
 			{#each events as e, i (e.id)}
 				{@const name = e.visitor ?? 'Someone'}
 				{@const same = i > 0 && events[i - 1].visitor === e.visitor}
-				<li class:same class:fresh={fresh.has(e.id)} style="--hue: {hue(name)}">
+				<li class:same class:fresh={fresh.has(e.id)} class:bot={e.bot} style="--hue: {hue(name)}">
 					{#if !same}
-						<span class="avatar" aria-hidden="true">{initials(name)}</span>
+						<span class="avatar" aria-hidden="true">{e.bot ? '' : initials(name)}</span>
 					{/if}
 					<div class="body">
 						<p class="line">
-							{#if !same}<b>{name}</b>{/if}
+							{#if !same}<b>{name}</b>{#if e.bot}<span class="tag">Bot</span>{/if}{/if}
 							<span class:cap={same}>{said(e)}</span>
 						</p>
 						{#if detail(e)}<p class="detail">{detail(e)}</p>{/if}
@@ -314,6 +319,34 @@
 		letter-spacing: 0.04em;
 		line-height: 1.4;
 		text-decoration: none;
+	}
+
+	/* A bot: no colour, no initials, a dashed ring and a tag, the line faded. */
+	li.bot .avatar {
+		background: none;
+		border: 1px dashed var(--border);
+	}
+
+	li.bot .line,
+	li.bot .meta {
+		color: var(--text-muted);
+		opacity: 0.75;
+	}
+
+	li.bot .line b {
+		font-weight: 500;
+	}
+
+	.tag {
+		margin-right: 0.375em;
+		padding: 0 0.3125rem;
+		border: 1px solid var(--border);
+		border-radius: 0.25rem;
+		font-size: 0.625rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		vertical-align: 0.0625rem;
 	}
 
 	.empty {

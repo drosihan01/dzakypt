@@ -12,6 +12,11 @@
  * Entering the PIN also marks that browser as Dzaky's: it sends its
  * pseudonym, whose rows are deleted here, and logs nothing from then on.
  *
+ * Bots that pass for browsers (they run the page, so they log like one)
+ * are labelled here, not dropped: data-centre networks, no language, the
+ * window sizes headless browsers open at. The feed greys them out and the
+ * totals leave them out, old rows included.
+ *
  * The PIN is a secret (`wrangler secret put TELEMETRY_PIN`; `.env`
  * locally), never in the code. A few tries a minute per address keeps four
  * digits from being guessed by script.
@@ -48,6 +53,43 @@ const reply = (status: number, body: object, cookie?: string | null) =>
 /** Days are counted on Melbourne's clock (AEDT; close enough in winter). */
 const DAY = `date(at, '+11 hours')`;
 
+/** Networks that are data centres, scanners and proxies, not people at home or on a phone. */
+const DATA_CENTRES = [
+	'Google LLC',
+	'Amazon',
+	'Microsoft',
+	'DigitalOcean',
+	'Linode',
+	'Akamai',
+	'OVH',
+	'Hetzner',
+	'Hurricane Electric',
+	'LogicWeb',
+	'Fortinet',
+	'Palo Alto Networks',
+	'Oracle',
+	'Alibaba',
+	'Tencent',
+	'Choopa',
+	'Vultr',
+	'Contabo',
+	'M247',
+	'Datacamp',
+	'Leaseweb',
+	'Scaleway',
+	'Censys',
+	'Cloudflare',
+	'UAB code200',
+	'truview'
+];
+
+/** True (1) for a row that looks like a bot. Never null, so NOT works on it. */
+const BOT = `(
+	coalesce(language, '') = ''
+	OR coalesce(screen, '') IN ('800x600', '1024x1024')
+	OR ${DATA_CENTRES.map((n) => `coalesce(network, '') LIKE '${n}%'`).join(' OR ')}
+)`;
+
 /** Where an outbound click or copy went, in words. */
 function destination(target: string) {
 	const copied = target.startsWith('copy:');
@@ -76,6 +118,7 @@ type FeedRow = {
 	referrer: string | null;
 	country: string | null;
 	device: string | null;
+	bot: number;
 };
 
 function percentile(sorted: number[], p: number) {
@@ -114,27 +157,34 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress }) =
 	const after = Number.isInteger(body.after) ? (body.after as number) : 0;
 	const feed = await db
 		.prepare(
-			`SELECT id, at, visitor, kind, topic, outcome, ms, tools, path, target, referrer, country, device
+			`SELECT id, at, visitor, kind, topic, outcome, ms, tools, path, target, referrer, country, device,
+				${BOT} AS bot
 			FROM events WHERE id > ? ORDER BY id DESC LIMIT 60`
 		)
 		.bind(after)
 		.all<FeedRow>()
 		.then((r) =>
-			(r.results ?? []).map((e) => ({ ...e, target: e.target ? destination(e.target) : null }))
+			(r.results ?? []).map((e) => ({
+				...e,
+				target: e.target ? destination(e.target) : null,
+				bot: Boolean(e.bot)
+			}))
 		);
 	if (body.after !== undefined) return reply(200, { feed });
 
 	const days = RANGES.has(Number(body.days)) ? Number(body.days) : 30;
 	const since = new Date(Date.now() - days * 86_400_000).toISOString();
+	// Every total counts people only: `humans` is the log without the bots.
 	const q = <T>(sql: string) =>
 		db
-			.prepare(sql)
+			.prepare(`WITH humans AS (SELECT * FROM events WHERE NOT ${BOT}) ${sql}`)
 			.bind(since)
 			.all<T>()
 			.then((r) => r.results ?? []);
 
-	const [totals, daily, topics, clicks, timings, countries, devices, tools] = await Promise.all([
-		q<Record<string, number | string | null>>(`
+	const [totals, daily, topics, clicks, timings, countries, devices, tools, bots] =
+		await Promise.all([
+			q<Record<string, number | string | null>>(`
 			SELECT
 				count(DISTINCT visitor) AS visitors,
 				count(DISTINCT CASE WHEN chat IS NOT NULL THEN visitor || '|' || chat END) AS conversations,
@@ -147,30 +197,31 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress }) =
 				sum(kind = 'rate' AND outcome = 'up') AS up,
 				sum(kind = 'rate' AND outcome = 'down') AS down,
 				max(at) AS last
-			FROM events WHERE at >= ?`),
-		q<{ day: string; visitors: number; questions: number }>(`
+			FROM humans WHERE at >= ?`),
+			q<{ day: string; visitors: number; questions: number }>(`
 			SELECT ${DAY} AS day, count(DISTINCT visitor) AS visitors, sum(kind IN ('ask', 'tap')) AS questions
-			FROM events WHERE at >= ? GROUP BY day ORDER BY day`),
-		q<{ topic: string; n: number }>(`
-			SELECT topic, count(*) AS n FROM events
+			FROM humans WHERE at >= ? GROUP BY day ORDER BY day`),
+			q<{ topic: string; n: number }>(`
+			SELECT topic, count(*) AS n FROM humans
 			WHERE at >= ? AND kind IN ('ask', 'tap') AND topic IS NOT NULL
 			GROUP BY topic ORDER BY n DESC LIMIT 6`),
-		q<{ target: string; n: number }>(`
-			SELECT target, count(*) AS n FROM events
+			q<{ target: string; n: number }>(`
+			SELECT target, count(*) AS n FROM humans
 			WHERE at >= ? AND kind = 'click' AND target IS NOT NULL GROUP BY target`),
-		q<{ ms: number }>(`
-			SELECT ms FROM events
+			q<{ ms: number }>(`
+			SELECT ms FROM humans
 			WHERE at >= ? AND kind = 'ask' AND outcome = 'answered' AND ms IS NOT NULL
 			ORDER BY ms LIMIT 5000`),
-		q<{ label: string; n: number }>(`
-			SELECT country AS label, count(DISTINCT visitor) AS n FROM events
+			q<{ label: string; n: number }>(`
+			SELECT country AS label, count(DISTINCT visitor) AS n FROM humans
 			WHERE at >= ? AND country IS NOT NULL GROUP BY country ORDER BY n DESC LIMIT 5`),
-		q<{ label: string; n: number }>(`
-			SELECT device AS label, count(DISTINCT visitor) AS n FROM events
+			q<{ label: string; n: number }>(`
+			SELECT device AS label, count(DISTINCT visitor) AS n FROM humans
 			WHERE at >= ? AND device IS NOT NULL GROUP BY device ORDER BY n DESC`),
-		q<{ tools: string }>(`
-			SELECT tools FROM events WHERE at >= ? AND kind = 'ask' AND tools IS NOT NULL AND tools != ''`)
-	]);
+			q<{ tools: string }>(`
+			SELECT tools FROM humans WHERE at >= ? AND kind = 'ask' AND tools IS NOT NULL AND tools != ''`),
+			q<{ n: number }>(`SELECT count(DISTINCT visitor) AS n FROM events WHERE at >= ? AND ${BOT}`)
+		]);
 
 	// Every day in the range, quiet ones as zero, so the chart has no gaps.
 	const byDay = new Map(daily.map((d) => [d.day, d]));
@@ -215,6 +266,7 @@ export const POST: RequestHandler = async ({ request, url, getClientAddress }) =
 			countries,
 			devices,
 			tools: top(toolCounts, 5),
+			bots: bots[0]?.n ?? 0,
 			feed
 		},
 		// The PIN was right: this browser is Dzaky's, on every dzakypt.com
