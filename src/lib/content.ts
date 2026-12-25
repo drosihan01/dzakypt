@@ -514,8 +514,10 @@ Three things stood out, and each one shaped a part of the build.`,
 
 Quick, and extremely accurate. Code pulls from every system and does the maths; the AI only explains, because an AI doing maths will sometimes make numbers up. Missing data shows as "Unavailable", never a zero that looks real. Figures match how head office calculates them.`,
 				shot: {
-					alt: 'A manager asking on a phone on the shop floor: one answer drawn from several systems, with its sources.',
-					ratio: '9 / 16'
+					src: '/work/manager-build-1.webp',
+					video: '/work/manager-build-1.mp4',
+					alt: 'On a phone, a manager asks "Who\'s on unpack tonight?" and "Who\'s overdue on training?", and gets each answer pulled from the roster and training systems.',
+					caption: 'Ask, and get one answer from every system. Demo data.'
 				}
 			},
 			{
@@ -525,7 +527,10 @@ Quick, and extremely accurate. Code pulls from every system and does the maths; 
 
 It doesn't take away what they're used to: a personal watchlist of the numbers they always check, curated by the managers themselves. Tap anything and the chat beside it explains.`,
 				shot: {
-					alt: "Systems Diagnosis: the numbers to see today, the panel linking them to work, actions worst first, and the manager's own watchlist."
+					src: '/work/manager-build-2.webp',
+					video: '/work/manager-build-2.mp4',
+					alt: "Systems Diagnosis: the numbers to see today, the day's summary, actions worst first, the chat explaining a number, and the manager adding metrics to their own watchlist.",
+					caption: "Today's numbers, what to do about them, and the manager's own watchlist. Demo data."
 				}
 			},
 			{
@@ -535,7 +540,10 @@ It doesn't take away what they're used to: a personal watchlist of the numbers t
 
 Managers build their own and share them with every store, so a better way of working doesn't stay in one. Anything that changes the store, like a shift change, comes back as a draft to approve.`,
 				shot: {
-					alt: "The training workflow: team members not yet trained, checked against today's roster."
+					src: '/work/manager-build-3.webp',
+					video: '/work/manager-build-3.mp4',
+					alt: 'A manager opens Workflows, edits "Chase the online orders about to breach", and runs it: the orders about to miss their promise, oldest first, and who is rostered to pick them.',
+					caption: 'A workflow, edited and run. Demo data.'
 				}
 			}
 		],
@@ -565,7 +573,10 @@ Managers build their own and share them with every store, so a better way of wor
 
 **Next:** track which suggestions managers accept, change or reject; replace pasted instructions with cards that appear on their own; keep staff records out of chats; move from drafting changes to making them.`,
 		cover: {
-			alt: 'Manager Assistant on the store computer: the overview a manager sees first thing in the morning.'
+			src: '/work/manager-hero.webp',
+			video: '/work/manager-hero.mp4',
+			alt: "Manager Assistant on the store computer: a manager asks who is overdue on training, opens the overview of the day's numbers, and asks the assistant what to do about them.",
+			caption: 'The chat, the overview, and the assistant beside it. Demo data.'
 		},
 		shots: [
 			{ alt: 'The desktop hub where store managers plan.' },
