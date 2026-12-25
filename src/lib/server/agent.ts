@@ -80,7 +80,18 @@ function caseStudyText(s: CaseStudy) {
 			? `${s.labels?.testing ?? 'Testing'}:\n${[s.testing]
 					.flat()
 					.map((p) =>
-						typeof p === 'string' ? p : p.map((f) => `- ${f.value}: ${f.label}`).join('\n')
+						typeof p === 'string'
+							? p
+							: Array.isArray(p)
+								? p.map((f) => `- ${f.value}: ${f.label}`).join('\n')
+								: p.kind === 'value'
+									? `${p.title}:\n${p.bars.map((b) => `- ${b.display}: ${b.label}`).join('\n')}`
+									: `${p.title}:\n${p.rows
+											.map(
+												(r) =>
+													`- ${r.label}: ${r.change > 0 ? '+' : '−'}${Math.round(Math.abs(r.change) * 100)}% against control`
+											)
+											.join('\n')}`
 					)
 					.join('\n\n')}`
 			: '',

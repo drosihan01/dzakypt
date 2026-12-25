@@ -300,6 +300,13 @@ export interface Image {
 	    muted, on a loop, while it's on screen. `src` is then its still frame,
 	    shown before it loads and to anyone who asked for less motion. */
 	video?: string;
+	/** Its tile in the gallery's bento grid: `big` (two by two), `wide` (two
+	    across), `tall` (two down) or, left out, one square. */
+	bento?: 'big' | 'wide' | 'tall';
+	/** A dark tile instead of the light one, for a light screen to sit on. */
+	tone?: 'dark';
+	/** A photo that fills its tile edge to edge, rather than sitting on it. */
+	fill?: boolean;
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
 	/** A tall shape, as CSS aspect-ratio (`9 / 16` for a phone). Set, the
@@ -311,6 +318,31 @@ export interface Image {
 
 /** A headline figure: the number, and what it measures. */
 export type Stat = { value: string; label: string };
+
+/** Bars on one money scale, for modelled value. A bar with `from` is a
+    range. Only real figures: these are the numbers the prose quotes. */
+export type ValueChart = {
+	kind: 'value';
+	title: string;
+	note?: string;
+	/** Where the scale ends, and the step between its marks. */
+	max: number;
+	step: number;
+	unit: string;
+	bars: { label: string; from?: number; to: number; display: string; accent?: boolean }[];
+};
+
+/** Trial stores against control stores, each measure indexed so control is
+    100. `change` is the measured difference, as a fraction. */
+export type CompareChart = {
+	kind: 'compare';
+	title: string;
+	note?: string;
+	control: string;
+	trial: string;
+	rows: { label: string; change: number; better: 'higher' | 'lower' }[];
+};
+
 
 export interface CaseStudy {
 	slug: string;
@@ -371,7 +403,7 @@ export interface CaseStudy {
 	/** How it was tested, what testing changed, and for a valuation trial
 	    what it was worth. Markdown, or parts in order: markdown strings and
 	    rows of big figures, set like the results at the top. */
-	testing?: string | (string | Stat[])[];
+	testing?: string | (string | Stat[] | ValueChart | CompareChart)[];
 	/** What changed. Markdown. Left out until there is something to say. */
 	outcome?: string;
 	/** Said by stakeholders and users, with their role. */
@@ -558,11 +590,33 @@ Managers build their own and share them with every store, so a better way of wor
 				{ value: '45/46', label: 'Workflow runs finished' }
 			],
 			`**Value.** Modelled by the company's data and finance teams. Saved time counted as evidence, not money; only changed paid hours counted.`,
-			[
-				{ value: '~$4M', label: 'Direct value a year' },
-				{ value: '~$24M', label: 'Value unlocked by getting existing planning tools used' },
-				{ value: '$0.9–1.9M', label: 'A year from better scheduling alone, across 269 stores' }
-			],
+			{
+				kind: 'value',
+				title: 'Modelled value, from control stores against Manager Assistant stores',
+				note: 'Modelled by the data and finance teams from the trial. Only changed paid hours count as money.',
+				max: 25,
+				step: 5,
+				unit: '$M',
+				bars: [
+					{
+						label: 'Better scheduling alone, a year across 269 stores',
+						from: 0.9,
+						to: 1.9,
+						display: '$0.9–1.9M'
+					},
+					{
+						label: 'Direct value a year, from optimised paid hours',
+						to: 4,
+						display: '~$4M',
+						accent: true
+					},
+					{
+						label: 'Value unlocked by getting existing planning tools used',
+						to: 24,
+						display: '~$24M'
+					}
+				]
+			},
 			`**What changed.**
 
 - **Ahead, not back.** Managers asked about tomorrow's delivery, not yesterday's sales. The overview became a planner for the next day or two.
@@ -581,28 +635,35 @@ Managers build their own and share them with every store, so a better way of wor
 		shots: [
 			{
 				src: '/work/manager-composer.webp',
+				bento: 'big',
 				alt: 'Composer in dark mode: asked for the top and bottom 5 departments, it ranks them against last year and says to walk Garden and Bedding first.',
 				caption: 'Composer, in dark mode.'
 			},
 			{
 				src: '/work/manager-phone-overview.webp',
+				bento: 'tall',
 				alt: "The overview on a phone: today's numbers, the day's summary and the most urgent actions.",
 				caption: 'The overview, on a phone.',
 				ratio: '374 / 814'
 			},
 			{
 				src: '/work/manager-phone-ask.webp',
+				bento: 'tall',
+				tone: 'dark',
 				alt: 'Ask Mai on a phone: why plan in store is going the wrong way, and what to do about it.',
 				caption: 'Asking about a number.',
 				ratio: '371 / 814'
 			},
 			{
 				src: '/work/manager-workflow-edit.webp',
+				bento: 'wide',
+				tone: 'dark',
 				alt: 'Editing a workflow: its name, and the plain instruction it runs.',
 				caption: 'A workflow is a plain instruction anyone can edit.'
 			},
 			{
 				src: '/work/manager-composer-answer.webp',
+				bento: 'wide',
 				alt: 'A workflow running: it checks the Online Desk and Roster Hub, then lists the late orders oldest first, with the bay each is in.',
 				caption: 'It shows each system it checked.'
 			}
@@ -730,12 +791,19 @@ A set of tests then shaped how it replies, so the answer is what a real person a
 		],
 		testing: [
 			`I tested it on the floor with **45+ team members**.`,
-			[
-				{ value: '+18%', label: 'Better at understanding what people asked' },
-				{ value: '−35%', label: 'Time for new staff to get up to speed' },
-				{ value: '+25%', label: 'Task completion' },
-				{ value: '$40M', label: 'Projected return on investment' }
-			],
+			{
+				kind: 'compare',
+				title: 'Control stores against Team Assistant stores',
+				note: 'Each measure indexed so control stores are 100.',
+				control: 'Control stores',
+				trial: 'Team Assistant stores',
+				rows: [
+					{ label: 'Understanding what people asked', change: 0.18, better: 'higher' },
+					{ label: 'Task completion', change: 0.25, better: 'higher' },
+					{ label: 'Time for new staff to get up to speed', change: -0.35, better: 'lower' }
+				]
+			},
+			[{ value: '$40M', label: 'Projected return on investment' }],
 			`**What changed.**
 
 - **Fast, or it doesn't count.** A slow answer lost people's trust, even when it was right. We brought on an engineer just to make it faster.`
@@ -760,22 +828,26 @@ The result that mattered most was who used it. The service desk, where customers
 		},
 		shots: [
 			{
+				src: '/work/frontline-card.webp',
+				bento: 'big',
+				alt: 'A product card: photo, name, department, shelf, stock count, price and item number.',
+				caption: 'A product card.'
+			},
+			{
 				src: '/work/frontline-voice.webp',
+				bento: 'wide',
 				video: '/work/frontline-voice.mp4',
 				alt: 'The input bar through a spoken question: listening, looking it up, answering, then ready for the next.',
 				caption: 'The voice bar, from listening to answering.'
 			},
 			{
 				src: '/work/frontline-answers.webp',
+				bento: 'wide',
+				tone: 'dark',
 				video: '/work/frontline-answers.mp4',
 				alt: 'Answers to three floor questions: a sold-out catalogue special, where a blue spikey ball is, and whether the store price matches.',
 				caption: 'Short answers to the questions customers ask.'
 			},
-			{
-				src: '/work/frontline-card.webp',
-				alt: 'A product card: photo, name, department, shelf, stock count, price and item number.',
-				caption: 'A product card.'
-			}
 		]
 	},
 	{
@@ -920,40 +992,50 @@ Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on
 		shots: [
 			{
 				src: '/work/suzuki-app-store.webp',
+				bento: 'big',
 				alt: 'The Maruti Suzuki app on the App Store: 4.6 stars, No. 12 in Business, and its screenshots.',
 				caption: 'The app on the App Store.'
 			},
 			{
 				src: '/work/suzuki-service.webp',
+				bento: 'tall',
+				tone: 'dark',
 				alt: 'Book a Service: pick a car, see due periodic services, then a booking card with the date, a Rush day tag and the service centre with its address.',
 				caption: 'Service booking and the dealership locator, which I designed.',
 				ratio: '720 / 1561'
 			},
 			{
 				src: '/work/suzuki-compare.webp',
+				bento: 'tall',
 				alt: 'Car Comparison: one car added, a slot to add another, and NEXA and Arena suggestions.',
 				caption: 'Comparing cars.',
 				ratio: '720 / 1561'
 			},
 			{
 				src: '/work/suzuki-accessories.webp',
+				bento: 'tall',
+				tone: 'dark',
 				alt: 'Buy Accessories: categories such as body graphics, bumper protectors and mud flaps, for the owner’s car.',
 				caption: 'Genuine accessories.',
 				ratio: '720 / 1561'
 			},
 			{
 				src: '/work/suzuki-rewards.webp',
+				bento: 'tall',
 				alt: 'Rewards: lifetime and redeemable loyalty points, progress to the next tier, and benefits.',
 				caption: 'Rewards.',
 				ratio: '720 / 1561'
 			},
 			{
 				src: '/work/suzuki-vitara.webp',
+				bento: 'wide',
 				alt: 'The NEXA configurator loading a 3D e Vitara, front on.',
 				caption: 'The NEXA configurator, loading a 3D car.'
 			},
 			{
 				src: '/work/suzuki-configurator.webp',
+				bento: 'wide',
+				tone: 'dark',
 				alt: 'Customising an e Vitara: the 3D car beside a list of accessories with prices.',
 				caption: 'Adding accessories to the car.'
 			}
@@ -1301,11 +1383,15 @@ But a home drinks dispenser is a non-essential purchase. Handy access to the rig
 		shots: [
 			{
 				src: '/work/aquinox-app.webp',
+				bento: 'big',
+				fill: true,
 				alt: "The companion app on a phone: Consumption Insights, with a person's water goal and a week of drinks.",
 				caption: 'The companion app.'
 			},
 			{
 				src: '/work/aquinox-site.webp',
+				bento: 'big',
+				tone: 'dark',
 				alt: 'The launch website on a laptop: "Every Pour, Tracked."',
 				caption: 'The launch website.'
 			}

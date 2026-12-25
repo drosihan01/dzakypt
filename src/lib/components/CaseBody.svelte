@@ -59,6 +59,8 @@
 	import FloorFigure from './FloorFigure.svelte';
 	import PuzzleFigure from './PuzzleFigure.svelte';
 	import ThreadFigure from './ThreadFigure.svelte';
+	import ValueChart from './ValueChart.svelte';
+	import CompareChart from './CompareChart.svelte';
 	import Markdown from './Markdown.svelte';
 	import { BOOKING, type CaseStudy, type Image, type Stat } from '#lib/content.js';
 
@@ -95,32 +97,9 @@
 -->
 <!-- A picture, or while there isn't one yet, an empty frame saying what
      goes there. -->
-{#snippet picture(image: Image, lead = false, tile = false)}
-	<figure class:bleed={lead} class:lead class:tall={!!image.ratio && !tile}>
-		{#if tile && image.src}
-			<!-- In the gallery: centred on a square of the same soft gradient
-			     the recordings are shot on. -->
-			<div class="tile">
-				{#if image.video}
-					<video
-						src={image.video}
-						poster={image.src}
-						aria-label={image.alt}
-						muted
-						loop
-						playsinline
-						preload="none"
-						use:playWhenSeen
-					></video>
-				{:else}
-					<!-- Small in a square, so it opens full size to read. -->
-					<a class="zoom" href={image.src} target="_blank" rel="noopener">
-						<img src={image.src} alt={image.alt} loading="lazy" />
-						<span class="sr-only">(opens full size in a new tab)</span>
-					</a>
-				{/if}
-			</div>
-		{:else if image.video}
+{#snippet picture(image: Image, lead = false)}
+	<figure class:bleed={lead} class:lead class:tall={!!image.ratio}>
+		{#if image.video}
 			<video
 				src={image.video}
 				poster={image.src}
@@ -145,6 +124,39 @@
 				<span class="slot-text">{image.alt}</span>
 			</div>
 		{/if}
+		{#if image.caption}<figcaption>{image.caption}</figcaption>{/if}
+	</figure>
+{/snippet}
+
+<!-- A cell of the gallery's bento grid: the picture on a tile, light or
+     dark, its caption a chip on top. A photo can fill the tile instead. -->
+{#snippet cell(image: Image)}
+	<figure
+		class="cell {image.bento ?? ''}"
+		class:dark={image.tone === 'dark'}
+		class:fill={image.fill}
+		class:captioned={!!image.caption}
+	>
+		<div class="tile">
+			{#if image.video}
+				<video
+					src={image.video}
+					poster={image.src}
+					aria-label={image.alt}
+					muted
+					loop
+					playsinline
+					preload="none"
+					use:playWhenSeen
+				></video>
+			{:else if image.src}
+				<!-- Small in its tile, so it opens full size to read. -->
+				<a class="zoom" href={image.src} target="_blank" rel="noopener">
+					<img src={image.src} alt={image.alt} loading="lazy" />
+					<span class="sr-only">(opens full size in a new tab)</span>
+				</a>
+			{/if}
+		</div>
 		{#if image.caption}<figcaption>{image.caption}</figcaption>{/if}
 	</figure>
 {/snippet}
@@ -321,8 +333,12 @@
 			{#each [study.testing].flat() as part, i (i)}
 				{#if typeof part === 'string'}
 					<div class="prose"><Markdown text={part} /></div>
-				{:else}
+				{:else if Array.isArray(part)}
 					{@render figures(part)}
+				{:else if part.kind === 'value'}
+					<ValueChart chart={part} />
+				{:else}
+					<CompareChart chart={part} />
 				{/if}
 			{/each}
 		</section>
@@ -353,7 +369,7 @@
 			<svelte:element this={`h${level}`} class="sub">Gallery</svelte:element>
 			<div class="gallery">
 				{#each study.shots as shot (shot.alt)}
-					{@render picture(shot, false, true)}
+					{@render cell(shot)}
 				{/each}
 			</div>
 		</section>
@@ -678,28 +694,72 @@
 		margin-inline: auto;
 	}
 
-	/* The gallery: square tiles, two to a row where there's room. */
+	/* The gallery: a bento grid, wider than the text. Four columns of square
+	   cells (two where it's narrow); a picture takes one, or spans two across,
+	   two down, or both, and the grid packs them tight. */
 	.gallery {
+		--gap: 0.75rem;
+		--cols: 4;
+		--w: min(60rem, 100cqw - 2 * var(--gutter, 1rem));
+		--col: calc(min(var(--measure), 100cqw) - 2 * var(--gutter, 1rem));
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-		gap: 1.5rem 1rem;
+		grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+		grid-auto-rows: calc((var(--w) - (var(--cols) - 1) * var(--gap)) / var(--cols));
+		grid-auto-flow: row dense;
+		gap: var(--gap);
+		width: var(--w);
 		margin-top: var(--block);
+		margin-left: calc((var(--col) - var(--w)) / 2);
 	}
 
-	.gallery > figure {
+	@container (max-width: 40rem) {
+		.gallery {
+			--cols: 2;
+		}
+	}
+
+	.cell {
+		position: relative;
 		margin: 0;
+		min-width: 0;
 	}
 
-	/* Each picture centred on the soft gradient the recordings are shot on,
-	   whatever its shape, with a shadow to lift it off. */
+	.cell.big {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+
+	.cell.wide {
+		grid-column: span 2;
+	}
+
+	.cell.tall {
+		grid-row: span 2;
+	}
+
+	/* The tile: the soft gradient the recordings are shot on, or a dark one
+	   for a light screen; the picture centred on it with a shadow. */
 	.tile {
 		display: grid;
 		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		place-items: center;
-		aspect-ratio: 1;
-		padding: 8%;
+		height: 100%;
+		padding: 1.25rem;
+		overflow: hidden;
 		border-radius: var(--radius-lg);
 		background: linear-gradient(135deg, #f0f2f9, #d6deea 50%, #bccadd);
+	}
+
+	.big .tile {
+		padding: 2.25rem;
+	}
+
+	.captioned .tile {
+		padding-bottom: 3.75rem;
+	}
+
+	.dark .tile {
+		background: linear-gradient(135deg, #2c2f36, #17191d 55%, #0e0f12);
 	}
 
 	.zoom {
@@ -729,7 +789,74 @@
 		border: 0;
 		border-radius: 0.5rem;
 		background: none;
-		box-shadow: 0 1rem 2rem -0.75rem rgb(30 45 70 / 0.4);
+		box-shadow: 0 1rem 2rem -0.75rem rgb(30 45 70 / 0.45);
+	}
+
+	.dark .tile img,
+	.dark .tile video {
+		box-shadow: 0 1rem 2.5rem -0.5rem rgb(0 0 0 / 0.7);
+	}
+
+	/* A photo fills its tile, cropped to fit. */
+	.fill .tile {
+		padding: 0;
+	}
+
+	.fill .tile img {
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		max-height: none;
+		border-radius: 0;
+		object-fit: cover;
+		box-shadow: none;
+	}
+
+	/* The caption, a chip in the tile's corner. */
+	.cell figcaption {
+		position: absolute;
+		bottom: 0.75rem;
+		left: 0.75rem;
+		max-width: calc(100% - 1.5rem);
+		margin: 0;
+		padding: 0.3125rem 0.625rem;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		line-height: 1.3;
+		color: #16181d;
+		background: rgb(255 255 255 / 0.78);
+		backdrop-filter: blur(6px);
+		pointer-events: none;
+	}
+
+	.dark figcaption {
+		color: #eceef2;
+		background: rgb(0 0 0 / 0.5);
+	}
+
+	/* A lift on hover, for anyone who hasn't asked for less motion. */
+	@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+		.tile img,
+		.tile video {
+			transition:
+				transform 350ms cubic-bezier(0.2, 0.75, 0.15, 1),
+				box-shadow 350ms ease;
+		}
+
+		.cell:hover .tile img,
+		.cell:hover .tile video {
+			transform: translateY(-4px) scale(1.02);
+			box-shadow: 0 1.5rem 2.5rem -0.75rem rgb(30 45 70 / 0.55);
+		}
+
+		.fill .tile img {
+			transition: transform 600ms cubic-bezier(0.2, 0.75, 0.15, 1);
+		}
+
+		.cell.fill:hover .tile img {
+			transform: scale(1.04);
+			box-shadow: none;
+		}
 	}
 
 	/* Where a picture will go: the frame it will fill, dashed, saying what. */
