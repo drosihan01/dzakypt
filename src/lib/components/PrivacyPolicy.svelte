@@ -41,21 +41,14 @@
 <!-- This browser's pseudonym, said plainly, with a way to copy it for a
      request about its data. None while nothing is logged. -->
 {#snippet pseudonym()}
-	<div class="you" role="note">
-		<span class="you-label">Your pseudonym on this browser</span>
+	<p class="you">
 		{#if name}
-			<span class="you-row">
-				<strong class="you-name">{name}</strong>
-				<button type="button" class="copy" onclick={copy}>
-					{copied ? 'Copied' : 'Copy'}
-				</button>
-			</span>
-			<span class="you-note">What this browser does on the Site is logged under this name.</span>
+			<strong>Your pseudonym is {name}.</strong>
+			<button type="button" class="copy" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
 		{:else}
-			<span class="you-row"><strong class="you-name">None</strong></span>
-			<span class="you-note">Nothing from this browser is being logged.</span>
+			<strong>You have no pseudonym: nothing from this browser is logged.</strong>
 		{/if}
-	</div>
+	</p>
 {/snippet}
 
 <p class="updated">Effective 13 December 2026</p>
@@ -306,55 +299,20 @@
 		text-underline-offset: 0.2em;
 	}
 
-	/* The pseudonym, set apart so nobody has to hunt for it. */
-	.you {
-		display: grid;
-		gap: 0.25rem;
-		margin: 0 0 1rem;
-		padding: 0.875rem 1rem;
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius-lg);
-		background: var(--surface);
-	}
-
-	.you-label {
-		font-size: 0.6875rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--text-muted);
-	}
-
-	.you-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-	}
-
-	.you-name {
-		font-family: var(--font-display);
-		font-size: 1.375rem;
-		font-weight: 400;
-		line-height: 1.25;
-	}
-
-	.you-note {
-		font-size: 0.8125rem;
-		line-height: 1.45;
-		color: var(--text-muted);
+	/* The pseudonym, on a line of its own. */
+	.you strong {
+		margin-right: 0.5rem;
 	}
 
 	.copy {
-		flex: none;
-		min-height: 2rem;
-		padding: 0 0.875rem;
+		padding: 0.125rem 0.625rem;
 		border: 1px solid var(--border-strong);
 		border-radius: 999px;
-		background: var(--bg);
+		background: none;
 		color: var(--text);
 		font: inherit;
 		font-size: 0.8125rem;
+		vertical-align: 0.0625rem;
 		cursor: pointer;
 	}
 
