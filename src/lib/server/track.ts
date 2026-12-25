@@ -6,11 +6,13 @@
  * Never stored: the IP address (the rate limits use it, then it is gone), and
  * any email address or phone number typed into a question.
  *
- * Visitors in the EEA are logged only with their consent: the browser asks
- * first, and rows from there without it are dropped here too. Rows are kept
- * for twelve months, then deleted.
+ * Visitors in the EEA, the UK and Switzerland are logged only with their
+ * consent: the browser asks first, and rows from there without it are
+ * dropped here too. Nothing is logged from Dzaky's own browsers (owner.ts).
+ * Rows are kept for twelve months, then deleted.
  */
 import { env, waitUntil } from 'cloudflare:workers';
+import { isOwner } from './owner.js';
 
 export type Kind = 'ask' | 'tap' | 'view' | 'click' | 'rate';
 
@@ -33,15 +35,65 @@ export type Row = {
 };
 
 const COLUMNS = [
-	'visitor', 'kind', 'chat', 'question', 'answer', 'topic', 'outcome', 'ms', 'tools',
-	'path', 'target', 'referrer', 'country', 'region', 'city', 'timezone', 'network',
-	'language', 'browser', 'os', 'device', 'screen'
+	'visitor',
+	'kind',
+	'chat',
+	'question',
+	'answer',
+	'topic',
+	'outcome',
+	'ms',
+	'tools',
+	'path',
+	'target',
+	'referrer',
+	'country',
+	'region',
+	'city',
+	'timezone',
+	'network',
+	'language',
+	'browser',
+	'os',
+	'device',
+	'screen'
 ] as const;
 
 /** The EU, plus Iceland, Liechtenstein and Norway: where consent comes first. */
 const EEA = new Set([
-	'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT',
-	'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO'
+	'AT',
+	'BE',
+	'BG',
+	'HR',
+	'CY',
+	'CZ',
+	'DK',
+	'EE',
+	'FI',
+	'FR',
+	'DE',
+	'GR',
+	'HU',
+	'IE',
+	'IT',
+	'LV',
+	'LT',
+	'LU',
+	'MT',
+	'NL',
+	'PL',
+	'PT',
+	'RO',
+	'SK',
+	'SI',
+	'ES',
+	'SE',
+	'IS',
+	'LI',
+	'NO',
+	// Not in the EEA, but the same rule: consent before anything is stored.
+	'GB',
+	'CH'
 ]);
 
 /** Cloudflare's country for this request. */
@@ -65,10 +117,14 @@ const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|curl|wget|python
 
 /** Emails and phone numbers, out of anything a visitor wrote. */
 export function redact(text: string) {
-	return text
-		.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
-		// Nine digits or more, so a year range like 2019-2024 stays.
-		.replace(/\+?\d[\d\s().-]{7,}\d/g, (run) => (run.replace(/\D/g, '').length >= 9 ? '[phone]' : run));
+	return (
+		text
+			.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
+			// Nine digits or more, so a year range like 2019-2024 stays.
+			.replace(/\+?\d[\d\s().-]{7,}\d/g, (run) =>
+				run.replace(/\D/g, '').length >= 9 ? '[phone]' : run
+			)
+	);
 }
 
 /** A short field from the browser: trimmed, capped, empty as null. */
@@ -113,7 +169,10 @@ export function track(request: Request, row: Row) {
 	if (inEEA(request) && !row.consented) return;
 
 	// Cloudflare's own guess from the connection: a city, not an address.
-	const cf = ((request as { cf?: Record<string, unknown> }).cf ?? {}) as Record<string, string | undefined>;
+	const cf = ((request as { cf?: Record<string, unknown> }).cf ?? {}) as Record<
+		string,
+		string | undefined
+	>;
 	const { consented: _, ...fields } = row;
 	const values: Partial<Record<(typeof COLUMNS)[number], unknown>> = {
 		...fields,
@@ -134,11 +193,18 @@ export function track(request: Request, row: Row) {
 	// The purge rides along with each write: indexed on `at`, so it costs
 	// next to nothing when there's nothing old enough, and the log never
 	// holds a row past its twelve months for longer than a quiet spell.
-	const write = db
-		.prepare(SQL)
-		.bind(...COLUMNS.map((c) => values[c] ?? null))
-		.run()
-		.then(() => db.prepare(PURGE).run())
-		.catch((err: unknown) => console.error('track failed', err instanceof Error ? err.message : err));
+	const write = isOwner(request)
+		.then((owner) =>
+			owner
+				? undefined
+				: db
+						.prepare(SQL)
+						.bind(...COLUMNS.map((c) => values[c] ?? null))
+						.run()
+						.then(() => db.prepare(PURGE).run())
+		)
+		.catch((err: unknown) =>
+			console.error('track failed', err instanceof Error ? err.message : err)
+		);
 	waitUntil(write);
 }

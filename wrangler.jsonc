@@ -10,7 +10,9 @@
 	"workers_dev": true,
 	"routes": [
 		{ "pattern": "dzakypt.com", "custom_domain": true },
-		{ "pattern": "www.dzakypt.com", "custom_domain": true }
+		{ "pattern": "www.dzakypt.com", "custom_domain": true },
+		// The PIN-locked telemetry page, at its root (src/hooks.ts).
+		{ "pattern": "telemetry.dzakypt.com", "custom_domain": true }
 	],
 	// Only what the code itself logs (errors, with no personal data). The
 	// per-request logs are off: they record request headers, and so the

@@ -18,6 +18,7 @@
  */
 import { env } from 'cloudflare:workers';
 import { TELEMETRY_PIN } from '$app/env/private';
+import { ownerCookie } from '#lib/server/owner.js';
 import type { RequestHandler } from './$types';
 
 const RANGES = new Set([7, 30, 90]);
@@ -34,10 +35,14 @@ function allow(key: string) {
 	return recent.length <= PER_MINUTE;
 }
 
-const reply = (status: number, body: object) =>
+const reply = (status: number, body: object, cookie?: string | null) =>
 	new Response(JSON.stringify(body), {
 		status,
-		headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
+		headers: {
+			'content-type': 'application/json',
+			'cache-control': 'no-store',
+			...(cookie ? { 'set-cookie': cookie } : {})
+		}
 	});
 
 /** Days are counted on Melbourne's clock (AEDT; close enough in winter). */
@@ -78,7 +83,7 @@ function percentile(sorted: number[], p: number) {
 	return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
 }
 
-export const POST: RequestHandler = async ({ request, getClientAddress }) => {
+export const POST: RequestHandler = async ({ request, url, getClientAddress }) => {
 	const ip = request.headers.get('cf-connecting-ip') ?? getClientAddress();
 	const limiter = env.TELEMETRY_LIMIT;
 	const limited = limiter ? !(await limiter.limit({ key: ip })).success : false;
@@ -198,16 +203,22 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 			.slice(0, n)
 			.map(([label, n]) => ({ label, n }));
 
-	return reply(200, {
-		days,
-		totals: totals[0] ?? {},
-		latency: { p50: percentile(ms, 50), p95: percentile(ms, 95), n: ms.length },
-		series,
-		topics,
-		outbound: top(outbound),
-		countries,
-		devices,
-		tools: top(toolCounts, 5),
-		feed
-	});
+	return reply(
+		200,
+		{
+			days,
+			totals: totals[0] ?? {},
+			latency: { p50: percentile(ms, 50), p95: percentile(ms, 95), n: ms.length },
+			series,
+			topics,
+			outbound: top(outbound),
+			countries,
+			devices,
+			tools: top(toolCounts, 5),
+			feed
+		},
+		// The PIN was right: this browser is Dzaky's, on every dzakypt.com
+		// address, so the main site stops logging it too.
+		await ownerCookie(url)
+	);
 };

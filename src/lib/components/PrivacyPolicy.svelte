@@ -51,7 +51,7 @@
 	</p>
 {/snippet}
 
-<p class="updated">Effective 13 December 2026</p>
+<p class="updated">Effective 25 December 2026</p>
 
 <p>
 	This Privacy Policy explains how personal information is collected, used, disclosed and retained
@@ -112,9 +112,9 @@
 	</li>
 	<li>We do not ask for your name, email address or any account details.</li>
 	<li>
-		We do not use cookies, advertising, or tracking technologies that follow you across other
-		websites, and no third party collects information about your activity on other websites through
-		the Site.
+		We do not set cookies on visitors' browsers, and do not use advertising or tracking technologies
+		that follow you across other websites, and no third party collects information about your
+		activity on other websites through the Site.
 	</li>
 </ul>
 <p>
@@ -131,6 +131,10 @@
 	<li>your pseudonym, only once logging is permitted.</li>
 </ul>
 <p>
+	The Site sets one cookie, and only on Dzaky's own browsers: it marks them as his, so that his own
+	visits are kept out of the visitor log. Visitors never receive it.
+</p>
+<p>
 	The first three are needed to provide features you use. Your chat history is not sent to us except
 	as part of a question you ask. Deleting a chat removes it from your browser but not from the
 	visitor log.
@@ -144,9 +148,9 @@
 	</li>
 	<li>
 		<strong>To understand how the Site is used and improve it</strong>, including what visitors want
-		to know and how well DzakyPT answers. For visitors in the European Economic Area this relies on
-		your consent. Elsewhere it relies on our legitimate interest in improving the Site, and you may
-		object at any time by turning logging off.
+		to know and how well DzakyPT answers. For visitors in the European Economic Area, the United
+		Kingdom and Switzerland this relies on your consent. Elsewhere it relies on our legitimate
+		interest in improving the Site, and you may object at any time by turning logging off.
 	</li>
 </ul>
 <p>
@@ -157,8 +161,8 @@
 <h3>7. Your choices about logging</h3>
 <ul>
 	<li>
-		<strong>European Economic Area.</strong> Nothing is logged and no pseudonym is stored until you accept.
-		You may withdraw your consent at any time.
+		<strong>European Economic Area, United Kingdom and Switzerland.</strong> Nothing is logged and no
+		pseudonym is stored until you accept. You may withdraw your consent at any time.
 	</li>
 	<li><strong>Elsewhere.</strong> Logging is on unless you turn it off.</li>
 	<li>
@@ -200,8 +204,8 @@
 <p>
 	Information may be processed in Australia, the United States and other countries where our service
 	providers operate, which may not have the same data protection laws as your country. For transfers
-	from the European Economic Area and the United Kingdom, we rely on the data processing terms these
-	providers offer, which include standard contractual clauses.
+	from the European Economic Area, the United Kingdom and Switzerland, we rely on the data
+	processing terms these providers offer, which include standard contractual clauses.
 </p>
 
 <h3>10. How long we keep information</h3>
@@ -234,8 +238,9 @@
 <p>
 	We handle personal information in line with the Australian Privacy Principles. If you are not
 	satisfied with our response to a request or complaint, you may contact the Office of the
-	Australian Information Commissioner, the data protection authority in your EEA country, or the UK
-	Information Commissioner's Office.
+	Australian Information Commissioner, the data protection authority in your EEA country, the UK
+	Information Commissioner's Office, or the Swiss Federal Data Protection and Information
+	Commissioner.
 </p>
 
 <h3>13. Contact</h3>

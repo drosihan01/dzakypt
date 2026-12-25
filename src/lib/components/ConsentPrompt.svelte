@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * Asks visitors in the EEA before anything is logged or stored for the
+	 * Asks visitors in the EEA, the UK and Switzerland before anything is logged or stored for the
 	 * visitor log (the ePrivacy rules require consent first). Accept and
 	 * Decline carry equal weight, and either answer is kept, so it asks once.
 	 * The same choice can be changed later in the privacy policy.

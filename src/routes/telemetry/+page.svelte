@@ -1,6 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import Signet from '#lib/components/Signet.svelte';
 	import TelemetryCard from '#lib/components/TelemetryCard.svelte';
+
+	/** On its own subdomain, home is the main site; "/" there is this page. */
+	const home = $derived(page.url.hostname.startsWith('telemetry.') ? 'https://dzakypt.com/' : '/');
 </script>
 
 <svelte:head>
@@ -14,7 +18,7 @@
 -->
 <main>
 	<header>
-		<a class="home" href="/"><Signet class="signet" /> DzakyPT</a>
+		<a class="home" href={home}><Signet class="signet" /> DzakyPT</a>
 		<span class="crumb">Telemetry</span>
 	</header>
 	<TelemetryCard />

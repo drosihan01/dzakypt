@@ -4,15 +4,16 @@
  *
  * Whether a visit is logged:
  * - Never, when the browser sends Global Privacy Control or Do Not Track.
- * - In the EEA, only after the visitor accepts (EU law asks for consent
- *   before anything is stored on their device for analytics).
+ * - In the EEA, the UK and Switzerland, only after the visitor accepts (their
+ *   law asks for consent before anything is stored on a device for analytics).
  * - Elsewhere, unless the visitor switches it off in the privacy policy.
  *
- * - Never in Dzaky's own browsers: unlocking the telemetry card marks one.
+ * - Never in Dzaky's own browsers: unlocking telemetry marks one, here and,
+ *   through a cookie for the whole domain, from telemetry.dzakypt.com.
  *
  * The pseudonym ("Amazing Otter") is made up on first use and kept in this
  * browser, and only once logging is allowed. Switching logging off removes it.
- * The server applies the EEA rule again on its side (src/lib/server/track.ts).
+ * The server applies the consent rule again on its side (src/lib/server/track.ts).
  */
 const NAME_KEY = 'dzakypt:visitor';
 const CHOICE_KEY = 'dzakypt:tracking';
@@ -22,29 +23,198 @@ const OWNER_KEY = 'dzakypt:owner';
 const LEGACY_OFF_KEY = 'dzakypt:untracked';
 
 const ADJECTIVES = [
-	'Amazing', 'Brave', 'Bright', 'Bubbly', 'Calm', 'Cheerful', 'Clever', 'Cosmic', 'Cozy', 'Curious',
-	'Daring', 'Dapper', 'Dreamy', 'Eager', 'Electric', 'Fancy', 'Fearless', 'Fizzy', 'Fluffy', 'Friendly',
-	'Funky', 'Gentle', 'Giddy', 'Glowing', 'Golden', 'Groovy', 'Happy', 'Hasty', 'Hearty', 'Humble',
-	'Jazzy', 'Jolly', 'Jumpy', 'Kind', 'Lively', 'Lucky', 'Lunar', 'Magic', 'Mellow', 'Merry',
-	'Mighty', 'Misty', 'Modest', 'Nifty', 'Nimble', 'Noble', 'Peppy', 'Perky', 'Plucky', 'Polite',
-	'Proud', 'Quick', 'Quiet', 'Quirky', 'Radiant', 'Rapid', 'Rosy', 'Rowdy', 'Salty', 'Sassy',
-	'Shiny', 'Silly', 'Sleepy', 'Smooth', 'Snappy', 'Snazzy', 'Sneaky', 'Solar', 'Sparkly', 'Speedy',
-	'Spicy', 'Spry', 'Starry', 'Steady', 'Stellar', 'Sunny', 'Super', 'Swift', 'Tidy', 'Tiny',
-	'Toasty', 'Trusty', 'Turbo', 'Velvet', 'Vivid', 'Wacky', 'Warm', 'Whimsical', 'Wild', 'Wise',
-	'Witty', 'Wobbly', 'Zany', 'Zesty', 'Zippy'
+	'Amazing',
+	'Brave',
+	'Bright',
+	'Bubbly',
+	'Calm',
+	'Cheerful',
+	'Clever',
+	'Cosmic',
+	'Cozy',
+	'Curious',
+	'Daring',
+	'Dapper',
+	'Dreamy',
+	'Eager',
+	'Electric',
+	'Fancy',
+	'Fearless',
+	'Fizzy',
+	'Fluffy',
+	'Friendly',
+	'Funky',
+	'Gentle',
+	'Giddy',
+	'Glowing',
+	'Golden',
+	'Groovy',
+	'Happy',
+	'Hasty',
+	'Hearty',
+	'Humble',
+	'Jazzy',
+	'Jolly',
+	'Jumpy',
+	'Kind',
+	'Lively',
+	'Lucky',
+	'Lunar',
+	'Magic',
+	'Mellow',
+	'Merry',
+	'Mighty',
+	'Misty',
+	'Modest',
+	'Nifty',
+	'Nimble',
+	'Noble',
+	'Peppy',
+	'Perky',
+	'Plucky',
+	'Polite',
+	'Proud',
+	'Quick',
+	'Quiet',
+	'Quirky',
+	'Radiant',
+	'Rapid',
+	'Rosy',
+	'Rowdy',
+	'Salty',
+	'Sassy',
+	'Shiny',
+	'Silly',
+	'Sleepy',
+	'Smooth',
+	'Snappy',
+	'Snazzy',
+	'Sneaky',
+	'Solar',
+	'Sparkly',
+	'Speedy',
+	'Spicy',
+	'Spry',
+	'Starry',
+	'Steady',
+	'Stellar',
+	'Sunny',
+	'Super',
+	'Swift',
+	'Tidy',
+	'Tiny',
+	'Toasty',
+	'Trusty',
+	'Turbo',
+	'Velvet',
+	'Vivid',
+	'Wacky',
+	'Warm',
+	'Whimsical',
+	'Wild',
+	'Wise',
+	'Witty',
+	'Wobbly',
+	'Zany',
+	'Zesty',
+	'Zippy'
 ];
 
 const ANIMALS = [
-	'Albatross', 'Alpaca', 'Armadillo', 'Axolotl', 'Badger', 'Beaver', 'Bilby', 'Bison', 'Bunny', 'Capybara',
-	'Cassowary', 'Chameleon', 'Cheetah', 'Chinchilla', 'Cockatoo', 'Corgi', 'Crane', 'Dingo', 'Dolphin', 'Dugong',
-	'Echidna', 'Emu', 'Falcon', 'Ferret', 'Flamingo', 'Fox', 'Frog', 'Gecko', 'Gibbon', 'Giraffe',
-	'Goose', 'Hedgehog', 'Heron', 'Hippo', 'Hummingbird', 'Ibis', 'Iguana', 'Jackal', 'Jaguar', 'Kangaroo',
-	'Kiwi', 'Koala', 'Kookaburra', 'Lemur', 'Leopard', 'Llama', 'Lobster', 'Lynx', 'Magpie', 'Manatee',
-	'Meerkat', 'Mongoose', 'Moose', 'Narwhal', 'Numbat', 'Ocelot', 'Octopus', 'Orca', 'Ostrich', 'Otter',
-	'Owl', 'Panda', 'Pangolin', 'Parrot', 'Pelican', 'Penguin', 'Platypus', 'Possum', 'Puffin', 'Quail',
-	'Quokka', 'Quoll', 'Raccoon', 'Raven', 'Reindeer', 'Robin', 'Salamander', 'Seahorse', 'Seal', 'Sloth',
-	'Squid', 'Squirrel', 'Starling', 'Stingray', 'Swan', 'Tapir', 'Tiger', 'Toucan', 'Turtle', 'Walrus',
-	'Wallaby', 'Wombat', 'Yak', 'Zebra'
+	'Albatross',
+	'Alpaca',
+	'Armadillo',
+	'Axolotl',
+	'Badger',
+	'Beaver',
+	'Bilby',
+	'Bison',
+	'Bunny',
+	'Capybara',
+	'Cassowary',
+	'Chameleon',
+	'Cheetah',
+	'Chinchilla',
+	'Cockatoo',
+	'Corgi',
+	'Crane',
+	'Dingo',
+	'Dolphin',
+	'Dugong',
+	'Echidna',
+	'Emu',
+	'Falcon',
+	'Ferret',
+	'Flamingo',
+	'Fox',
+	'Frog',
+	'Gecko',
+	'Gibbon',
+	'Giraffe',
+	'Goose',
+	'Hedgehog',
+	'Heron',
+	'Hippo',
+	'Hummingbird',
+	'Ibis',
+	'Iguana',
+	'Jackal',
+	'Jaguar',
+	'Kangaroo',
+	'Kiwi',
+	'Koala',
+	'Kookaburra',
+	'Lemur',
+	'Leopard',
+	'Llama',
+	'Lobster',
+	'Lynx',
+	'Magpie',
+	'Manatee',
+	'Meerkat',
+	'Mongoose',
+	'Moose',
+	'Narwhal',
+	'Numbat',
+	'Ocelot',
+	'Octopus',
+	'Orca',
+	'Ostrich',
+	'Otter',
+	'Owl',
+	'Panda',
+	'Pangolin',
+	'Parrot',
+	'Pelican',
+	'Penguin',
+	'Platypus',
+	'Possum',
+	'Puffin',
+	'Quail',
+	'Quokka',
+	'Quoll',
+	'Raccoon',
+	'Raven',
+	'Reindeer',
+	'Robin',
+	'Salamander',
+	'Seahorse',
+	'Seal',
+	'Sloth',
+	'Squid',
+	'Squirrel',
+	'Starling',
+	'Stingray',
+	'Swan',
+	'Tapir',
+	'Tiger',
+	'Toucan',
+	'Turtle',
+	'Walrus',
+	'Wallaby',
+	'Wombat',
+	'Yak',
+	'Zebra'
 ];
 
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
@@ -98,11 +268,28 @@ class Consent {
 			this.signal = nav.globalPrivacyControl === true || nav.doNotTrack === '1';
 			this.owner = read(OWNER_KEY) === '1';
 			const saved = read(CHOICE_KEY);
-			this.choice = saved === 'on' || saved === 'off' ? saved : read(LEGACY_OFF_KEY) === '1' ? 'off' : null;
+			this.choice =
+				saved === 'on' || saved === 'off' ? saved : read(LEGACY_OFF_KEY) === '1' ? 'off' : null;
 			try {
-				const res = await fetch(`/api/region${location.search.includes('region=eea') ? '?region=eea' : ''}`);
-				const { eea } = (await res.json()) as { eea?: boolean };
+				const res = await fetch(
+					`/api/region${location.search.includes('region=eea') ? '?region=eea' : ''}`
+				);
+				const { eea, owner } = (await res.json()) as { eea?: boolean; owner?: boolean };
 				this.region = eea ? 'eea' : 'other';
+				// Unlocked on telemetry.dzakypt.com: the cookie says this browser
+				// is Dzaky's. What it logged here before goes, then it's marked.
+				if (owner && !this.owner) {
+					const name = read(NAME_KEY);
+					if (name)
+						await fetch('/api/forget', {
+							method: 'POST',
+							headers: { 'content-type': 'application/json' },
+							body: JSON.stringify({ visitor: name })
+						}).catch(() => {});
+					this.owner = true;
+					write(OWNER_KEY, '1');
+					write(NAME_KEY, null);
+				}
 			} catch {
 				// Unknown: treat it as the stricter case, and ask.
 				this.region = 'eea';
