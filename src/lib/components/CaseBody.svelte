@@ -95,15 +95,32 @@
 -->
 <!-- A picture, or while there isn't one yet, an empty frame saying what
      goes there. -->
-{#snippet picture(image: Image, lead = false)}
-	<figure
-		class:bleed={lead}
-		class:lead
-		class:tall={!!image.ratio}
-		class:narrow={!!image.width}
-		style:max-width={image.width}
-	>
-		{#if image.video}
+{#snippet picture(image: Image, lead = false, tile = false)}
+	<figure class:bleed={lead} class:lead class:tall={!!image.ratio && !tile}>
+		{#if tile && image.src}
+			<!-- In the gallery: centred on a square of the same soft gradient
+			     the recordings are shot on. -->
+			<div class="tile">
+				{#if image.video}
+					<video
+						src={image.video}
+						poster={image.src}
+						aria-label={image.alt}
+						muted
+						loop
+						playsinline
+						preload="none"
+						use:playWhenSeen
+					></video>
+				{:else}
+					<!-- Small in a square, so it opens full size to read. -->
+					<a class="zoom" href={image.src} target="_blank" rel="noopener">
+						<img src={image.src} alt={image.alt} loading="lazy" />
+						<span class="sr-only">(opens full size in a new tab)</span>
+					</a>
+				{/if}
+			</div>
+		{:else if image.video}
 			<video
 				src={image.video}
 				poster={image.src}
@@ -336,7 +353,7 @@
 			<svelte:element this={`h${level}`} class="sub">Gallery</svelte:element>
 			<div class="gallery">
 				{#each study.shots as shot (shot.alt)}
-					{@render picture(shot)}
+					{@render picture(shot, false, true)}
 				{/each}
 			</div>
 		</section>
@@ -661,21 +678,11 @@
 		margin-inline: auto;
 	}
 
-	/* Something small, shown no bigger than it is, centred with its caption. */
-	figure.narrow {
-		margin-inline: auto;
-	}
-
-	.gallery > figure.narrow {
-		justify-self: center;
-		width: 100%;
-	}
-
-	/* The gallery: phone screens side by side, anything wide on its own row. */
+	/* The gallery: square tiles, two to a row where there's room. */
 	.gallery {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-		gap: 1.25rem 1rem;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+		gap: 1.5rem 1rem;
 		margin-top: var(--block);
 	}
 
@@ -683,8 +690,46 @@
 		margin: 0;
 	}
 
-	.gallery > figure:not(.tall) {
-		grid-column: 1 / -1;
+	/* Each picture centred on the soft gradient the recordings are shot on,
+	   whatever its shape, with a shadow to lift it off. */
+	.tile {
+		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
+		aspect-ratio: 1;
+		padding: 8%;
+		border-radius: var(--radius-lg);
+		background: linear-gradient(135deg, #f0f2f9, #d6deea 50%, #bccadd);
+	}
+
+	.zoom {
+		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
+		width: 100%;
+		height: 100%;
+		cursor: zoom-in;
+	}
+
+	.zoom:focus-visible {
+		outline: none;
+	}
+
+	.zoom:focus-visible img {
+		outline: 2px solid var(--focus);
+		outline-offset: 3px;
+	}
+
+	.tile img,
+	.tile video {
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 100%;
+		border: 0;
+		border-radius: 0.5rem;
+		background: none;
+		box-shadow: 0 1rem 2rem -0.75rem rgb(30 45 70 / 0.4);
 	}
 
 	/* Where a picture will go: the frame it will fill, dashed, saying what. */

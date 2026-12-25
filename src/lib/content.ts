@@ -300,9 +300,6 @@ export interface Image {
 	    muted, on a loop, while it's on screen. `src` is then its still frame,
 	    shown before it loads and to anyone who asked for less motion. */
 	video?: string;
-	/** For something small, such as a cropped strip of UI: the widest it
-	    shows, as CSS (`23rem`), centred, so it isn't blown up soft. */
-	width?: string;
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
 	/** A tall shape, as CSS aspect-ratio (`9 / 16` for a phone). Set, the
@@ -765,22 +762,19 @@ The result that mattered most was who used it. The service desk, where customers
 			{
 				src: '/work/frontline-voice.webp',
 				video: '/work/frontline-voice.mp4',
-				width: '23.125rem',
 				alt: 'The input bar through a spoken question: listening, looking it up, answering, then ready for the next.',
 				caption: 'The voice bar, from listening to answering.'
 			},
 			{
 				src: '/work/frontline-answers.webp',
 				video: '/work/frontline-answers.mp4',
-				width: '23.125rem',
 				alt: 'Answers to three floor questions: a sold-out catalogue special, where a blue spikey ball is, and whether the store price matches.',
 				caption: 'Short answers to the questions customers ask.'
 			},
 			{
 				src: '/work/frontline-card.webp',
 				alt: 'A product card: photo, name, department, shelf, stock count, price and item number.',
-				caption: 'A product card.',
-				width: '13.875rem'
+				caption: 'A product card.'
 			}
 		]
 	},
@@ -1233,13 +1227,11 @@ But it's one display over two days, so the next step is a fair comparison across
 	},
 	{
 		// From his Frog case study deck (Jun – Sep 2024); cleared by him to use.
-		// The resume quotes the same figures. A draft until there are screens
-		// of the unit and the app.
+		// The resume quotes the same figures.
 		slug: 'aquinox',
 		// The one playful line among serious ones: each beat tops the last.
 		headline: 'designed a tap… that has a touchscreen?… and facial recognition?!',
 		brand: { label: 'Asahi', bg: '#CFE3D6', fg: '#0B2A5B', logos: ['asahi'], logoColour: true },
-		draft: true,
 		name: 'Aquinox',
 		keywords: [
 			'aquinox',
