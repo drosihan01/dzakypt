@@ -300,6 +300,9 @@ export interface Image {
 	    muted, on a loop, while it's on screen. `src` is then its still frame,
 	    shown before it loads and to anyone who asked for less motion. */
 	video?: string;
+	/** For something small, such as a cropped strip of UI: the widest it
+	    shows, as CSS (`23rem`), centred, so it isn't blown up soft. */
+	width?: string;
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
 	/** A tall shape, as CSS aspect-ratio (`9 / 16` for a phone). Set, the
@@ -579,9 +582,33 @@ Managers build their own and share them with every store, so a better way of wor
 			caption: 'The chat, the overview, and the assistant beside it. Demo data.'
 		},
 		shots: [
-			{ alt: 'The desktop hub where store managers plan.' },
-			{ alt: 'The quick-tap card deck for managers on the shop floor.', ratio: '9 / 16' },
-			{ alt: 'The assistant on a handheld scanner.', ratio: '9 / 16' }
+			{
+				src: '/work/manager-composer.webp',
+				alt: 'Composer in dark mode: asked for the top and bottom 5 departments, it ranks them against last year and says to walk Garden and Bedding first.',
+				caption: 'Composer, in dark mode.'
+			},
+			{
+				src: '/work/manager-phone-overview.webp',
+				alt: "The overview on a phone: today's numbers, the day's summary and the most urgent actions.",
+				caption: 'The overview, on a phone.',
+				ratio: '374 / 814'
+			},
+			{
+				src: '/work/manager-phone-ask.webp',
+				alt: 'Ask Mai on a phone: why plan in store is going the wrong way, and what to do about it.',
+				caption: 'Asking about a number.',
+				ratio: '371 / 814'
+			},
+			{
+				src: '/work/manager-workflow-edit.webp',
+				alt: 'Editing a workflow: its name, and the plain instruction it runs.',
+				caption: 'A workflow is a plain instruction anyone can edit.'
+			},
+			{
+				src: '/work/manager-composer-answer.webp',
+				alt: 'A workflow running: it checks the Online Desk and Roster Hub, then lists the late orders oldest first, with the bay each is in.',
+				caption: 'It shows each system it checked.'
+			}
 		]
 	},
 	{
@@ -735,9 +762,26 @@ The result that mattered most was who used it. The service desk, where customers
 			caption: 'Asked out loud on the floor, answered with where to find it. Demo data.'
 		},
 		shots: [
-			{ alt: 'The assistant answering a returns question at the service desk.' },
-			{ alt: 'The assistant on a phone, with the answer and where it came from.', ratio: '9 / 16' },
-			{ alt: 'The two-channel headset staff wear on the floor.', ratio: '9 / 16' }
+			{
+				src: '/work/frontline-voice.webp',
+				video: '/work/frontline-voice.mp4',
+				width: '23.125rem',
+				alt: 'The input bar through a spoken question: listening, looking it up, answering, then ready for the next.',
+				caption: 'The voice bar, from listening to answering.'
+			},
+			{
+				src: '/work/frontline-answers.webp',
+				video: '/work/frontline-answers.mp4',
+				width: '23.125rem',
+				alt: 'Answers to three floor questions: a sold-out catalogue special, where a blue spikey ball is, and whether the store price matches.',
+				caption: 'Short answers to the questions customers ask.'
+			},
+			{
+				src: '/work/frontline-card.webp',
+				alt: 'A product card: photo, name, department, shelf, stock count, price and item number.',
+				caption: 'A product card.',
+				width: '13.875rem'
+			}
 		]
 	},
 	{
@@ -881,6 +925,11 @@ Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on
 		},
 		shots: [
 			{
+				src: '/work/suzuki-app-store.webp',
+				alt: 'The Maruti Suzuki app on the App Store: 4.6 stars, No. 12 in Business, and its screenshots.',
+				caption: 'The app on the App Store.'
+			},
+			{
 				src: '/work/suzuki-service.webp',
 				alt: 'Book a Service: pick a car, see due periodic services, then a booking card with the date, a Rush day tag and the service centre with its address.',
 				caption: 'Service booking and the dealership locator, which I designed.',
@@ -903,6 +952,16 @@ Owners rate the app **4.7★ on Google Play** from 68.9K reviews and **4.6★ on
 				alt: 'Rewards: lifetime and redeemable loyalty points, progress to the next tier, and benefits.',
 				caption: 'Rewards.',
 				ratio: '720 / 1561'
+			},
+			{
+				src: '/work/suzuki-vitara.webp',
+				alt: 'The NEXA configurator loading a 3D e Vitara, front on.',
+				caption: 'The NEXA configurator, loading a 3D car.'
+			},
+			{
+				src: '/work/suzuki-configurator.webp',
+				alt: 'Customising an e Vitara: the 3D car beside a list of accessories with prices.',
+				caption: 'Adding accessories to the car.'
 			}
 		]
 	},
@@ -1240,7 +1299,25 @@ But a home drinks dispenser is a non-essential purchase. Handy access to the rig
 				body: `The screen lived on a physical product still being engineered, with industrial, digital and brand design all running in parallel towards a pilot. Weekly reviews with the client and the industrial design team, and three rounds of in-home testing, meant designs were checked against real material and technical limits, and the findings fed back into the industrial and brand design too.`
 			}
 		],
-		outcome: `The unit's interface, the companion app and a launch website came together as one experience, ready for a pilot at the end of 2024. In the client's results, a drink fully tailored to someone's profile took **3.2 seconds** and **two taps**, and when asked what they'd pay, people named **twice the expected price** of the unit.`
+		outcome: `The unit's interface, the companion app and a launch website came together as one experience, ready for a pilot at the end of 2024. In the client's results, a drink fully tailored to someone's profile took **3.2 seconds** and **two taps**, and when asked what they'd pay, people named **twice the expected price** of the unit.`,
+		cover: {
+			src: '/work/aquinox-tap.webp',
+			video: '/work/aquinox-tap.mp4',
+			alt: "The over-sink unit's screen: it wakes from the clock, then a drink is picked, unlocked and poured.",
+			caption: "The unit's screen, prototyped."
+		},
+		shots: [
+			{
+				src: '/work/aquinox-app.webp',
+				alt: "The companion app on a phone: Consumption Insights, with a person's water goal and a week of drinks.",
+				caption: 'The companion app.'
+			},
+			{
+				src: '/work/aquinox-site.webp',
+				alt: 'The launch website on a laptop: "Every Pour, Tracked."',
+				caption: 'The launch website.'
+			}
+		]
 	}
 ];
 

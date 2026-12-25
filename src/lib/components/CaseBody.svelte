@@ -96,7 +96,13 @@
 <!-- A picture, or while there isn't one yet, an empty frame saying what
      goes there. -->
 {#snippet picture(image: Image, lead = false)}
-	<figure class:bleed={lead} class:lead class:tall={!!image.ratio}>
+	<figure
+		class:bleed={lead}
+		class:lead
+		class:tall={!!image.ratio}
+		class:narrow={!!image.width}
+		style:max-width={image.width}
+	>
 		{#if image.video}
 			<video
 				src={image.video}
@@ -653,6 +659,16 @@
 	figure.tall video {
 		width: min(100%, 22rem);
 		margin-inline: auto;
+	}
+
+	/* Something small, shown no bigger than it is, centred with its caption. */
+	figure.narrow {
+		margin-inline: auto;
+	}
+
+	.gallery > figure.narrow {
+		justify-self: center;
+		width: 100%;
 	}
 
 	/* The gallery: phone screens side by side, anything wide on its own row. */
