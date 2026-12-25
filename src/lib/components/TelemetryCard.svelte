@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import LiveFeed, { type FeedEvent } from './LiveFeed.svelte';
 	import { CASE_STUDIES } from '#lib/content.js';
 	import { claimOwner, savedVisitorName } from '#lib/visitor.svelte.js';
 
@@ -14,6 +15,7 @@
 		countries: Row[];
 		devices: Row[];
 		tools: Row[];
+		feed: FeedEvent[];
 	};
 
 	const RANGES = [7, 30, 90];
@@ -32,7 +34,7 @@
 		fallback: 'Off-script'
 	};
 
-	let stage = $state<'closed' | 'pin' | 'loading' | 'open'>('closed');
+	let stage = $state<'pin' | 'loading' | 'open'>('pin');
 	let pin = $state('');
 	let error = $state('');
 	let shake = $state(false);
@@ -40,6 +42,45 @@
 	let data = $state<Data | null>(null);
 	let hovered = $state<number | null>(null);
 	let input = $state<HTMLInputElement>();
+
+	/** The feed, newest first; what came in since opening slides in. */
+	let feed = $state<FeedEvent[]>([]);
+	let fresh = $state(new Set<number>());
+	let now = $state(Date.now());
+	/** Every 20 seconds while the page is in view: three asks a minute, well
+	    inside the PIN's limit of ten. */
+	const POLL = 20_000;
+
+	async function poll() {
+		if (stage !== 'open' || document.visibilityState !== 'visible') return;
+		const after = feed[0]?.id ?? 0;
+		const res = await fetch('/api/telemetry', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ pin, after })
+		}).catch(() => null);
+		if (!res?.ok) return;
+		const { feed: more } = (await res.json()) as { feed: FeedEvent[] };
+		if (!more.length) return;
+		fresh = new Set(more.map((e) => e.id));
+		feed = [...more, ...feed].slice(0, 300);
+	}
+
+	onMount(() => {
+		input?.focus();
+		const timer = setInterval(() => {
+			now = Date.now();
+			poll();
+		}, POLL);
+		const clock = setInterval(() => (now = Date.now()), 15_000);
+		const back = () => document.visibilityState === 'visible' && poll();
+		document.addEventListener('visibilitychange', back);
+		return () => {
+			clearInterval(timer);
+			clearInterval(clock);
+			document.removeEventListener('visibilitychange', back);
+		};
+	});
 
 	async function load(code: string, range: number) {
 		const res = await fetch('/api/telemetry', {
@@ -52,6 +93,7 @@
 		if (res.status === 429) return 'Too many tries. Wait a minute.';
 		if (!res.ok) return 'Telemetry is offline.';
 		data = await res.json();
+		if (data && !feed.length) feed = data.feed;
 		claimOwner();
 		return '';
 	}
@@ -80,17 +122,15 @@
 		if (failed) error = failed;
 	}
 
-	async function start() {
+	async function lock() {
 		stage = 'pin';
-		await tick();
-		input?.focus();
-	}
-
-	function lock() {
-		stage = 'closed';
 		pin = '';
 		error = '';
 		data = null;
+		feed = [];
+		fresh = new Set();
+		await tick();
+		input?.focus();
 	}
 
 	function typed(event: Event) {
@@ -196,111 +236,107 @@
 <!--
 	Observability for the site itself: the same habit as every project at
 	work, pointed at the portfolio. Locked behind a PIN that only the server
-	knows; what comes back is totals, never what anyone typed.
+	knows; what comes back is totals and a feed of who did what, never what
+	anyone typed.
 -->
-<section class="telemetry" class:open={stage === 'open'} aria-label="Telemetry">
-	{#if stage === 'open' && data}
-		<header class="head">
-			<div>
-				<h4>Telemetry</h4>
-				<p class="live"><span class="dot" aria-hidden="true"></span>Live · {ago(t.last)}</p>
+{#if stage === 'open' && data}
+	<div class="board">
+		<LiveFeed events={feed} {fresh} {topicName} {now} />
+		<section class="telemetry open" aria-label="Totals">
+			<header class="head">
+				<div>
+					<h2>Totals</h2>
+					<p class="live"><span class="dot" aria-hidden="true"></span>Live · {ago(t.last)}</p>
+				</div>
+				<div class="controls">
+					<div class="ranges" role="group" aria-label="Range">
+						{#each RANGES as r (r)}
+							<button type="button" aria-pressed={days === r} onclick={() => range(r)}>{r}d</button>
+						{/each}
+					</div>
+					<button type="button" class="lock" onclick={lock}>
+						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<rect x="5" y="10.5" width="14" height="10" rx="2" />
+							<path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+						</svg>
+						<span class="sr-only">Lock</span>
+					</button>
+				</div>
+			</header>
+			{#if error}<p class="error" role="alert">{error}</p>{/if}
+
+			<h5 class="group">Traffic</h5>
+			<div class="tiles">
+				{@render tile(num(t.visitors), 'Visitors')}
+				{@render tile(num(t.conversations), 'Conversations')}
+				{@render tile(num(t.questions), 'Questions')}
+				{@render tile(num(t.views), 'Page views')}
 			</div>
-			<div class="controls">
-				<div class="ranges" role="group" aria-label="Range">
-					{#each RANGES as r (r)}
-						<button type="button" aria-pressed={days === r} onclick={() => range(r)}>{r}d</button>
+
+			<figure class="chart">
+				<figcaption>
+					{#if readout}
+						<span class="when">{readout.day ? dayName(readout.day) : `Last ${data.days} days`}</span
+						>
+						<span><b>{readout.visitors}</b> visitors · <b>{readout.questions}</b> questions</span>
+					{/if}
+				</figcaption>
+				<!-- svelte-ignore a11y_no_static_element_interactions -->
+				<div class="plot" onmouseleave={() => (hovered = null)}>
+					{#each data.series as d, i (d.day)}
+						<button
+							type="button"
+							class="col"
+							class:on={hovered === i}
+							onmouseenter={() => (hovered = i)}
+							onfocus={() => (hovered = i)}
+							onblur={() => (hovered = null)}
+							aria-label="{dayName(d.day)}: {d.visitors} visitors, {d.questions} questions"
+						>
+							<span class="bar" style:height="{(d.visitors / peak) * 100}%"></span>
+						</button>
 					{/each}
 				</div>
-				<button type="button" class="lock" onclick={lock}>
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<rect x="5" y="10.5" width="14" height="10" rx="2" />
-						<path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-					</svg>
-					<span class="sr-only">Lock</span>
-				</button>
+				<div class="axis" aria-hidden="true">
+					<span>{dayName(data.series[0].day)}</span>
+					<span>Today</span>
+				</div>
+			</figure>
+
+			<h5 class="group">AI health</h5>
+			<div class="tiles">
+				{@render tile(pct(t.answered, t.asks), 'Answered', `${num(t.answered)} of ${num(t.asks)}`)}
+				{@render tile(secs(data.latency.p50), 'Median reply')}
+				{@render tile(secs(data.latency.p95), 'p95 reply')}
+				{@render tile(
+					pct(t.up, Number(t.up ?? 0) + Number(t.down ?? 0)),
+					'Rated helpful',
+					`${num(t.up)} up · ${num(t.down)} down`
+				)}
 			</div>
-		</header>
-		{#if error}<p class="error" role="alert">{error}</p>{/if}
+			{#if Number(t.errors ?? 0) || Number(t.limited ?? 0)}
+				<p class="incidents">
+					{num(t.errors)} errors · {num(t.limited)} rate-limited
+				</p>
+			{/if}
 
-		<h5 class="group">Traffic</h5>
-		<div class="tiles">
-			{@render tile(num(t.visitors), 'Visitors')}
-			{@render tile(num(t.conversations), 'Conversations')}
-			{@render tile(num(t.questions), 'Questions')}
-			{@render tile(num(t.views), 'Page views')}
-		</div>
-
-		<figure class="chart">
-			<figcaption>
-				{#if readout}
-					<span class="when">{readout.day ? dayName(readout.day) : `Last ${data.days} days`}</span>
-					<span><b>{readout.visitors}</b> visitors · <b>{readout.questions}</b> questions</span>
-				{/if}
-			</figcaption>
-			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div class="plot" onmouseleave={() => (hovered = null)}>
-				{#each data.series as d, i (d.day)}
-					<button
-						type="button"
-						class="col"
-						class:on={hovered === i}
-						onmouseenter={() => (hovered = i)}
-						onfocus={() => (hovered = i)}
-						onblur={() => (hovered = null)}
-						aria-label="{dayName(d.day)}: {d.visitors} visitors, {d.questions} questions"
-					>
-						<span class="bar" style:height="{(d.visitors / peak) * 100}%"></span>
-					</button>
-				{/each}
+			<div class="lists">
+				{@render bars('What they ask', topicRows, 'No questions yet.')}
+				{@render bars('Where they go next', data.outbound, 'No clicks out yet.')}
+				{@render bars('Where from', countryRows, 'No visits yet.')}
+				{@render bars(
+					'Agent tools',
+					data.tools.map((r) => ({ ...r, label: r.label.replaceAll('_', ' ') })),
+					'No tool calls yet.'
+				)}
+				{@render bars('Devices', deviceRows, 'No visits yet.')}
 			</div>
-			<div class="axis" aria-hidden="true">
-				<span>{dayName(data.series[0].day)}</span>
-				<span>Today</span>
-			</div>
-		</figure>
 
-		<h5 class="group">AI health</h5>
-		<div class="tiles">
-			{@render tile(pct(t.answered, t.asks), 'Answered', `${num(t.answered)} of ${num(t.asks)}`)}
-			{@render tile(secs(data.latency.p50), 'Median reply')}
-			{@render tile(secs(data.latency.p95), 'p95 reply')}
-			{@render tile(
-				pct(t.up, Number(t.up ?? 0) + Number(t.down ?? 0)),
-				'Rated helpful',
-				`${num(t.up)} up · ${num(t.down)} down`
-			)}
-		</div>
-		{#if Number(t.errors ?? 0) || Number(t.limited ?? 0)}
-			<p class="incidents">
-				{num(t.errors)} errors · {num(t.limited)} rate-limited
-			</p>
-		{/if}
-
-		<div class="lists">
-			{@render bars('What they ask', topicRows, 'No questions yet.')}
-			{@render bars('Where they go next', data.outbound, 'No clicks out yet.')}
-			{@render bars('Where from', countryRows, 'No visits yet.')}
-			{@render bars(
-				'Agent tools',
-				data.tools.map((r) => ({ ...r, label: r.label.replaceAll('_', ' ') })),
-				'No tool calls yet.'
-			)}
-			{@render bars('Devices', deviceRows, 'No visits yet.')}
-		</div>
-
-		<p class="foot">Totals only: no questions, names or anything finer than a country.</p>
-	{:else if stage === 'closed'}
-		<button type="button" class="enter" onclick={start}>
-			<span class="text">
-				<span class="title">Enter telemetry</span>
-				<span class="sub">Live observability for this site</span>
-			</span>
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-				<rect x="5" y="10.5" width="14" height="10" rx="2" />
-				<path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-			</svg>
-		</button>
-	{:else}
+			<p class="foot">No questions, answers or anything finer than a country.</p>
+		</section>
+	</div>
+{:else}
+	<section class="telemetry" aria-label="Telemetry">
 		<form
 			class="gate"
 			onsubmit={(e) => {
@@ -309,7 +345,7 @@
 			}}
 		>
 			<label for="telemetry-pin">
-				<span class="title">Enter telemetry</span>
+				<span class="title">Telemetry</span>
 				<span class="sub">{error || 'Four-digit PIN'}</span>
 			</label>
 			<div class="pin" class:shake>
@@ -331,23 +367,53 @@
 					{/each}
 				</span>
 			</div>
-			<button type="button" class="cancel" onclick={lock}>Cancel</button>
 		</form>
-	{/if}
-</section>
+	</section>
+{/if}
 
 <style>
+	/* The feed on the left, tall and scrolling on its own; the totals beside
+	   it. One column, feed first, where it's narrow. */
+	.board {
+		display: grid;
+		grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+		align-items: start;
+		gap: 1rem;
+	}
+
+	.board > :global(.feed) {
+		position: sticky;
+		top: 1rem;
+		max-height: calc(100dvh - 6rem);
+	}
+
+	@media (max-width: 56rem) {
+		.board {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.board > :global(.feed) {
+			position: static;
+			max-height: 28rem;
+		}
+	}
+
 	.telemetry {
 		border: 1px solid var(--border);
 		border-radius: var(--radius-lg);
 		background: var(--bg);
 	}
 
+	/* The lock, alone in the middle of the page. */
+	.telemetry:not(.open) {
+		max-width: 26rem;
+		margin: 18vh auto 0;
+	}
+
 	.telemetry.open {
 		padding: 1rem;
 	}
 
-	.enter,
 	.gate {
 		display: flex;
 		align-items: center;
@@ -363,21 +429,6 @@
 		text-align: left;
 	}
 
-	.enter {
-		cursor: pointer;
-		transition: background 120ms ease;
-	}
-
-	.enter:hover {
-		background: var(--surface);
-	}
-
-	.enter:focus-visible {
-		outline: 2px solid var(--text);
-		outline-offset: 2px;
-	}
-
-	.enter svg,
 	.lock svg {
 		flex: none;
 		width: 1.125rem;
@@ -390,7 +441,6 @@
 		color: var(--text-muted);
 	}
 
-	.text,
 	label {
 		display: grid;
 		gap: 0.125rem;
@@ -473,21 +523,6 @@
 		}
 	}
 
-	.cancel {
-		flex: none;
-		padding: 0.5rem;
-		border: 0;
-		background: none;
-		color: var(--text-muted);
-		font: inherit;
-		font-size: 0.875rem;
-		cursor: pointer;
-	}
-
-	.cancel:hover {
-		color: var(--text);
-	}
-
 	/* Dashboard */
 	.head {
 		display: flex;
@@ -496,7 +531,7 @@
 		gap: 1rem;
 	}
 
-	h4 {
+	h2 {
 		margin: 0;
 		font-family: var(--font-display);
 		font-size: 1.125rem;

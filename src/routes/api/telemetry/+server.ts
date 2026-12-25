@@ -1,9 +1,13 @@
 /**
- * POST /api/telemetry — the PIN-locked dashboard in the About panel.
+ * POST /api/telemetry — the PIN-locked dashboard at /telemetry.
  *
- * Totals only: counts, rates and timings out of the visitor log. Never a
- * question, an answer, a visitor's name or anything finer than a country, so
- * a guessed PIN gives away nothing personal.
+ * Totals, plus a live feed of what visitors do. Never a question, an answer
+ * or anything finer than a country: the feed says who (the pseudonym) did
+ * what kind of thing (opened a page, tapped a topic, asked the AI, followed
+ * a link), so a guessed PIN gives away nothing anyone typed.
+ *
+ * `{ pin, after }` asks for the feed alone, only what's newer than event
+ * `after`: the page polls with it.
  *
  * Entering the PIN also marks that browser as Dzaky's: it sends its
  * pseudonym, whose rows are deleted here, and logs nothing from then on.
@@ -53,6 +57,22 @@ function destination(target: string) {
 	return 'Other links';
 }
 
+type FeedRow = {
+	id: number;
+	at: string;
+	visitor: string | null;
+	kind: string;
+	topic: string | null;
+	outcome: string | null;
+	ms: number | null;
+	tools: string | null;
+	path: string | null;
+	target: string | null;
+	referrer: string | null;
+	country: string | null;
+	device: string | null;
+};
+
 function percentile(sorted: number[], p: number) {
 	if (!sorted.length) return null;
 	return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
@@ -68,6 +88,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		pin?: unknown;
 		days?: unknown;
 		forget?: unknown;
+		after?: unknown;
 	} | null;
 	const pin = env.TELEMETRY_PIN ?? TELEMETRY_PIN;
 	if (!pin) return reply(503, { error: 'unavailable' });
@@ -83,6 +104,20 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 			.prepare('DELETE FROM events WHERE visitor = ?')
 			.bind(body.forget.trim().slice(0, 60))
 			.run();
+
+	// The feed: the newest events, each as who did what, nothing typed.
+	const after = Number.isInteger(body.after) ? (body.after as number) : 0;
+	const feed = await db
+		.prepare(
+			`SELECT id, at, visitor, kind, topic, outcome, ms, tools, path, target, referrer, country, device
+			FROM events WHERE id > ? ORDER BY id DESC LIMIT 60`
+		)
+		.bind(after)
+		.all<FeedRow>()
+		.then((r) =>
+			(r.results ?? []).map((e) => ({ ...e, target: e.target ? destination(e.target) : null }))
+		);
+	if (body.after !== undefined) return reply(200, { feed });
 
 	const days = RANGES.has(Number(body.days)) ? Number(body.days) : 30;
 	const since = new Date(Date.now() - days * 86_400_000).toISOString();
@@ -172,6 +207,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		outbound: top(outbound),
 		countries,
 		devices,
-		tools: top(toolCounts, 5)
+		tools: top(toolCounts, 5),
+		feed
 	});
 };

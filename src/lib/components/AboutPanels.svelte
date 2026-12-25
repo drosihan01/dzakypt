@@ -1,5 +1,4 @@
 <script lang="ts">
-	import TelemetryCard from './TelemetryCard.svelte';
 	import { PERSONAL, releaseIsOut } from '#lib/content.js';
 
 	/** Pre-save until release day, then the same link lists the streaming services. */
@@ -59,8 +58,6 @@
 			</svg>
 		</a>
 	{/each}
-
-	<TelemetryCard />
 </div>
 
 <style>
