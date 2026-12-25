@@ -42,11 +42,17 @@
      request about its data. None while nothing is logged. -->
 {#snippet pseudonym()}
 	<p class="you">
-		{#if name}
+		{#if consent.owner}
+			<strong>This browser is marked as Dzaky's own, so nothing from it is logged.</strong>
+		{:else if name}
 			<strong>Your pseudonym is {name}.</strong>
 			<button type="button" class="copy" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+		{:else if consent.signal}
+			<strong>Your browser sends a privacy signal, so nothing from it is logged.</strong>
+		{:else if consent.choice === 'off'}
+			<strong>You turned logging off, so nothing from this browser is logged.</strong>
 		{:else}
-			<strong>You have no pseudonym: nothing from this browser is logged.</strong>
+			<strong>Nothing from this browser is logged unless you allow it (section 7).</strong>
 		{/if}
 	</p>
 {/snippet}

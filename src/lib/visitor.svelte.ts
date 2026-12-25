@@ -277,18 +277,23 @@ class Consent {
 				const { eea, owner } = (await res.json()) as { eea?: boolean; owner?: boolean };
 				this.region = eea ? 'eea' : 'other';
 				// Unlocked on telemetry.dzakypt.com: the cookie says this browser
-				// is Dzaky's. What it logged here before goes, then it's marked.
-				if (owner && !this.owner) {
+				// is Dzaky's. It's marked, and what it logged here before goes.
+				// The name is only dropped once that delete has gone through, so
+				// a failed one is tried again on the next visit.
+				if (owner) {
+					this.owner = true;
+					write(OWNER_KEY, '1');
 					const name = read(NAME_KEY);
-					if (name)
-						await fetch('/api/forget', {
+					if (name) {
+						const gone = await fetch('/api/forget', {
 							method: 'POST',
 							headers: { 'content-type': 'application/json' },
 							body: JSON.stringify({ visitor: name })
-						}).catch(() => {});
-					this.owner = true;
-					write(OWNER_KEY, '1');
-					write(NAME_KEY, null);
+						})
+							.then((r) => r.ok)
+							.catch(() => false);
+						if (gone) write(NAME_KEY, null);
+					}
 				}
 			} catch {
 				// Unknown: treat it as the stricter case, and ask.
