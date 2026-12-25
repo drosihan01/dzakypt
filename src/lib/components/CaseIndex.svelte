@@ -1,133 +1,230 @@
+<script lang="ts" module>
+	/** A cover's recording plays while the card is pointed at or focused, and
+	    rests on its still frame otherwise. Nothing plays for anyone who asked
+	    for less motion, and nothing loads until it's wanted. */
+	function preview(card: HTMLElement) {
+		const video = card.querySelector('video');
+		if (!video || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const play = () => video.play().catch(() => {});
+		const stop = () => video.pause();
+		card.addEventListener('pointerenter', play);
+		card.addEventListener('pointerleave', stop);
+		card.addEventListener('focus', play);
+		card.addEventListener('blur', stop);
+		return {
+			destroy() {
+				card.removeEventListener('pointerenter', play);
+				card.removeEventListener('pointerleave', stop);
+				card.removeEventListener('focus', play);
+				card.removeEventListener('blur', stop);
+			}
+		};
+	}
+</script>
+
 <script lang="ts">
+	import BrandMark from './BrandMark.svelte';
 	import { chat } from '#lib/chat.svelte.js';
 	import { CASE_STUDIES, caseStudyPrompt, studyHeadline } from '#lib/content.js';
+
+	/** A phone screen stands in its card; a wide one lies across it. */
+	const portrait = (ratio?: string) => {
+		const [w, h] = (ratio ?? '').split('/').map(Number);
+		return w > 0 && h > 0 && w < h;
+	};
 </script>
 
 <!--
-	The case studies as a contents page rather than a wall of cards: numbered
-	rows between hairlines, read down the column at the same width as the text.
-	Each row says who it was for and when, what it did (the headline, in the
-	display serif) and the one figure that proves it. The brand survives as a
-	single dot of its colour, so the list stays quiet.
+	The case studies as a wall of covers. Each card is the client's colour
+	with the work rising out of it, a phone stood up or a screen leaning in
+	from the corner, and under it who it was for, what it did (the headline,
+	in the display serif) and the one figure that proves it. The first leads,
+	across the full width; the rest pack two by two. Wider than the text, like
+	the galleries.
 
-	Each row is one button. Clicking asks the question rather than opening a
+	Each card is one button. Clicking asks the question rather than opening a
 	panel, so picking a study here and typing its name reach the same place: a
 	turn in the transcript carrying the case-study artefact.
 -->
 <ol class="index" aria-label="Case studies">
 	{#each CASE_STUDIES as study, i (study.slug)}
 		{@const stat = study.impact?.[0]}
-		<li style="--i: {i}">
+		{@const brand = study.brand ?? { label: study.org, bg: '#2a2d33', fg: '#ffffff' }}
+		{@const cover = study.cover}
+		<li class:lead={i === 0} style="--i: {i}">
 			<button
 				type="button"
-				class="row"
-				style="--dot: {study.brand?.bg ?? 'var(--text-muted)'}"
+				class="card"
+				style="--brand: {brand.bg}; --ink: {brand.fg}"
 				onclick={() => chat.send(caseStudyPrompt(study))}
+				use:preview
 			>
-				<span class="nth" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+				<span class="pane" class:phone={portrait(cover?.ratio)} aria-hidden="true">
+					<span class="mark"><BrandMark {brand} scale={0.95} /></span>
+					{#if cover?.src}
+						<span class="shot">
+							{#if cover.video}
+								<video src={cover.video} poster={cover.src} muted loop playsinline preload="none"
+								></video>
+							{:else}
+								<img src={cover.src} alt="" loading="lazy" />
+							{/if}
+						</span>
+					{/if}
+				</span>
 
-				<span class="main">
+				<span class="text">
 					<span class="kicker">
-						<span class="dot" aria-hidden="true"></span>
-						{study.brand?.label ?? study.org}{#if study.period}<span class="sep" aria-hidden="true"
-								>·</span
+						{study.name}{#if study.period}<span class="sep" aria-hidden="true">·</span
 							>{study.period}{/if}
 					</span>
 					<span class="headline">{study.headline ? studyHeadline(study) : study.tagline}</span>
-					<span class="name">
-						{study.name}
-						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-							<path d="M5 12h14m0 0-6-6m6 6-6 6" />
-						</svg>
+					<span class="foot">
+						{#if stat}
+							<span class="stat"
+								><span class="value">{stat.value}</span>
+								<span class="what">{stat.label}</span></span
+							>
+						{/if}
+						<span class="go" aria-hidden="true">
+							<svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14m0 0-6-6m6 6-6 6" /></svg>
+						</span>
 					</span>
 				</span>
-
-				{#if stat}
-					<span class="stat">
-						<span class="value">{stat.value}</span>
-						<span class="what">{stat.label}</span>
-					</span>
-				{/if}
 			</button>
 		</li>
 	{/each}
 </ol>
 
 <style>
+	/* Out of the reading column, the gallery's way: wider, centred on it. */
 	.index {
-		margin: 1rem 0 0;
+		--gap: 1rem;
+		--w: min(60rem, 100cqw - 2 * var(--gutter, 1rem));
+		--col: calc(min(var(--measure), 100cqw) - 2 * var(--gutter, 1rem));
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2rem var(--gap);
+		width: var(--w);
+		margin: 1.25rem 0 0 calc((var(--col) - var(--w)) / 2);
 		padding: 0;
 		list-style: none;
-		border-top: 1px solid var(--border);
 	}
 
-	li {
-		border-bottom: 1px solid var(--border);
+	.lead {
+		grid-column: 1 / -1;
 	}
 
-	.row {
-		position: relative;
+	@container (max-width: 40rem) {
+		.index {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 1.75rem;
+		}
+	}
+
+	.card {
 		display: grid;
-		grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-		align-items: start;
-		gap: 0 1.25rem;
+		gap: 1rem;
 		width: 100%;
-		padding: 1.375rem 0 1.5rem;
+		padding: 0;
 		border: 0;
 		background: none;
 		color: var(--text);
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
-		isolation: isolate;
 	}
 
-	/* The hover wash runs a little past the text on both sides, so the words
-	   stay on the column's edge while the highlight has room to breathe. */
-	.row::before {
-		content: '';
-		position: absolute;
-		inset: 0.25rem -0.75rem;
-		z-index: -1;
-		border-radius: 14px;
-		background: var(--surface);
-		opacity: 0;
-		transition: opacity 200ms ease;
-	}
-
-	.row:hover::before {
-		opacity: 1;
-	}
-
-	.row:focus-visible {
+	.card:focus-visible {
 		outline: none;
 	}
 
-	.row:focus-visible::before {
-		opacity: 1;
+	.card:focus-visible .pane {
 		outline: 2px solid var(--focus);
+		outline-offset: 3px;
 	}
 
-	/* Old-style figures in the serif, like a book's contents. */
-	.nth {
-		padding-top: 0.125rem;
-		font-family: var(--font-display);
-		font-size: 0.9375rem;
-		color: var(--text-muted);
-		font-variant-numeric: oldstyle-nums;
+	/* The client's colour, lit from the top left, with the work in it. */
+	.pane {
+		position: relative;
+		display: block;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+		background:
+			radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.18), transparent 60%),
+			linear-gradient(160deg, var(--brand), color-mix(in srgb, var(--brand) 78%, #000));
+		color: var(--ink);
+		isolation: isolate;
 	}
 
-	.main {
+	.lead .pane {
+		aspect-ratio: 2 / 1;
+	}
+
+	@container (max-width: 40rem) {
+		.lead .pane {
+			aspect-ratio: 4 / 3;
+		}
+	}
+
+	.mark {
+		position: absolute;
+		top: 1.125rem;
+		left: 1.25rem;
+		z-index: 1;
+		display: flex;
+	}
+
+	/* A wide screen leans in from the bottom right, cut by the card's edges. */
+	.shot {
+		position: absolute;
+		left: 12%;
+		top: 22%;
+		width: 100%;
+		transition: transform 700ms cubic-bezier(0.2, 0.75, 0.15, 1);
+	}
+
+	.lead .shot {
+		left: 22%;
+		top: 18%;
+		width: 82%;
+	}
+
+	/* A phone stands up out of the bottom, centred. */
+	.phone .shot,
+	.lead .phone .shot {
+		left: 50%;
+		top: 14%;
+		width: 42%;
+		translate: -50% 0;
+	}
+
+	.lead .phone .shot {
+		width: 24%;
+	}
+
+	.shot img,
+	.shot video {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 0.625rem 0 0 0;
+		box-shadow: 0 1.5rem 3rem -0.5rem rgb(0 0 0 / 0.45);
+	}
+
+	.phone .shot img,
+	.phone .shot video {
+		border-radius: 1.125rem 1.125rem 0 0;
+	}
+
+	.text {
 		display: grid;
 		gap: 0.375rem;
-		min-width: 0;
+		padding-inline: 0.125rem;
 	}
 
 	.kicker {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 0 0.5rem;
 		font-size: 0.75rem;
 		font-weight: 500;
 		letter-spacing: 0.06em;
@@ -135,144 +232,127 @@
 		color: var(--text-muted);
 	}
 
-	/* The brand, reduced to its colour. The ring keeps a pale one visible. */
-	.dot {
-		width: 0.5rem;
-		height: 0.5rem;
-		border-radius: 50%;
-		background: var(--dot);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
-	}
-
 	.sep {
+		margin-inline: 0.5rem;
 		opacity: 0.6;
 	}
 
 	.headline {
 		font-family: var(--font-display);
-		font-size: 1.4375rem;
+		font-size: 1.375rem;
 		line-height: 1.2;
 		text-wrap: balance;
 	}
 
-	.name {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-		margin-top: 0.125rem;
-		font-size: 0.875rem;
-		color: var(--text-muted);
-		transition: color 200ms ease;
+	.lead .headline {
+		font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
 	}
 
-	.name svg {
-		width: 0.9375rem;
-		height: 0.9375rem;
+	.foot {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: 0.375rem;
+	}
+
+	.stat {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	.value {
+		font-family: var(--font-display);
+		font-size: 1.5rem;
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.what {
+		font-size: 0.8125rem;
+		line-height: 1.35;
+		color: var(--text-muted);
+	}
+
+	.go {
+		display: grid;
+		place-items: center;
 		flex: none;
+		width: 2.25rem;
+		height: 2.25rem;
+		margin-left: auto;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		transition:
+			background 250ms ease,
+			color 250ms ease,
+			border-color 250ms ease;
+	}
+
+	.go svg {
+		width: 1rem;
+		height: 1rem;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-		opacity: 0;
-		transform: translateX(-4px);
-		transition:
-			opacity 200ms ease,
-			transform 200ms ease;
 	}
 
-	.row:hover .name {
-		color: var(--text);
+	.card:hover .go,
+	.card:focus-visible .go {
+		border-color: var(--text);
+		background: var(--text);
+		color: var(--bg);
 	}
 
-	.row:hover .name svg,
-	.row:focus-visible .name svg {
-		opacity: 1;
-		transform: none;
+	/* Pointed at, the work comes up to meet you and its recording plays. */
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.card:hover .shot,
+		.card:focus-visible .shot {
+			transform: translateY(-5%);
+		}
+
+		.card:hover .phone .shot,
+		.card:focus-visible .phone .shot {
+			transform: translateY(-7%);
+		}
 	}
 
-	/* The proof, set like a pull figure: big serif numerals, what they
-	   measure in small type under them. */
-	.stat {
-		display: grid;
-		justify-items: end;
-		gap: 0.25rem;
-		max-width: 10rem;
-		padding-top: 1.125rem;
-		text-align: right;
-	}
-
-	.value {
-		font-family: var(--font-display);
-		font-size: 2rem;
-		line-height: 1;
-		letter-spacing: -0.01em;
-		white-space: nowrap;
-	}
-
-	.what {
-		font-size: 0.75rem;
-		line-height: 1.35;
-		color: var(--text-muted);
-		text-wrap: balance;
-	}
-
-	/* The rows arrive one after another, like a page being set. */
+	/* The cards arrive one after another, and the work rises into each. */
 	@media (prefers-reduced-motion: no-preference) {
 		li {
-			animation: arrive 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-			animation-delay: calc(80ms + var(--i) * 70ms);
+			animation: arrive 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			animation-delay: calc(80ms + var(--i) * 90ms);
+		}
+
+		.shot img,
+		.shot video {
+			animation: lift 1100ms cubic-bezier(0.2, 0.75, 0.15, 1) both;
+			animation-delay: calc(260ms + var(--i) * 90ms);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.shot,
+		.go {
+			transition: none;
 		}
 	}
 
 	@keyframes arrive {
 		from {
 			opacity: 0;
-			transform: translateY(0.5rem);
+			transform: translateY(0.75rem);
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.row::before,
-		.name,
-		.name svg {
-			transition: none;
-		}
-
-		.name svg {
-			transform: none;
-		}
-	}
-
-	/* A phone: the figure moves under the headline instead of beside it. */
-	@media (max-width: 36rem) {
-		.row {
-			grid-template-columns: 1.75rem minmax(0, 1fr);
-			gap: 0 0.75rem;
-		}
-
-		.stat {
-			grid-column: 2;
-			grid-row: 2;
-			display: flex;
-			align-items: baseline;
-			gap: 0.5rem;
-			max-width: none;
-			padding-top: 0.75rem;
-			text-align: left;
-		}
-
-		.value {
-			font-size: 1.5rem;
-		}
-
-		.headline {
-			font-size: 1.3125rem;
-		}
-
-		.name svg {
-			opacity: 1;
-			transform: none;
+	@keyframes lift {
+		from {
+			opacity: 0;
+			transform: translateY(18%);
 		}
 	}
 </style>

@@ -938,8 +938,10 @@ FASTag is India's mandatory toll tag: a tag on the windscreen pays tolls automat
 				answers: 1,
 				body: `The app already knows the owner, the car and its registration, so FASTag links straight to them. Nothing to re-enter.`,
 				shot: {
-					alt: "Setup: FASTag linked to the owner's car and registration.",
-					ratio: '9 / 16'
+					src: '/work/suzuki-fastag-setup.svg',
+					alt: "Wireframe of FASTag setup: the car, its registration, owner and chassis number already filled in from the owner's profile, the tag found and matched, and one button to link it.",
+					caption: 'Wireframe: everything filled in from the car, one tap to link.',
+					ratio: '720 / 1561'
 				}
 			},
 			{
@@ -947,8 +949,10 @@ FASTag is India's mandatory toll tag: a tag on the windscreen pays tolls automat
 				answers: 2,
 				body: `Top up in a few taps, whenever it's needed, even right before or during a trip.`,
 				shot: {
-					alt: 'The FASTag recharge flow.',
-					ratio: '9 / 16'
+					src: '/work/suzuki-fastag-recharge.svg',
+					alt: 'Wireframe of FASTag recharge: the balance flagged as low, amounts to pick in one tap, UPI or card, and a pay button.',
+					caption: 'Wireframe: see the balance, pick an amount, pay.',
+					ratio: '720 / 1561'
 				}
 			},
 			{
