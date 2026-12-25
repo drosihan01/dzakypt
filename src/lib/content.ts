@@ -296,14 +296,10 @@ export interface Image {
 	    Left out, the page shows an empty frame in its place, with the alt
 	    text saying what goes there: a placeholder until the picture exists. */
 	src?: string;
-	/** A short screen recording, such as `/work/frontline-talk.mp4`: plays
+	/** A short screen recording, such as `/work/frontline-build-1.mp4`: plays
 	    muted, on a loop, while it's on screen. `src` is then its still frame,
 	    shown before it loads and to anyone who asked for less motion. */
 	video?: string;
-	/** Shown inside a drawn phone, for a recording of a phone screen. `screen`
-	    is the app's own background, which fills the strip above the recording
-	    where the camera cut-out sits. */
-	phone?: { screen: string };
 	/** Describe what the image shows, not that it is an image. Never leave empty. */
 	alt: string;
 	/** A tall shape, as CSS aspect-ratio (`9 / 16` for a phone). Set, the
@@ -666,11 +662,9 @@ Three things stood out, and each one shaped a part of the build.`,
 
 Typing stays for loud areas, hearing differences or preference. Talking is the fast way, not the only way.`,
 				shot: {
-					src: '/work/frontline-talk.webp',
-					video: '/work/frontline-talk.mp4',
-					ratio: '374 / 818',
-					phone: { screen: '#111' },
-					alt: 'A team member says "blue spikey ball"; the assistant answers with where it is, the stock count and matching products. Then they type "Afterpay" and get the store policy.',
+					src: '/work/frontline-build-1.webp',
+					video: '/work/frontline-build-1.mp4',
+					alt: 'On a phone, a team member asks out loud for the return policy on underwear and gets the hygiene returns rules. Then they type "Do we sell any blue balls?"',
 					caption: 'Asked out loud, then typed. Demo data.'
 				}
 			},
@@ -681,12 +675,10 @@ Typing stays for loud areas, hearing differences or preference. Talking is the f
 
 A set of tests then shaped how it replies, so the answer is what a real person asking a real question needs.`,
 				shot: {
-					src: '/work/frontline-source.webp',
-					video: '/work/frontline-source.mp4',
-					ratio: '376 / 816',
-					phone: { screen: '#111' },
-					alt: 'Told "Someone left their wallet at the register", the assistant gives the lost property steps and links the procedure they came from.',
-					caption: 'The steps, and the procedure they came from. Demo data.'
+					src: '/work/frontline-build-2.webp',
+					video: '/work/frontline-build-2.mp4',
+					alt: 'Asked "Do we take Afterpay?" and then told "A customer has slipped", the assistant gives the steps for each and links the policy they came from.',
+					caption: 'The steps, and the policy they came from. Demo data.'
 				}
 			},
 			{
@@ -694,11 +686,9 @@ A set of tests then shaped how it replies, so the answer is what a real person a
 				answers: 3,
 				body: `When the answer is a thing or a place, the assistant shows it. Ask for a fuzzy ball and it brings up the matching products from the catalogue. Ask where something is and it shows it on a map.`,
 				shot: {
-					src: '/work/frontline-show.webp',
-					video: '/work/frontline-show.mp4',
-					ratio: '374 / 818',
-					phone: { screen: '#111' },
-					alt: 'Asked for a "blue bouncy ball", the assistant shows matching products with stock and shelf, then pins the spot on a map of the store.',
+					src: '/work/frontline-build-3.webp',
+					video: '/work/frontline-build-3.mp4',
+					alt: 'Asked for blue balls, the assistant shows matching products with stock and shelf, then pins the spot on a map of the store.',
 					caption: 'The products to pick from, then the spot on the map. Demo data.'
 				}
 			}
@@ -729,8 +719,9 @@ The result that mattered most was who used it. The service desk, where customers
 		note: 'The engagement is commercially sensitive, so this is a high-level overview. Happy to walk through the detail directly.',
 		cover: {
 			src: '/work/frontline-hero.webp',
-			alt: 'A team member on the shop floor holds a phone running the assistant. They asked for a "blue spikey ball" and it answered with where it is, the stock count and the closest matching products.',
-			caption: 'Asked out loud on the floor, answered with where to find it.'
+			video: '/work/frontline-hero.mp4',
+			alt: 'The assistant on a phone: a team member logs in, asks out loud for the return policy on underwear, then asks for blue balls and gets matching products and a map of where they are.',
+			caption: 'Asked out loud on the floor, answered with where to find it. Demo data.'
 		},
 		shots: [
 			{ alt: 'The assistant answering a returns question at the service desk.' },
